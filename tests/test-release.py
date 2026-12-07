@@ -65,6 +65,14 @@ class Tests(unittest.TestCase):
     self.assertEqual(adapt['visual_artifacts'],'NOT_VERIFIABLE')
     dark=post(2,dict(obs,scot_luma_mean=16,scot_luma_sd=0),{'seq':1,'action':'hold_native','result':'observed'})
     self.assertIsNone(dark['effective_policy']['crystal_fidelity']['crystal_refined_reference']['parameters'])
+    for seq in (3,4):
+     dark=post(seq,dict(obs,scot_luma_mean=16,scot_luma_sd=0),{'seq':seq-1,'action':'hold_native','result':'observed'})
+    self.assertEqual(dark['effective_policy']['adaptive_quality']['observer_control']['poll_ms'],2000)
+    time.sleep(2)
+    result=post(5,dict(obs,ara_observer_seq=4,ara_observer_interval_ms=2000,ara_observer_gap_ms=2000),{'seq':4,'action':'hold_native','result':'observed'})
+    self.assertEqual(result['effective_policy']['adaptive_quality']['observer_receipt']['status'],'client_reported_schedule_consistent')
+    self.assertEqual(result['effective_policy']['adaptive_quality']['observer_control']['poll_ms'],1000)
+    self.assertFalse(result['effective_policy']['adaptive_quality']['apply_authorized'])
 
    finally:
     p.terminate();p.wait(timeout=5);p.stderr.close()

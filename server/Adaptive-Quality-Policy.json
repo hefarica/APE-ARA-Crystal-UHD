@@ -35,5 +35,14 @@
     "no_live_actuator": true,
     "live_action": "hold_native",
     "lab_rank_requires_matched_measurements": true
+  },
+  "observer_control": {
+    "revision": "4.2.1",
+    "normal_poll_ms": 1000,
+    "invalid_capture_poll_ms": 2000,
+    "ttl_ms": 2500,
+    "scope": "ara_api_and_scot_provider_queries_only",
+    "changes_video": false,
+    "changes_projection": false
   }
 }

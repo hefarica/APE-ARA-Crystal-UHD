@@ -9,11 +9,13 @@ from crystal_fidelity import load as load_fidelity,resolve as resolve_fidelity
 from live_acceptance import evaluate as evaluate_live_acceptance
 from equivalent_uhd import resolve as resolve_equivalent_uhd
 from adaptive_quality import detect as detect_adaptive_quality
+from adaptive_observer import issue as issue_observer, receipt as observer_receipt
 FIELDS={
  'buffer_ms':(0,900000),'available_ram_mib':(0,1048576),'thermal_status':(-1,6),
  'source_width':(1,16384),'source_height':(1,16384),'source_fps':(1,240),
  'source_sar_num':(1,65535),'source_sar_den':(1,65535),
  'source_epoch':(0,2**53-1),
+ 'ara_observer_seq':(1,2**53-1),'ara_observer_interval_ms':(1000,2000),'ara_observer_gap_ms':(0,120000),
  'source_bitrate_mbps':(.001,10000),'transfer_bytes':(0,2**53-1),'transfer_ms':(1,3600000),
  'frames_delta':(0,100000),'dropped_delta':(0,100000),'shader_frames':(0,2**53-1),
  'processing_width':(1,16384),'processing_height':(1,16384),
@@ -122,12 +124,15 @@ class Feedback:
   effective['live_acceptance']=evaluate_live_acceptance(o,effective['scot_observation'],effective['frame_pacing'])
   effective['equivalent_uhd']=resolve_equivalent_uhd(pid,o,effective['scot_observation'])
   effective['adaptive_quality'],adaptive_state=detect_adaptive_quality(pid,o,effective['scot_observation'],effective['frame_pacing'],(old or {}).get('adaptive_state'),phase)
+  observer_command=issue_observer(seq,phase,o,effective['adaptive_quality'])
+  effective['adaptive_quality']['observer_control']=observer_command
+  effective['adaptive_quality']['observer_receipt']=observer_receipt(o,ack,old,now)
   self.counts['samples']+=1;self.counts['fixture_samples' if o.get('fixture') is True else 'live_samples']+=1;self.counts['directives']+=1
   last={'at_unix':int(time.time()),'profile_id':pid,'phase':phase,'fixture':o.get('fixture',False),'observations':o,'directive':action,'ack':ack,'effective_policy':effective}
   issued=dict(old['issued']) if old else {};acked=dict(old['acked']) if old else {}
   issued[seq]=action
   for k in sorted(issued)[:-8]:issued.pop(k,None);acked.pop(k,None)
-  self.states[sid]={'seen':now,'seq':seq,'action':action,'stable':stable,'fixture':o.get('fixture',False),'issued':issued,'acked':acked,'ended':phase=='ended','failed':sorted(failed),'measurement':measurement,'adaptive_state':adaptive_state}
+  self.states[sid]={'seen':now,'seq':seq,'action':action,'stable':stable,'fixture':o.get('fixture',False),'issued':issued,'acked':acked,'ended':phase=='ended','failed':sorted(failed),'measurement':measurement,'adaptive_state':adaptive_state,'observer_command':observer_command}
   self.states.move_to_end(sid)
   while len(self.states)>64:self.states.popitem(last=False)
   self.persisted=last

@@ -21,12 +21,13 @@ jobs:
           python tests/test-live-acceptance.py
           python tests/test-equivalent-uhd.py
           python tests/test-adaptive-quality.py
+          python tests/test-adaptive-observer.py
           bash -n install/install-linux.sh
       - name: Stage narrow API update
         run: |
           mkdir -p release
-          cp server/ara_feedback.py server/live_acceptance.py server/equivalent_uhd.py server/adaptive_quality.py config/Adaptive-Quality-Policy.json config/Live-Acceptance-Policy.json config/Crystal-UHD-Equivalent-Policy.json release/
-          (cd release && sha256sum ara_feedback.py live_acceptance.py equivalent_uhd.py adaptive_quality.py Adaptive-Quality-Policy.json Live-Acceptance-Policy.json Crystal-UHD-Equivalent-Policy.json > SHA256SUMS)
+          cp server/ara_feedback.py server/live_acceptance.py server/equivalent_uhd.py server/adaptive_quality.py server/adaptive_observer.py config/Adaptive-Quality-Policy.json config/Live-Acceptance-Policy.json config/Crystal-UHD-Equivalent-Policy.json release/
+          (cd release && sha256sum ara_feedback.py live_acceptance.py equivalent_uhd.py adaptive_quality.py adaptive_observer.py Adaptive-Quality-Policy.json Live-Acceptance-Policy.json Crystal-UHD-Equivalent-Policy.json > SHA256SUMS)
           printf '%s\n' "$GITHUB_SHA" > release/COMMIT
       - uses: actions/upload-artifact@v4
         with:
