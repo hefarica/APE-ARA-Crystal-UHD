@@ -1,0 +1,4 @@
+app/src/main/java/com/ape/rea/ReaAdaptiveEffect.java -text
+app/src/main/java/com/ape/rea/ReaState.java -text
+app/src/main/assets/shaders/rea_vertex.glsl -text
+app/src/main/assets/shaders/rea_adaptive.glsl -text

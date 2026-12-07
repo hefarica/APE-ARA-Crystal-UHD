@@ -1,0 +1,26 @@
+{
+    "files":  [
+                  {
+                      "path":  "java/com/ape/rea/ReaAdaptiveEffect.java",
+                      "sha256":  "db595c213e102abd61a54934675dbbba66433fccd6765363e6a370ab421675e5",
+                      "blob_sha":  "91e24f593070a9224a19854104647d6badf3f5cd"
+                  },
+                  {
+                      "path":  "java/com/ape/rea/ReaState.java",
+                      "sha256":  "e1dbdcb8a8d335b9d7ab1a041f2754ed870d082af9712c69b5fffd23584121f7",
+                      "blob_sha":  "718d8e71f29dad215bb833835bdb1f94a03a20cf"
+                  },
+                  {
+                      "path":  "assets/shaders/rea_vertex.glsl",
+                      "sha256":  "dcaa67dc9a36c891a02858d4fa8a963dd502cc9c7ab7b649374fb96dc3308b34",
+                      "blob_sha":  "67f804d57cce22558d245ca00f134e87569e6186"
+                  },
+                  {
+                      "path":  "assets/shaders/rea_adaptive.glsl",
+                      "sha256":  "4739e528bb653a25f37cdf116fa7b4b873bea5e9781899e58cdb3a14534b5322",
+                      "blob_sha":  "2372885731adb38bc80def35bca83c1e5ea76844"
+                  }
+              ],
+    "commit":  "4c0c7a5910adb34f94d6d9e89d79ba27c1e18965",
+    "repository":  "hefarica/IPTV_Navigator_PRO_v5.4_MAX_AGGRESSION"
+}

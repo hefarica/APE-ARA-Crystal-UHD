@@ -1,0 +1,7 @@
+.gradle/
+**/build/
+local.properties
+app/src/main/assets/synthetic.mp4
+__pycache__/
+*.pyc
+*.apk

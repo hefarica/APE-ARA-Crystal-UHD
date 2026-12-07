@@ -1,0 +1,18 @@
+# REA engine recovery: engineering decision
+Date: 2026-12-07. Scope: independent lab, no production deployment.
+## Measured device
+Amlogic S905X5M, Mali-G310, Android 14/API 34, 32-bit ARM application ABI (armeabi-v7a), GLES 3.2, Vulkan advertised 1.3 (runtime performance not certified). HDMI 3840x2160 supports 23.976/24/25/29.97/30/50/59.94/60. SCOT is 320x180 observation, not the renderer. The 6K and 8K concepts are intermediate-resolution candidates only.
+## Recovered source
+The official devices/source-lock.json pins the historical source at 4c0c7a5910adb34f94d6d9e89d79ba27c1e18965; the four source files are copied byte-for-byte and their hashes are in source-receipt.json. The historical ApePlayer.kt reports a black-surface failure with its GL effect pipeline, which is why native, native spatial and reconstruction are tested separately. The old ReaExternalPlayerActivity accepted explicit VIEW requests; implicit registration had previously been removed to prevent unwanted launch. Installed APE package did not resolve an implicit video VIEW query. No modification of OTT Navigator or hidden interception.
+## Architecture
+Keep the existing VPS master and all 12 profile IDs. Use existing /ape/ott/ara-feedback and versioned /ape/ott/visual-plan contract, do not duplicate the governor. The current companion credential and non-fixture requests explicitly hold native (server/ara_feedback.py). Do not remove this gate. A future owned-renderer capability must be distinct from companion telemetry, bound to an authenticated session, sequence, TTL, actual MediaCodec/GL execution, presentation and rollback evidence. The lab must never be treated as live OTT certification. User may retain OTT as navigation using a documented explicit external playback handoff, or keep OTT's original renderer using a vendor-supported interface if one is verified. External playback changes who owns decoding/rendering, and may not preserve all OTT controls.
+## Engine selection
+1. Existing Media3/REA shaders: first candidate, recovered in this directory; no re-encode. Verify surface, source cadence, dropped frames and real GPU timing before enabling.
+2. libmpv/libplacebo: ARMv7 builds available, GLES/Vulkan render path, validate hardware decode and shader interoperability and license before incorporating. https://github.com/mpv-android/mpv-android https://github.com/haasn/libplacebo
+3. Amlogic MediaCodec/VPP: use documented capabilities only, native fallback, no claim that arbitrary vendor parameters are actuated.
+4. LibVLC: compatibility candidate; no automatic assumption that a VLC module is usable in the current OTT build.
+5. FSRCNNX/ESPCN: benchmark against Canary and content class; no claim of general real-time or restoration of missing detail. Anime4K specialized for animation.
+6. FFmpeg: laboratory/reference filters and generated fixture only; avoid server transcode for the production no-reencode route.
+Reference: https://developer.android.com/reference/androidx/media3/exoplayer/ExoPlayer ; https://ottnav.github.io/faq.md ; https://github.com/ottnav/ottnav.github.io/blob/main/faq.md
+## Acceptance
+A synthetic pass is not an optical-quality or live actuator pass. receipt_gate.py rejects black surface, missing data, unexpected geometry, short window, insufficient render counts, and decoder-drop regression. Decoder rendered count is not a measured presented frame count. Preserve source FPS, color and aspect ratio. GPU timing must be measured separately before 4K/6K modes; use same-session before/after measurements, no forced frame interpolation. Retain native playback on expiry, thermal/memory pressure, or errors. No main push or VPS deploy from this lab branch.
