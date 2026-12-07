@@ -63,7 +63,7 @@ class Tests(unittest.TestCase):
     self.assertEqual(equivalent['status'],'square_pixel_reference_only_sar_unknown')
     self.assertFalse(equivalent['apply_authorized'])
     adapt=result['effective_policy']['adaptive_quality']
-    self.assertEqual(adapt['revision'],'4.2.0')
+    self.assertEqual(adapt['revision'],'4.2.2')
     self.assertFalse(adapt['apply_authorized'])
     self.assertFalse(result['effective_policy']['neural']['live_authorized'])
     self.assertIsNone(result['effective_policy']['source_intelligence']['hud'])

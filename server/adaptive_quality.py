@@ -69,11 +69,21 @@ def detect(pid,o,scot,pacing,previous=None,phase='native'):
     else:
         errors=[] # do not turn stale metadata into current diagnosis
     flat=state=='dark_or_unavailable'
-    valid_capture=fresh and state in ('active','degraded') and number(scot.get('received_frame_age_ms')) and 0<=scot['received_frame_age_ms']<=POLICY['capture_max_age_ms']
-    invalid_streak=min(LIMIT,previous.get('invalid_streak',0)+1) if fresh and state in ('dark_or_unavailable','stalled') else 0
+    transport_valid=fresh and state in ('active','degraded') and number(scot.get('received_frame_age_ms')) and 0<=scot['received_frame_age_ms']<=POLICY['capture_max_age_ms']
+    guard=POLICY['capture_static_guard']
+    motion=measured.get('scot_motion_delta')
+    suspect_static=(transport_valid and ge(measured.get('scot_frames'),guard['min_frames'])
+                    and number(motion) and 0<=motion<=guard['max_motion_delta'])
+    static_streak=min(LIMIT,previous.get('static_streak',0)+1) if suspect_static else 0
+    # A static compositor sample can be a real static scene, an overlay, or an
+    # unavailable video plane. It is not evidence of a playback freeze.
+    valid_capture=transport_valid and not suspect_static
+    invalid_streak=min(LIMIT,previous.get('invalid_streak',0)+1) if fresh and (state in ('dark_or_unavailable','stalled') or suspect_static) else 0
+    if suspect_static:observed.append('static_composited_sample_unverified')
+    if static_streak>=guard['min_reports_for_backoff']:observed.append('repeated_static_composited_samples')
     if flat:observed.append('uniform_or_unavailable_capture')
     if state=='stalled':observed.append('capture_stalled')
-    if fresh and valid_capture and number(measured.get('scot_analysis_p95_ms')) and measured['scot_analysis_p95_ms']>POLICY['scot_analysis_budget_ms']:errors.append('capture_analysis_over_budget')
+    if fresh and transport_valid and number(measured.get('scot_analysis_p95_ms')) and measured['scot_analysis_p95_ms']>POLICY['scot_analysis_budget_ms']:errors.append('capture_analysis_over_budget')
     if invalid_streak>=POLICY['capture_invalid_streak']:observed.append('repeated_invalid_capture_reports')
     b=o.get('buffer_ms')
     learned=None
@@ -99,13 +109,13 @@ def detect(pid,o,scot,pacing,previous=None,phase='native'):
     report={'schema':'ape.adaptive-quality.advice/1','revision':REV,'policy_sha256':SHA,
             'condition':condition,'patterns':list(dict.fromkeys(errors+observed)),
             'unknown':unknown,'invalid_capture_report_streak':invalid_streak,
-            'capture_valid':valid_capture,'baseline':learned,'baseline_reports':len(baseline),
+            'capture_valid':valid_capture,'capture_transport_valid':transport_valid,'static_capture_report_streak':static_streak,'video_plane_verified':False,'visual_learning_eligible':False,'baseline':learned,'baseline_reports':len(baseline),
             'learning_state':'collecting_healthy_baseline' if eligible else 'not_eligible',
             'healthy_streak':recovery,'priorities':priorities,'visual_artifacts':'NOT_VERIFIABLE',
             'optical_learning':'not_authorized_without_matched_evidence',
             'scope':'session_observation_not_channel_certification',
             'action':'hold_native','apply_authorized':False,'server_video_processing':False}
-    return report,{'identity':identity,'buffer_history':baseline,'invalid_streak':invalid_streak,'healthy_streak':recovery}
+    return report,{'identity':identity,'buffer_history':baseline,'invalid_streak':invalid_streak,'static_streak':static_streak,'healthy_streak':recovery}
 
 # Offline scoring only. Each row must be measured by an independent lab
 # instrument; this function checks data consistency, not sensor authenticity.

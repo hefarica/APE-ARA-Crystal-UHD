@@ -18,6 +18,30 @@ class TestAdaptive(unittest.TestCase):
         self.assertIn('repeated_invalid_capture_reports',r['patterns'])
         self.assertEqual(r['visual_artifacts'],'NOT_VERIFIABLE');self.assertEqual(r['baseline_reports'],0)
         self.assertFalse(r['apply_authorized'])
+    def test_static_compositor_not_video_freeze(self):
+        from adaptive_observer import issue
+        s=dict(SCOT,measurements={'scot_frames':58,'scot_motion_delta':0,'scot_analysis_p95_ms':7})
+        state=None
+        for i in range(1,4):
+            r,state=detect('P1',healthy(),s,PACE,state)
+            self.assertTrue(r['capture_transport_valid'])
+            self.assertFalse(r['capture_valid'])
+            self.assertEqual(r['baseline_reports'],0)
+            self.assertFalse(r['video_plane_verified'])
+            self.assertEqual(r['static_capture_report_streak'],i)
+            self.assertNotIn('source_error',r['patterns'])
+            self.assertEqual(issue(i,'native',healthy(),r)['poll_ms'],2000 if i==3 else 1000)
+        self.assertIn('repeated_static_composited_samples',r['patterns'])
+        r,state=detect('P1',healthy(),dict(s,measurements={'scot_frames':58,'scot_motion_delta':2}),PACE,state)
+        self.assertTrue(r['capture_valid'])
+        self.assertEqual(r['static_capture_report_streak'],0)
+        self.assertEqual(issue(4,'native',healthy(),r)['poll_ms'],1000)
+    def test_static_capture_stale_or_warming(self):
+        for s in (dict(SCOT,measurements={'scot_frames':4,'scot_motion_delta':0}),dict(SCOT,received_frame_age_ms=600,measurements={'scot_frames':58,'scot_motion_delta':0})):
+            r,state=detect(None,healthy(),s,PACE)
+            self.assertEqual(r['static_capture_report_streak'],0)
+        r,state=detect(None,dict(healthy(),sample_age_ms=2001),dict(SCOT,measurements={'scot_frames':58,'scot_motion_delta':0}),PACE)
+        self.assertEqual(r['static_capture_report_streak'],0)
     def test_baseline_and_anomaly(self):
         prev=None
         for i in range(6):r,prev=detect('P1',healthy(),SCOT,PACE,prev)

@@ -10,6 +10,18 @@ class NeuralTests(unittest.TestCase):
         self.assertEqual(d['hud']['height_label'],720);self.assertEqual(d['hud']['nominal_fps_label'],60)
         self.assertFalse(d['source_width_verified']);self.assertFalse(d['cadence_verified'])
         self.assertFalse(d['used_for_live_neural_admission'])
+        self.assertEqual(d['height_reference']['height_scale'],3)
+        self.assertEqual(d['height_reference']['nominal_inference_capacity_fps'],78)
+        self.assertIsNone(d['height_reference']['pixel_ratio'])
+        self.assertFalse(d['height_reference']['apply_authorized'])
+    def test_hud_height_reference_proportional(self):
+        for height,factor in ((360,6),(480,4.5),(720,3),(1080,2),(2160,1)):
+            o=dict(sample_age_ms=1,ott_hud_age_ms=5,ott_hud_epoch=1,ott_hud_height=height,ott_hud_interlaced=0)
+            d=describe(o)
+            self.assertEqual(d['height_reference']['height_scale'],factor)
+            self.assertIsNone(d['height_reference']['source_width'])
+            self.assertIsNone(describe(dict(o,ott_hud_interlaced=1))['height_reference'])
+
     def test_hud_stale_or_bad(self):
         for o in ({},{'sample_age_ms':2001},{'sample_age_ms':100,'ott_hud_age_ms':2950,'ott_hud_epoch':4,'ott_hud_height':720,'ott_hud_interlaced':0},
                   {'sample_age_ms':10,'ott_hud_age_ms':10,'ott_hud_epoch':1.5,'ott_hud_height':720,'ott_hud_interlaced':0}):

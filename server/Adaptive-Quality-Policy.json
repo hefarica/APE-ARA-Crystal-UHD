@@ -1,6 +1,6 @@
 {
   "schema": "ape.adaptive-quality.policy/1",
-  "revision": "4.2.0",
+  "revision": "4.2.2",
   "window_reports": 16,
   "minimum_baseline_reports": 5,
   "recovery_reports": 5,
@@ -44,5 +44,13 @@
     "scope": "ara_api_and_scot_provider_queries_only",
     "changes_video": false,
     "changes_projection": false
+  },
+  "capture_static_guard": {
+    "min_frames": 10,
+    "max_motion_delta": 0.02,
+    "min_reports_for_backoff": 3,
+    "scope": "static_composited_sample_suspicion_not_video_freeze_or_drm_diagnosis",
+    "preserve_hud_metadata": true,
+    "optical_certification": false
   }
 }

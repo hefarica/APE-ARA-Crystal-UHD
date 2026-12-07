@@ -1,6 +1,7 @@
 """Pinned lab evidence and policy; no model inference on the streaming/API path."""
 import hashlib,json
 from pathlib import Path
+from source_intelligence import REVISION as SOURCE_REVISION
 ROOT=Path(__file__).parent
 MODEL_SHA='85f36ff88cc504a24af5e0602148bc56a8aa09a58eca8c0da2756f3e8186035e'
 EVIDENCE_SHA='9e68f3822b0987c47b02ac46edd48a5e8bd798654f9d8b550e8c65d5ac128746'
@@ -57,7 +58,7 @@ def visual_config(master_sha,profile_ids):
     out['integrated_contract']={'schema':'ape.visual.integrated/1','revision':'6.0.0',
         'master_sha256':master_sha,'profiles':list(profile_ids),
         'policies':policies,'policy_sha256':hashes,'neural_registry':registry(),
-        'source_intelligence_revision':'6.0.0','live_video_processing_authorized':False,
+        'source_intelligence_revision':SOURCE_REVISION,'live_video_processing_authorized':False,
         'master_preserved':True}
     return out
 def advice(o,source):
