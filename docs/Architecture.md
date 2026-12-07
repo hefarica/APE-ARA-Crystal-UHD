@@ -41,3 +41,6 @@ Hybrid restoration: 250 grayscale ROI frames with synthetic scoreboard and expli
 
 ## SCOT capture integrity and source label planning
 Adaptive Quality 4.2.2 excludes repeated static compositor samples from useful capture evidence without diagnosing a playback freeze or protected content. After three unusable reports the existing ARA 4.2.1 lease can lower provider/API polling to 2000 ms; it does not change SCOT physical capture, the video, or Android permissions. Source Intelligence 6.0.1 computes a conditional height-only scale from fresh progressive HUD labels. Unknown width, SAR, decoder cadence and optical quality remain unverified. No pixel or filter actuator is authorized.
+
+## Crystal HUD reference planner 6.0.2
+Fresh progressive OTT labels select candidate historical source-height recipes and list nominal profile matches without fabricating an assigned profile. An observed display rate is compared conditionally to the nominal label, including 59.94/30 and 59.94/60. No change to display, buffer, source, or video is authorized by this planner. Decoder metrics collected separately through authorized ADB are historical unless correlated to the current source. Exact source-to-catalog association is required before any ffprobe of an entitled source. AISR hardware support does not establish a readable or controllable actuator.

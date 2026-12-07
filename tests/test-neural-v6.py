@@ -22,6 +22,29 @@ class NeuralTests(unittest.TestCase):
             self.assertIsNone(d['height_reference']['source_width'])
             self.assertIsNone(describe(dict(o,ott_hud_interlaced=1))['height_reference'])
 
+    def test_crystal_hud_nominal_reference_and_cadence(self):
+        import json
+        c=json.loads((ROOT/'server/APE-Fusion-Premium-OTT-API.json').read_bytes())['_meta']['ott_navigator_api']
+        index=c['runtime_contract']['profile_index'];fidelity=c['crystal_fidelity_contract']
+        o=dict(sample_age_ms=1,ott_hud_age_ms=10,ott_hud_epoch=1,ott_hud_height=1080,ott_hud_interlaced=0,ott_hud_nominal_fps=30,display_hz=59.94)
+        p=describe(o,index,fidelity)['crystal_reference_plan']
+        self.assertEqual(p['height_matches'],['P3','P3.5'])
+        self.assertEqual(p['nominal_matches'],[])
+        self.assertEqual([r['id'] for r in p['reference_recipes']],['1080-clean','1080-wavelet'])
+        self.assertEqual(p['cadence']['status'],'NEAR_INTEGER_IF_LABEL_MATCHES')
+        self.assertEqual(p['cadence']['nearest_integer_multiple'],2)
+        self.assertIsNone(p['assigned_profile']);self.assertFalse(p['apply_authorized'])
+        q=describe(dict(o,ott_hud_nominal_fps=60),index,fidelity)['crystal_reference_plan']
+        self.assertEqual(q['nominal_matches'],['P3','P3.5'])
+        self.assertEqual(q['cadence']['nearest_integer_multiple'],1)
+        q=describe(dict(o,ott_hud_nominal_fps=50),index,fidelity)['crystal_reference_plan']
+        self.assertEqual(q['cadence']['status'],'NONINTEGER_IF_LABEL_EXACT')
+        self.assertFalse(q['display_change_authorized'])
+        for bad in (dict(o,ott_hud_age_ms=3000),dict(o,ott_hud_interlaced=1)):
+            q=describe(bad,index,fidelity)['crystal_reference_plan']
+            self.assertEqual(q['reference_recipes'],[])
+            self.assertIsNone(q['cadence'])
+        self.assertEqual(len(index),12)
     def test_hud_stale_or_bad(self):
         for o in ({},{'sample_age_ms':2001},{'sample_age_ms':100,'ott_hud_age_ms':2950,'ott_hud_epoch':4,'ott_hud_height':720,'ott_hud_interlaced':0},
                   {'sample_age_ms':10,'ott_hud_age_ms':10,'ott_hud_epoch':1.5,'ott_hud_height':720,'ott_hud_interlaced':0}):

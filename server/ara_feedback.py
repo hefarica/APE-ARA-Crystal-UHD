@@ -130,7 +130,7 @@ class Feedback:
   observer_command=issue_observer(seq,phase,o,effective['adaptive_quality'])
   effective['adaptive_quality']['observer_control']=observer_command
   effective['adaptive_quality']['observer_receipt']=observer_receipt(o,ack,old,now)
-  effective['source_intelligence']=describe_source(o)
+  effective['source_intelligence']=describe_source(o,self.index,self.fidelity)
   effective['neural']=neural_advice(o,effective['source_intelligence'])
   self.counts['samples']+=1;self.counts['fixture_samples' if o.get('fixture') is True else 'live_samples']+=1;self.counts['directives']+=1
   last={'at_unix':int(time.time()),'profile_id':pid,'phase':phase,'fixture':o.get('fixture',False),'observations':o,'directive':action,'ack':ack,'effective_policy':effective}
