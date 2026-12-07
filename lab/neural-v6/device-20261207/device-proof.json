@@ -1,0 +1,73 @@
+{
+    "schema":  "ape.live.device.evidence/1",
+    "observed_utc":  "2026-12-07T05:08:10.6806284Z",
+    "source_commit":  "989a00340a084892d8aa1931f494225803f5480f",
+    "installed":  [
+                      {
+                          "package":  "com.ape.liveosd",
+                          "version_code":  7,
+                          "apk_sha256":  "3f5ca1b69c738118b999dd1f648aea1eba20622cb9126211ec731165f5bb0d33"
+                      },
+                      {
+                          "package":  "com.ape.crystalagent",
+                          "version_code":  685,
+                          "apk_sha256":  "9a94ef2ade546b197bb87e22da4d905707a97733f94e9e39ca843f1baf4b556f"
+                      }
+                  ],
+    "api":  {
+                "age_s":  0.46,
+                "visual_config_revision":  "6.0.0",
+                "profile_count":  12,
+                "master_sha256":  "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+                "neural":  {
+                               "schema":  "ape.neural.advice/1",
+                               "revision":  "6.0.0",
+                               "model_id":  "espcn-bsd300-x3-onnx-10",
+                               "model_sha256":  "85f36ff88cc504a24af5e0602148bc56a8aa09a58eca8c0da2756f3e8186035e",
+                               "evidence_sha256":  "9e68f3822b0987c47b02ac46edd48a5e8bd798654f9d8b550e8c65d5ac128746",
+                               "source_reported_only":  false,
+                               "geometry_lab_result_available":  false,
+                               "live_authorized":  false,
+                               "live_renderer_verified":  false,
+                               "applied_models":  [
+
+                                                  ],
+                               "action":  "hold_native",
+                               "reason":  "trained_model_lab_only_no_verified_ott_actuator"
+                           },
+                "source":  {
+                               "schema":  "ape.source.intelligence/1",
+                               "revision":  "6.0.0",
+                               "hud":  null,
+                               "status":  "UNKNOWN",
+                               "channel_identity_verified":  false,
+                               "decoded_metadata_verified":  false,
+                               "source_width_verified":  false,
+                               "cadence_verified":  false,
+                               "used_for_live_neural_admission":  false
+                           },
+                "scot_state":  "none",
+                "observer_receipt":  {
+                                         "schema":  "ape.ara.observer-receipt/1",
+                                         "revision":  "4.2.1",
+                                         "status":  "client_reported_schedule_consistent",
+                                         "scope":  "ara_api_and_scot_provider_queries_only",
+                                         "physical_capture_or_video_verified":  false,
+                                         "confirmed_seq":  133,
+                                         "reported_target_ms":  1000,
+                                         "reported_exchange_gap_ms":  1005,
+                                         "server_arrival_gap_ms":  1004.949
+                                     },
+                "joint":  "NOT_VERIFIED",
+                "directive":  "hold_native"
+            },
+    "human_report":  {
+                         "continuity":  "fluent",
+                         "scope":  "user_report_before_install",
+                         "controlled_visual_trial":  false
+                     },
+    "scot_accessibility_listed":  false,
+    "scot_projection_active":  false,
+    "certification":  "NOT_VERIFIED",
+    "native_video_processing_authorized":  false
+}
