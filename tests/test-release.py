@@ -59,6 +59,10 @@ class Tests(unittest.TestCase):
     self.assertEqual(equivalent['reference']['active_reference_px'],[3840,2160])
     self.assertEqual(equivalent['status'],'square_pixel_reference_only_sar_unknown')
     self.assertFalse(equivalent['apply_authorized'])
+    adapt=result['effective_policy']['adaptive_quality']
+    self.assertEqual(adapt['revision'],'4.2.0')
+    self.assertFalse(adapt['apply_authorized'])
+    self.assertEqual(adapt['visual_artifacts'],'NOT_VERIFIABLE')
     dark=post(2,dict(obs,scot_luma_mean=16,scot_luma_sd=0),{'seq':1,'action':'hold_native','result':'observed'})
     self.assertIsNone(dark['effective_policy']['crystal_fidelity']['crystal_refined_reference']['parameters'])
 
