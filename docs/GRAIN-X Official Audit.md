@@ -1,0 +1,7 @@
+# GRAIN-X repository migration and live audit (2026-12-07)
+Canonical source: hefarica/APE-ARA-Crystal-UHD, main, server/APE-Fusion-Premium-OTT-API.json.
+43 tracked files were recovered from the incorrect repository's isolated branch; historical file hashes are in grain-x-migration-source.json.
+The 12 grain parameter blocks were compared semantically and remain unchanged. Base profile hashes, resolution, FPS, bitrate and floors now refer to the official master. Public and private active master match after excluding ONLY the authorization header and recalculated integrity field; credentials never enter Git.
+Original Unified 689 and OSD 8 artifacts remain immutable. The earlier private binary promotion is historical, not replayed by CI.
+Crystal AntiGrain branch, JIT, SCOT permissions, master and generator remain untouched. The new restricted deploy key can only request a current official-main GRAIN-X deployment; no generic SSH commands are allowed.
+Observed on Xiaomi: 6/13 signals; API and 12 profile configuration received, OTT playing, HDMI verified. SCOT MediaProjection absent; permission must be granted by user. Buffer publication stale by several minutes. Direct playback has no attested GRAIN-X, Crystal, AISR or cadence execution. No claims of applying these filters in OTT. HDR output is not proof of source HDR; GRAIN-X existing 8-bit SDR filter contract cannot be forced on unverified HDR.

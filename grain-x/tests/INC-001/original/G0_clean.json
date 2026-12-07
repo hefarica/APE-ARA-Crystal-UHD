@@ -1,0 +1,6 @@
+{
+  "grain": {
+    "class": "G0_clean",
+    "chain": "format=yuv444p,deband=1thr=0.004:2thr=0.004:3thr=0.004:4thr=0.004:range=12:blur=1,cas=0.25,scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p"
+  }
+}

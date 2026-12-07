@@ -1,0 +1,6 @@
+# GRAIN-X — doctrina y alcance
+El grano no se elimina, se gestiona. Conservar las cuatro clases, parámetros de denoise, CAS, deband, síntesis, BPP y orden originales. El único cambio a la expresión de filtros es INC-001 aprobado para producción: umbrales A/B por plano, ratio B/A 2, s=9, p=7.
+Las 12 identidades P0..P5 y P0.5..P5.5 se obtienen del maestro oficial server/APE-Fusion-Premium-OTT-API.json, no del LAB de IPTV Navigator PRO. El mapa explícito es una asignación de diseño, no una clasificación medida de cada canal. En vivo, el gate requiere confirmación de clase y medidas reales; no confunde dimensiones o bitrate de diseño con la señal real.
+La fuente canónica y generador quedan byte por byte intactos. Los perfiles se publican como overlay aditivo, con hashes individuales. No se vuelve a declarar un raster emulado como nativo ni se fuerza 8 bits sobre HDR/DV.
+FFmpeg: formato 4:4:4 → hqdn3d → atadenoise (solo G3) → deband → CAS → scale Lanczos → síntesis (G1/G3) → 4:2:0. No se cambia orden ni parámetros.
+Un PASS en lavfi solo prueba ejecución de la cadena. No prueba calidad ni capacidad sostenida ni renderizado por OTT. Un stream copy no ejecuta -vf. La API de control no se presenta como transformación de vídeo. La integración de producción es independiente; no se altera el JIT, ARA-X, SCOT, Crystal AntiGrain ni el Canary.

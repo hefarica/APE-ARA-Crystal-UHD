@@ -1,0 +1,225 @@
+{
+  "schema": "ape.repository.migration/1",
+  "from_repository": "hefarica/IPTV_Navigator_PRO_v5.4_MAX_AGGRESSION",
+  "from_base": "4c0c7a5910adb34f94d6d9e89d79ba27c1e18965",
+  "from_head": "ae4af50f934eb358d83fe677e52a3273813589fc",
+  "to_repository": "hefarica/APE-ARA-Crystal-UHD",
+  "file_count": 43,
+  "files": [
+    {
+      "path": ".github/workflows/ape-grain-x-production.yml",
+      "sha256": "88816e43387c1e2d599aa448fb7ee96d005bc5027d98bd16abf70cf2fbd8171b",
+      "bytes": 3143
+    },
+    {
+      "path": ".github/workflows/ape-unified-device-release.yml",
+      "sha256": "16e3929548dc29c97f2db827df44b3bcacbeace01659d252eb552477a645c6b2",
+      "bytes": 1958
+    },
+    {
+      "path": "grain-x/contracts/grain_contract.json",
+      "sha256": "37113ac358d35b4beb20f52b056d5637c00018d19ff57ee827ca596e6ac756a4",
+      "bytes": 9424
+    },
+    {
+      "path": "grain-x/contracts/profile_map.json",
+      "sha256": "43d88a282bb86b75cef744e818168143d59b0bd24c707f38132d493f5386dd08",
+      "bytes": 1753
+    },
+    {
+      "path": "grain-x/contracts/schema_map.json",
+      "sha256": "3d458dc15d851517c12773e65fd2803bfd2249f809a11eefa7f595c7971dd0a6",
+      "bytes": 3414
+    },
+    {
+      "path": "grain-x/deploy/ape-grain-x.service",
+      "sha256": "4984a937e2f8fde9671628ae917b173eb3b84ec2ad2bf1110d99f2b6ed463318",
+      "bytes": 464
+    },
+    {
+      "path": "grain-x/deploy/install.sh",
+      "sha256": "5f2f59da51412dcb7cb02fb53e13bd827a9c81f1f218cb5dd8c86580fe132ae2",
+      "bytes": 5250
+    },
+    {
+      "path": "grain-x/deploy/nginx-grain-x.conf",
+      "sha256": "e174353814aedbda4b9aa28a0067c6d6cefa38b2d2440e08d81f4606c2f55c5a",
+      "bytes": 354
+    },
+    {
+      "path": "grain-x/docs/GRAIN_DOCTRINE.md",
+      "sha256": "71ea6ecbaec0a7c674cb589ce35e350102922d1effc1c646708c37e77d1f7fd0",
+      "bytes": 1349
+    },
+    {
+      "path": "grain-x/docs/incidents/INC-001-atadenoise-0c.md",
+      "sha256": "ebac5839588f3f23640f4bff7608bcf7c3d3e322b1b4970ea012e72adc498df5",
+      "bytes": 2622
+    },
+    {
+      "path": "grain-x/generated/profiles.json",
+      "sha256": "7e3172fbfc4f54b1781b969e3314ac8376bd750f0259f7f1b6bb3ce2ae0778cd",
+      "bytes": 13733
+    },
+    {
+      "path": "grain-x/lua/bpp_gate.lua",
+      "sha256": "8f6572e90db53da42894fc485b7cdcbf2055709f0bedfe1c12e20ec0d065f952",
+      "bytes": 707
+    },
+    {
+      "path": "grain-x/lua/floor_lock.lua",
+      "sha256": "5dd2dd01bc8b9f293598ad1795d7f709c53b7bc54934376e1285ddd5b2556005",
+      "bytes": 435
+    },
+    {
+      "path": "grain-x/lua/gate-cli.lua",
+      "sha256": "d210b74b5f12bdaf64388dcd5fd8683b8bd553e8f573d98c382e7b9dbb34e940",
+      "bytes": 390
+    },
+    {
+      "path": "grain-x/lua/grain_class.lua",
+      "sha256": "0d3e13a74c250e32a1f00bea416ad36baf0861c839234777f6f588b2ef23a86b",
+      "bytes": 382
+    },
+    {
+      "path": "grain-x/lua/init.lua",
+      "sha256": "2d5b8aca59f08b576cd57de040a6c7b98a2603022780d0455921467724a789b3",
+      "bytes": 375
+    },
+    {
+      "path": "grain-x/lua/profiles-data.lua",
+      "sha256": "4943ab5e1a07201ffd011e273b2485140699be16f083094cf41583b43cc0ce54",
+      "bytes": 688
+    },
+    {
+      "path": "grain-x/lua/telemetry.lua",
+      "sha256": "ea4f5edbe88f7b55517e6f867917312bdbff4ae92246bdd33760ac76a2aed89f",
+      "bytes": 445
+    },
+    {
+      "path": "grain-x/lua/test.lua",
+      "sha256": "ab3eba48dc768665cd83f3677d2bad31f300a4a9cd87923b8e281a71dab93bb1",
+      "bytes": 676
+    },
+    {
+      "path": "grain-x/proposals/INC-001-chain-map.json",
+      "sha256": "2bc2471768e806719949e2aba832c513ce141162ac449c85380768a981e5ec00",
+      "bytes": 931
+    },
+    {
+      "path": "grain-x/server/api.js",
+      "sha256": "4135f2eaf291d8f2588a1e0107fa01285adc7fa2e716c961f06df5c8c5ba3951",
+      "bytes": 2323
+    },
+    {
+      "path": "grain-x/server/planner.js",
+      "sha256": "dcb237160a8df0fc4781b35b23918339c754aad13cb5501144a25cb162f0090b",
+      "bytes": 2063
+    },
+    {
+      "path": "grain-x/server/render-local.js",
+      "sha256": "5605dfbd5f9974f5657908a8b01e96d918bfbf34b4fc39170d58aaf1f2b2c26d",
+      "bytes": 1243
+    },
+    {
+      "path": "grain-x/tests/INC-001/candidate/G0_clean.json",
+      "sha256": "c2ac01646e040c572dbb0b1ef100a1f88c6009c1e5e60d9da9aea8a019851ac3",
+      "bytes": 225
+    },
+    {
+      "path": "grain-x/tests/INC-001/candidate/G1_light.json",
+      "sha256": "4a1fbb9fbea3c0e10f67a1c1faa3261f2fac4ed571b427e14093e0522e553f6c",
+      "bytes": 199
+    },
+    {
+      "path": "grain-x/tests/INC-001/candidate/G2_heavy.json",
+      "sha256": "26139c04aa7b92325bf90cf40b516bd594c710219daae90f39655563f4cde39e",
+      "bytes": 244
+    },
+    {
+      "path": "grain-x/tests/INC-001/candidate/G3_upscale.json",
+      "sha256": "5b650d25af465551692146de5f583ed5ea9d995e8c670d6736b9d3792bf06574",
+      "bytes": 331
+    },
+    {
+      "path": "grain-x/tests/INC-001/original/G0_clean.json",
+      "sha256": "c2ac01646e040c572dbb0b1ef100a1f88c6009c1e5e60d9da9aea8a019851ac3",
+      "bytes": 225
+    },
+    {
+      "path": "grain-x/tests/INC-001/original/G1_light.json",
+      "sha256": "4a1fbb9fbea3c0e10f67a1c1faa3261f2fac4ed571b427e14093e0522e553f6c",
+      "bytes": 199
+    },
+    {
+      "path": "grain-x/tests/INC-001/original/G2_heavy.json",
+      "sha256": "26139c04aa7b92325bf90cf40b516bd594c710219daae90f39655563f4cde39e",
+      "bytes": 244
+    },
+    {
+      "path": "grain-x/tests/INC-001/original/G3_upscale.json",
+      "sha256": "557068881be045ddf5878a8f39a489381b3d2d3866a6940f1ad96ba87f693447",
+      "bytes": 299
+    },
+    {
+      "path": "grain-x/tests/INC-001/verify-fixtures.js",
+      "sha256": "2e732d226f48ae2a46e138b49edd04d32b09c84385491b42b171a785d9a15c23",
+      "bytes": 790
+    },
+    {
+      "path": "grain-x/tools/apply_patches.js",
+      "sha256": "0369b24d1284459f018b3a8de852d701b6d81325f4c70f93605c95a02af6a592",
+      "bytes": 1692
+    },
+    {
+      "path": "grain-x/tools/check_options.js",
+      "sha256": "7232fd5fae2443b5d2f3e98495b72a8a01b9274ac72d6ea233689f926e9d1043",
+      "bytes": 1634
+    },
+    {
+      "path": "grain-x/tools/core.js",
+      "sha256": "21e4e2210209b49310065383da29bd9555959cd0610eb26502b3e97207684de6",
+      "bytes": 5587
+    },
+    {
+      "path": "grain-x/tools/discover_profiles.js",
+      "sha256": "619b9540bd8355ef328797144295e8e5415fc6fc1a6dee987629db46a9698e5f",
+      "bytes": 695
+    },
+    {
+      "path": "grain-x/tools/generate-lua.js",
+      "sha256": "200580d5f185c5e848e33b1d7dc6acd9c9f38ff14f550651a5a6429c7aa3fb20",
+      "bytes": 885
+    },
+    {
+      "path": "grain-x/tools/introspect_schema.js",
+      "sha256": "198d6edb1902cd38c6ae4ef85025ec78a148e75491e361c6c4366a190b40b7e2",
+      "bytes": 1240
+    },
+    {
+      "path": "grain-x/tools/probe.js",
+      "sha256": "37f293639b1468a31ad919ae35dadcef74b0d30859c2b39cdd417a2d1a0d02a9",
+      "bytes": 423
+    },
+    {
+      "path": "grain-x/tools/rollback_grain.js",
+      "sha256": "7eb65051eb71bce69a2efdffc513e64eafbb757c55bbaf8c4144d3f9274e2f88",
+      "bytes": 667
+    },
+    {
+      "path": "grain-x/tools/verify-release.js",
+      "sha256": "f969c9134b0506cb565279c507d5c1375fb6dba34481939d349c3b0448a67eff",
+      "bytes": 1481
+    },
+    {
+      "path": "grain-x/tools/verify_grain.js",
+      "sha256": "99d7008ca8c538ea03107c23dcd5e354b6100ca783190ce5e003a144a1788758",
+      "bytes": 873
+    },
+    {
+      "path": "tools/grain-release/promote-689.py",
+      "sha256": "73993d18140531c3141c9c119570bdcfed2852feaf93e943146d57cd236607ba",
+      "bytes": 4915
+    }
+  ]
+}

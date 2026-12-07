@@ -1,0 +1,417 @@
+{
+  "schema": "ape.grain.profiles/1",
+  "source_sha256": "3ddc5387ed9b65ad08d0a7dd866e20ece13dece66bc9368a5f9c9688adcb0f7d",
+  "profile_count": 12,
+  "profiles": {
+    "P0": {
+      "id": "P0",
+      "base_profile_sha256": "8807669a51a15e5780f71b0c3fc0d89d7c1c49f416361ad9540c5d44001cba40",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G2_heavy",
+        "denoise": {
+          "spatial_luma": 0.8,
+          "spatial_chroma": 1.2,
+          "temporal_luma": 2,
+          "temporal_chroma": 3
+        },
+        "temporal_denoise": {
+          "enabled": false,
+          "luma": 0,
+          "chroma": 0
+        },
+        "deband": {
+          "thr": 0.006,
+          "range": 14,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.3
+        },
+        "grain_readd": null,
+        "bpp_floor": 0.07,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=0.8:1.2:2:3,deband=1thr=0.006:2thr=0.006:3thr=0.006:4thr=0.006:range=14:blur=1,cas=0.3,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p"
+      }
+    },
+    "P0.5": {
+      "id": "P0.5",
+      "base_profile_sha256": "2797500c4d3d03c66bd6ac13826f32835757dfc29f8e484e8bee64c3434f050a",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G1_light",
+        "denoise": {
+          "spatial_luma": 1.2,
+          "spatial_chroma": 1.5,
+          "temporal_luma": 4,
+          "temporal_chroma": 5
+        },
+        "temporal_denoise": {
+          "enabled": false,
+          "luma": 0,
+          "chroma": 0
+        },
+        "deband": null,
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.45
+        },
+        "grain_readd": {
+          "alls": 4,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.06,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=1.2:1.5:4:5,cas=0.45,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=4:allf=t+u,format=yuv420p"
+      }
+    },
+    "P1": {
+      "id": "P1",
+      "base_profile_sha256": "88d4831fedeffc2a005385680d701bd9a780a4f5e596a3efdc47705cb9dee176",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G3_upscale",
+        "denoise": {
+          "spatial_luma": 2.5,
+          "spatial_chroma": 3,
+          "temporal_luma": 8,
+          "temporal_chroma": 9
+        },
+        "temporal_denoise": {
+          "enabled": true,
+          "luma": 0.02,
+          "chroma": 0.05
+        },
+        "deband": {
+          "thr": 0.01,
+          "range": 20,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.2
+        },
+        "grain_readd": {
+          "alls": 3,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.075,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=2.5:3:8:9,atadenoise=0a=0.02:0b=0.04:1a=0.05:1b=0.1:2a=0.05:2b=0.1:s=9:p=7,deband=1thr=0.01:2thr=0.01:3thr=0.01:4thr=0.01:range=20:blur=1,cas=0.2,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=3:allf=t+u,format=yuv420p"
+      }
+    },
+    "P1.5": {
+      "id": "P1.5",
+      "base_profile_sha256": "dbf641223acbbf672aaf6486c2093304e70a1fe92406d22bf72c8091c6ccdd5a",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G3_upscale",
+        "denoise": {
+          "spatial_luma": 2.5,
+          "spatial_chroma": 3,
+          "temporal_luma": 8,
+          "temporal_chroma": 9
+        },
+        "temporal_denoise": {
+          "enabled": true,
+          "luma": 0.02,
+          "chroma": 0.05
+        },
+        "deband": {
+          "thr": 0.01,
+          "range": 20,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.2
+        },
+        "grain_readd": {
+          "alls": 3,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.075,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=2.5:3:8:9,atadenoise=0a=0.02:0b=0.04:1a=0.05:1b=0.1:2a=0.05:2b=0.1:s=9:p=7,deband=1thr=0.01:2thr=0.01:3thr=0.01:4thr=0.01:range=20:blur=1,cas=0.2,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=3:allf=t+u,format=yuv420p"
+      }
+    },
+    "P2": {
+      "id": "P2",
+      "base_profile_sha256": "ff6ddbceda87645d4420f2948a9f83c15264eb8478577edf4835f87c4b419be8",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G2_heavy",
+        "denoise": {
+          "spatial_luma": 0.8,
+          "spatial_chroma": 1.2,
+          "temporal_luma": 2,
+          "temporal_chroma": 3
+        },
+        "temporal_denoise": {
+          "enabled": false,
+          "luma": 0,
+          "chroma": 0
+        },
+        "deband": {
+          "thr": 0.006,
+          "range": 14,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.3
+        },
+        "grain_readd": null,
+        "bpp_floor": 0.07,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=0.8:1.2:2:3,deband=1thr=0.006:2thr=0.006:3thr=0.006:4thr=0.006:range=14:blur=1,cas=0.3,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p"
+      }
+    },
+    "P2.5": {
+      "id": "P2.5",
+      "base_profile_sha256": "193cc7798c245b5f9f24588a912fbb5e872d9021810b1abb8a8836f6c349c063",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G1_light",
+        "denoise": {
+          "spatial_luma": 1.2,
+          "spatial_chroma": 1.5,
+          "temporal_luma": 4,
+          "temporal_chroma": 5
+        },
+        "temporal_denoise": {
+          "enabled": false,
+          "luma": 0,
+          "chroma": 0
+        },
+        "deband": null,
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.45
+        },
+        "grain_readd": {
+          "alls": 4,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.06,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=1.2:1.5:4:5,cas=0.45,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=4:allf=t+u,format=yuv420p"
+      }
+    },
+    "P3": {
+      "id": "P3",
+      "base_profile_sha256": "9bcf0a65d643f271862cabb5b02382c813af788c141c642d04aea5e9001995a8",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G1_light",
+        "denoise": {
+          "spatial_luma": 1.2,
+          "spatial_chroma": 1.5,
+          "temporal_luma": 4,
+          "temporal_chroma": 5
+        },
+        "temporal_denoise": {
+          "enabled": false,
+          "luma": 0,
+          "chroma": 0
+        },
+        "deband": null,
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.45
+        },
+        "grain_readd": {
+          "alls": 4,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.06,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=1.2:1.5:4:5,cas=0.45,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=4:allf=t+u,format=yuv420p"
+      }
+    },
+    "P3.5": {
+      "id": "P3.5",
+      "base_profile_sha256": "e7267b6ae847e3574739a0afe77dc34a7396a44ccb152aa01f5263cfaf7b66f2",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G1_light",
+        "denoise": {
+          "spatial_luma": 1.2,
+          "spatial_chroma": 1.5,
+          "temporal_luma": 4,
+          "temporal_chroma": 5
+        },
+        "temporal_denoise": {
+          "enabled": false,
+          "luma": 0,
+          "chroma": 0
+        },
+        "deband": null,
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.45
+        },
+        "grain_readd": {
+          "alls": 4,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.06,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=1.2:1.5:4:5,cas=0.45,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=4:allf=t+u,format=yuv420p"
+      }
+    },
+    "P4": {
+      "id": "P4",
+      "base_profile_sha256": "0c4fc9c060a4c1c8e730584e18df477bb0dcd43d6ef6052d4f0b72ed2ac13dca",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G3_upscale",
+        "denoise": {
+          "spatial_luma": 2.5,
+          "spatial_chroma": 3,
+          "temporal_luma": 8,
+          "temporal_chroma": 9
+        },
+        "temporal_denoise": {
+          "enabled": true,
+          "luma": 0.02,
+          "chroma": 0.05
+        },
+        "deband": {
+          "thr": 0.01,
+          "range": 20,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.2
+        },
+        "grain_readd": {
+          "alls": 3,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.075,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=2.5:3:8:9,atadenoise=0a=0.02:0b=0.04:1a=0.05:1b=0.1:2a=0.05:2b=0.1:s=9:p=7,deband=1thr=0.01:2thr=0.01:3thr=0.01:4thr=0.01:range=20:blur=1,cas=0.2,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=3:allf=t+u,format=yuv420p"
+      }
+    },
+    "P4.5": {
+      "id": "P4.5",
+      "base_profile_sha256": "02fd92a49a3872aac93064413d6597f780385018b78286bfa7797f808f03ff97",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G3_upscale",
+        "denoise": {
+          "spatial_luma": 2.5,
+          "spatial_chroma": 3,
+          "temporal_luma": 8,
+          "temporal_chroma": 9
+        },
+        "temporal_denoise": {
+          "enabled": true,
+          "luma": 0.02,
+          "chroma": 0.05
+        },
+        "deband": {
+          "thr": 0.01,
+          "range": 20,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.2
+        },
+        "grain_readd": {
+          "alls": 3,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.075,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=2.5:3:8:9,atadenoise=0a=0.02:0b=0.04:1a=0.05:1b=0.1:2a=0.05:2b=0.1:s=9:p=7,deband=1thr=0.01:2thr=0.01:3thr=0.01:4thr=0.01:range=20:blur=1,cas=0.2,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=3:allf=t+u,format=yuv420p"
+      }
+    },
+    "P5": {
+      "id": "P5",
+      "base_profile_sha256": "6f2aaa08f6e8fb443296c7316617c9ced1a90ace9df9cdb840eb773db2169ade",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G3_upscale",
+        "denoise": {
+          "spatial_luma": 2.5,
+          "spatial_chroma": 3,
+          "temporal_luma": 8,
+          "temporal_chroma": 9
+        },
+        "temporal_denoise": {
+          "enabled": true,
+          "luma": 0.02,
+          "chroma": 0.05
+        },
+        "deband": {
+          "thr": 0.01,
+          "range": 20,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.2
+        },
+        "grain_readd": {
+          "alls": 3,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.075,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=2.5:3:8:9,atadenoise=0a=0.02:0b=0.04:1a=0.05:1b=0.1:2a=0.05:2b=0.1:s=9:p=7,deband=1thr=0.01:2thr=0.01:3thr=0.01:4thr=0.01:range=20:blur=1,cas=0.2,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=3:allf=t+u,format=yuv420p"
+      }
+    },
+    "P5.5": {
+      "id": "P5.5",
+      "base_profile_sha256": "691219d0feea0fbb28eb5dcf69be643f12ae571e596b92e98923a13872eb8716",
+      "classification_basis": "operator_design_mapping_not_content_measurement",
+      "grain": {
+        "class": "G3_upscale",
+        "denoise": {
+          "spatial_luma": 2.5,
+          "spatial_chroma": 3,
+          "temporal_luma": 8,
+          "temporal_chroma": 9
+        },
+        "temporal_denoise": {
+          "enabled": true,
+          "luma": 0.02,
+          "chroma": 0.05
+        },
+        "deband": {
+          "thr": 0.01,
+          "range": 20,
+          "blur": true
+        },
+        "sharpen": {
+          "filter": "cas",
+          "strength": 0.2
+        },
+        "grain_readd": {
+          "alls": 3,
+          "allf": "t+u"
+        },
+        "bpp_floor": 0.075,
+        "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+        "intermediate": "yuv444p",
+        "chain": "format=yuv444p,hqdn3d=2.5:3:8:9,atadenoise=0a=0.02:0b=0.04:1a=0.05:1b=0.1:2a=0.05:2b=0.1:s=9:p=7,deband=1thr=0.01:2thr=0.01:3thr=0.01:4thr=0.01:range=20:blur=1,cas=0.2,scale=__W__:__H__:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=3:allf=t+u,format=yuv420p"
+      }
+    }
+  }
+}

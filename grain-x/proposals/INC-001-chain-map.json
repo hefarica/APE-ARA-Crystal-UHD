@@ -1,0 +1,44 @@
+{
+  "invariants": {
+    "chain_map": {
+      "value": {
+        "temporal_denoise.luma": [
+          "0a",
+          "0b"
+        ],
+        "temporal_denoise.chroma": [
+          "1a",
+          "1b",
+          "2a",
+          "2b"
+        ]
+      },
+      "reason": "el nombre de opción no puede vivir en el builder",
+      "consumer": [
+        "tools/apply_patches.js",
+        "tools/check_options.js"
+      ]
+    },
+    "temporal_denoise.ratio_b": {
+      "value": 2,
+      "reason": "ratio propuesto B/A",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "temporal_denoise.window": {
+      "value": 9,
+      "reason": "default confirmado en ambos binarios",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "temporal_denoise.planes": {
+      "value": 7,
+      "reason": "default confirmado: tres planos",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    }
+  }
+}

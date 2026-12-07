@@ -1,0 +1,122 @@
+{
+  "schema": "ape.grain.schema-map/1",
+  "source": "APE-Fusion-Premium-OTT-API.json",
+  "source_sha256": "3ddc5387ed9b65ad08d0a7dd866e20ece13dece66bc9368a5f9c9688adcb0f7d",
+  "files": 12,
+  "confirmed": {
+    "width": "settings.resolution split x [0]",
+    "height": "settings.resolution split x [1]",
+    "fps": "Number(settings.fps)",
+    "bitrate": "Number(settings.bandwidth_target) [design bps, not measured]"
+  },
+  "rows": [
+    {
+      "id": "P0",
+      "width": 7680,
+      "height": 4320,
+      "fps": 30,
+      "bitrate_bps": 100000000,
+      "fuse_bps": 52325000,
+      "source_profile_sha256": "8807669a51a15e5780f71b0c3fc0d89d7c1c49f416361ad9540c5d44001cba40"
+    },
+    {
+      "id": "P0.5",
+      "width": 5760,
+      "height": 3240,
+      "fps": 60,
+      "bitrate_bps": 60000000,
+      "fuse_bps": 29900000,
+      "source_profile_sha256": "2797500c4d3d03c66bd6ac13826f32835757dfc29f8e484e8bee64c3434f050a"
+    },
+    {
+      "id": "P1",
+      "width": 3840,
+      "height": 2160,
+      "fps": 60,
+      "bitrate_bps": 38000000,
+      "fuse_bps": 24700000,
+      "source_profile_sha256": "88d4831fedeffc2a005385680d701bd9a780a4f5e596a3efdc47705cb9dee176"
+    },
+    {
+      "id": "P1.5",
+      "width": 5760,
+      "height": 3240,
+      "fps": 60,
+      "bitrate_bps": 46000000,
+      "fuse_bps": 29900000,
+      "source_profile_sha256": "dbf641223acbbf672aaf6486c2093304e70a1fe92406d22bf72c8091c6ccdd5a"
+    },
+    {
+      "id": "P2",
+      "width": 3840,
+      "height": 2160,
+      "fps": 30,
+      "bitrate_bps": 18860000,
+      "fuse_bps": 12259000,
+      "source_profile_sha256": "ff6ddbceda87645d4420f2948a9f83c15264eb8478577edf4835f87c4b419be8"
+    },
+    {
+      "id": "P2.5",
+      "width": 5760,
+      "height": 3240,
+      "fps": 60,
+      "bitrate_bps": 56580000,
+      "fuse_bps": 36777000,
+      "source_profile_sha256": "193cc7798c245b5f9f24588a912fbb5e872d9021810b1abb8a8836f6c349c063"
+    },
+    {
+      "id": "P3",
+      "width": 1920,
+      "height": 1080,
+      "fps": 60,
+      "bitrate_bps": 10000000,
+      "fuse_bps": 6500000,
+      "source_profile_sha256": "9bcf0a65d643f271862cabb5b02382c813af788c141c642d04aea5e9001995a8"
+    },
+    {
+      "id": "P3.5",
+      "width": 5760,
+      "height": 3240,
+      "fps": 60,
+      "bitrate_bps": 56580000,
+      "fuse_bps": 36777000,
+      "source_profile_sha256": "e7267b6ae847e3574739a0afe77dc34a7396a44ccb152aa01f5263cfaf7b66f2"
+    },
+    {
+      "id": "P4",
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "bitrate_bps": 6500000,
+      "fuse_bps": 1345500,
+      "source_profile_sha256": "0c4fc9c060a4c1c8e730584e18df477bb0dcd43d6ef6052d4f0b72ed2ac13dca"
+    },
+    {
+      "id": "P4.5",
+      "width": 5760,
+      "height": 3240,
+      "fps": 60,
+      "bitrate_bps": 56580000,
+      "fuse_bps": 36777000,
+      "source_profile_sha256": "02fd92a49a3872aac93064413d6597f780385018b78286bfa7797f808f03ff97"
+    },
+    {
+      "id": "P5",
+      "width": 854,
+      "height": 480,
+      "fps": 30,
+      "bitrate_bps": 4000000,
+      "fuse_bps": 1300000,
+      "source_profile_sha256": "6f2aaa08f6e8fb443296c7316617c9ced1a90ace9df9cdb840eb773db2169ade"
+    },
+    {
+      "id": "P5.5",
+      "width": 5760,
+      "height": 3240,
+      "fps": 60,
+      "bitrate_bps": 56580000,
+      "fuse_bps": 36777000,
+      "source_profile_sha256": "691219d0feea0fbb28eb5dcf69be643f12ae571e596b92e98923a13872eb8716"
+    }
+  ]
+}

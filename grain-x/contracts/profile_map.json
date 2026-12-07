@@ -1,0 +1,91 @@
+{
+  "threshold": 0.5,
+  "source": "server/APE-Fusion-Premium-OTT-API.json; official master, provisional design classes; no content inference",
+  "entries": [
+    {
+      "id": "P0",
+      "class": "G2_heavy",
+      "reasons": [
+        "generic 8K 30fps; conservative class, not measured film"
+      ]
+    },
+    {
+      "id": "P0.5",
+      "class": "G1_light",
+      "reasons": [
+        "60 fps emulated cap; movement-safe temporal policy"
+      ]
+    },
+    {
+      "id": "P1",
+      "class": "G3_upscale",
+      "reasons": [
+        "P1 4K UHD Pro; preserve prior explicit G3 assignment, not a verified source class"
+      ]
+    },
+    {
+      "id": "P1.5",
+      "class": "G3_upscale",
+      "reasons": [
+        "P1 emulated derivative; inherit class"
+      ]
+    },
+    {
+      "id": "P2",
+      "class": "G2_heavy",
+      "reasons": [
+        "4K 30fps balanced; conservative class"
+      ]
+    },
+    {
+      "id": "P2.5",
+      "class": "G1_light",
+      "reasons": [
+        "60fps emulated cap; movement-safe policy"
+      ]
+    },
+    {
+      "id": "P3",
+      "class": "G1_light",
+      "reasons": [
+        "1080p 60fps"
+      ]
+    },
+    {
+      "id": "P3.5",
+      "class": "G1_light",
+      "reasons": [
+        "P3 60fps derivative"
+      ]
+    },
+    {
+      "id": "P4",
+      "class": "G3_upscale",
+      "reasons": [
+        "720p reference; low-res treatment"
+      ]
+    },
+    {
+      "id": "P4.5",
+      "class": "G3_upscale",
+      "reasons": [
+        "P4 low-res derivative"
+      ]
+    },
+    {
+      "id": "P5",
+      "class": "G3_upscale",
+      "reasons": [
+        "480p reference"
+      ]
+    },
+    {
+      "id": "P5.5",
+      "class": "G3_upscale",
+      "reasons": [
+        "P5 low-res derivative"
+      ]
+    }
+  ],
+  "exempt": []
+}

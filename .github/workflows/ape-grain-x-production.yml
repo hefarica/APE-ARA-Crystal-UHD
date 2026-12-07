@@ -1,0 +1,71 @@
+name: APE GRAIN-X official production
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'grain-x/**'
+      - 'server/APE-Fusion-Premium-OTT-API.json'
+      - '.github/workflows/ape-grain-x-production.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ape-grain-x-vps
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate official master and exact 12 profiles
+        run: |
+          set -euo pipefail
+          python3 grain-x/tools/verify-master.py public server/APE-Fusion-Premium-OTT-API.json
+          node grain-x/tools/discover_profiles.js
+          node grain-x/tools/generate-lua.js --verify
+          node grain-x/tools/verify-release.js server/APE-Fusion-Premium-OTT-API.json
+          if command -v lua >/dev/null; then
+            lua grain-x/lua/test.lua
+            APE_GRAIN_LUA_GATE=1 node grain-x/tools/verify-release.js
+          fi
+          if command -v ffmpeg >/dev/null; then
+            node grain-x/tools/verify_grain.js grain-x/generated/profiles.json
+          fi
+          bash -n grain-x/deploy/install.sh
+          bash -n grain-x/deploy/official-ci.sh
+      - name: Build immutable source receipt
+        run: |
+          mkdir release
+          cp -a grain-x/. release/
+          printf '%s\n' "$GITHUB_SHA" > release/COMMIT
+          printf '%s\n' "$GITHUB_REPOSITORY" > release/SOURCE_REPO
+          (cd release && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ape-grain-x-official
+          path: release/
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GRAIN_VPS_HOST: ${{ secrets.GRAIN_VPS_HOST }}
+      GRAIN_DEPLOY_KEY: ${{ secrets.GRAIN_DEPLOY_KEY }}
+      GRAIN_VPS_KNOWN_HOSTS: ${{ secrets.GRAIN_VPS_KNOWN_HOSTS }}
+    steps:
+      - name: Deploy official main using restricted key
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = hefarica/APE-ARA-Crystal-UHD
+          test "$GITHUB_REF" = refs/heads/main
+          test -n "$GRAIN_VPS_HOST" && test -n "$GRAIN_DEPLOY_KEY" && test -n "$GRAIN_VPS_KNOWN_HOSTS"
+          install -d -m 0700 ~/.ssh
+          printf '%s\n' "$GRAIN_DEPLOY_KEY" > ~/.ssh/grain
+          printf '%s\n' "$GRAIN_VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 0600 ~/.ssh/grain
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 -o IdentitiesOnly=yes -i ~/.ssh/grain "root@$GRAIN_VPS_HOST" "deploy-grain $GITHUB_SHA"

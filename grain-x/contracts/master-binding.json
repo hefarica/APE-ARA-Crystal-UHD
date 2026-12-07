@@ -1,0 +1,12 @@
+{
+  "schema": "ape.grain.master-binding/1",
+  "repository": "hefarica/APE-ARA-Crystal-UHD",
+  "path": "server/APE-Fusion-Premium-OTT-API.json",
+  "public_master_sha256": "3ddc5387ed9b65ad08d0a7dd866e20ece13dece66bc9368a5f9c9688adcb0f7d",
+  "normalized_master_sha256": "c3f13b21a40bc09e7c846c13ca1fcb696ed5e423301fa669a0084a85c94ffca4",
+  "ignored_paths": [
+    "/profiles/*/headerOverrides/Proxy-Authorization",
+    "/_meta/integrity/self_sha256"
+  ],
+  "profile_count": 12
+}

@@ -1,0 +1,391 @@
+{
+  "$schema": "grain_contract/v1",
+  "version": "1.0.1",
+  "doctrine": "docs/GRAIN_DOCTRINE.md",
+  "namespace": "grain",
+  "dict": "grain_profiles",
+  "log_prefix": "GRAIN",
+  "backup_suffix": ".bak-grain",
+  "tunables": {
+    "class": {
+      "type": "enum",
+      "values": [
+        "G0_clean",
+        "G1_light",
+        "G2_heavy",
+        "G3_upscale"
+      ],
+      "required": true,
+      "default": null,
+      "consumer": [
+        "lua/grain_class.lua",
+        "tools/apply_patches.js"
+      ],
+      "policy": "asignado por mapeo de nombre de perfil; nunca inferido en runtime"
+    },
+    "denoise.spatial_luma": {
+      "type": "number",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "0 en G0; techo 3.0 en G3. Por encima de 3.0 aparece plástico"
+    },
+    "denoise.spatial_chroma": {
+      "type": "number",
+      "min": 0,
+      "max": 6,
+      "default": 0,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "siempre >= spatial_luma; el croma se ensucia antes que la luma"
+    },
+    "denoise.temporal_luma": {
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "default": 0,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "0 en G0/G1; el temporal emborrona movimiento"
+    },
+    "denoise.temporal_chroma": {
+      "type": "number",
+      "min": 0,
+      "max": 12,
+      "default": 0,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "temporal_luma + 1"
+    },
+    "temporal_denoise.enabled": {
+      "type": "boolean",
+      "default": false,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "true solo en G3. En G1 (deporte) emborrona el movimiento"
+    },
+    "temporal_denoise.luma": {
+      "type": "number",
+      "min": 0,
+      "max": 0.3,
+      "default": 0,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "0.02 en G3; por encima de 0.05 deja estela"
+    },
+    "temporal_denoise.chroma": {
+      "type": "number",
+      "min": 0,
+      "max": 0.3,
+      "default": 0,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "0.05 en G3"
+    },
+    "deband.thr": {
+      "type": "number",
+      "min": 0.00003,
+      "max": 0.5,
+      "default": 0.004,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "rango práctico 0.004-0.01. Por encima de 0.02 se come detalle fino"
+    },
+    "deband.range": {
+      "type": "integer",
+      "min": 1,
+      "max": 65535,
+      "default": 12,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "rango práctico 12-20. Por encima de 32 destroza textura"
+    },
+    "sharpen.strength": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "rango práctico 0.15-0.5. Por encima de 0.6 amplifica grano"
+    },
+    "grain_readd.alls": {
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "consumer": [
+        "tools/apply_patches.js"
+      ],
+      "policy": "rango práctico 0-8. Por encima de 12 el grano sintético cuesta más bits de los que ahorra"
+    }
+  },
+  "invariants": {
+    "sharpen.filter": {
+      "value": "cas",
+      "reason": "unsharp amplifica grano en zonas planas; cas adapta la ganancia al contraste local",
+      "consumer": [
+        "tools/apply_patches.js",
+        "tools/verify_grain.js"
+      ]
+    },
+    "deband.blur": {
+      "value": true,
+      "reason": "sin blur el deband deja bandas duras en el borde del umbral",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "grain_readd.allf": {
+      "value": "t+u",
+      "reason": "grano temporal + uniforme; el original amplificado es lo que se ve arenoso",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "scale_flags": {
+      "value": "lanczos+accurate_rnd+full_chroma_int",
+      "reason": "precisión subpíxel y croma completa; sin esto el escalado añade ruido de redondeo",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "intermediate": {
+      "value": "yuv444p",
+      "reason": "filtrar en 4:2:0 opera sobre croma ya submuestreado; el deband no limpia",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "bpp_floor": {
+      "value_by_class": {
+        "G0_clean": 0.045,
+        "G1_light": 0.06,
+        "G2_heavy": 0.07,
+        "G3_upscale": 0.075
+      },
+      "reason": "por debajo del suelo el grano vuelve como ruido de cuantización",
+      "consumer": [
+        "lua/bpp_gate.lua",
+        "lua/floor_lock.lua"
+      ]
+    },
+    "chain_order": {
+      "value": [
+        "format",
+        "denoise",
+        "temporal_denoise",
+        "deband",
+        "sharpen",
+        "scale",
+        "grain_readd",
+        "format_out"
+      ],
+      "reason": "el orden es el 80% del resultado; dos pasos fuera de sitio devuelven el arenoso con parámetros correctos",
+      "consumer": [
+        "tools/verify_grain.js"
+      ]
+    },
+    "required_steps": {
+      "value": [
+        "format",
+        "sharpen",
+        "scale",
+        "format_out"
+      ],
+      "reason": "sin estos la cadena no instancia o no devuelve formato válido",
+      "consumer": [
+        "tools/verify_grain.js"
+      ]
+    },
+    "map_completeness": {
+      "value": "every_profile_file",
+      "reason": "un perfil sin entrada en el mapa cae a un preset por defecto y se degrada en silencio",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "backup_preserve": {
+      "value": true,
+      "reason": "sobrescribir el .bak en cada pasada deja el rollback restaurando una versión ya parcheada",
+      "consumer": [
+        "tools/apply_patches.js",
+        "tools/rollback_grain.js"
+      ]
+    },
+    "probe_source": {
+      "value": "contracts/schema_map.json",
+      "reason": "adivinar nombres de clave degrada en silencio; las rutas se confirman por introspección",
+      "consumer": [
+        "tools/probe.js",
+        "tools/discover_profiles.js"
+      ]
+    },
+    "probe_requires_coverage": {
+      "value": true,
+      "reason": "sin width/height/fps/bitrate confirmados el bpp no se calcula y el gate queda ciego",
+      "consumer": [
+        "tools/discover_profiles.js"
+      ]
+    },
+    "chain_map": {
+      "value": {
+        "temporal_denoise.luma": [
+          "0a",
+          "0b"
+        ],
+        "temporal_denoise.chroma": [
+          "1a",
+          "1b",
+          "2a",
+          "2b"
+        ]
+      },
+      "reason": "el nombre de opción no puede vivir en el builder",
+      "consumer": [
+        "tools/apply_patches.js",
+        "tools/check_options.js"
+      ]
+    },
+    "temporal_denoise.ratio_b": {
+      "value": 2,
+      "reason": "ratio propuesto B/A",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "temporal_denoise.window": {
+      "value": 9,
+      "reason": "default confirmado en ambos binarios",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    },
+    "temporal_denoise.planes": {
+      "value": 7,
+      "reason": "default confirmado: tres planos",
+      "consumer": [
+        "tools/apply_patches.js"
+      ]
+    }
+  },
+  "validation": {
+    "reject_on": [
+      "out_of_range",
+      "missing_required",
+      "invariant_mismatch",
+      "chain_order_mismatch",
+      "schema_incomplete",
+      "stale_backup"
+    ],
+    "exit_code_fail": 1,
+    "exit_code_pass": 0
+  },
+  "consumers": {
+    "lua/grain_class.lua": [
+      "class"
+    ],
+    "lua/bpp_gate.lua": [
+      "bpp_floor"
+    ],
+    "lua/floor_lock.lua": [
+      "bpp_floor"
+    ],
+    "lua/telemetry.lua": [],
+    "tools/apply_patches.js": [
+      "*"
+    ],
+    "tools/verify_grain.js": [
+      "*"
+    ]
+  },
+  "class_presets": {
+    "G0_clean": {
+      "denoise": {
+        "spatial_luma": 0,
+        "spatial_chroma": 0,
+        "temporal_luma": 0,
+        "temporal_chroma": 0
+      },
+      "temporal_denoise": null,
+      "deband": {
+        "thr": 0.004,
+        "range": 12,
+        "blur": true
+      },
+      "sharpen": {
+        "strength": 0.25
+      },
+      "grain_readd": null
+    },
+    "G1_light": {
+      "denoise": {
+        "spatial_luma": 1.2,
+        "spatial_chroma": 1.5,
+        "temporal_luma": 4,
+        "temporal_chroma": 5
+      },
+      "temporal_denoise": null,
+      "deband": null,
+      "sharpen": {
+        "strength": 0.45
+      },
+      "grain_readd": {
+        "alls": 4
+      }
+    },
+    "G2_heavy": {
+      "denoise": {
+        "spatial_luma": 0.8,
+        "spatial_chroma": 1.2,
+        "temporal_luma": 2,
+        "temporal_chroma": 3
+      },
+      "temporal_denoise": null,
+      "deband": {
+        "thr": 0.006,
+        "range": 14,
+        "blur": true
+      },
+      "sharpen": {
+        "strength": 0.3
+      },
+      "grain_readd": null
+    },
+    "G3_upscale": {
+      "denoise": {
+        "spatial_luma": 2.5,
+        "spatial_chroma": 3,
+        "temporal_luma": 8,
+        "temporal_chroma": 9
+      },
+      "temporal_denoise": {
+        "luma": 0.02,
+        "chroma": 0.05
+      },
+      "deband": {
+        "thr": 0.01,
+        "range": 20,
+        "blur": true
+      },
+      "sharpen": {
+        "strength": 0.2
+      },
+      "grain_readd": {
+        "alls": 3
+      }
+    }
+  }
+}

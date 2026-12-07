@@ -1,0 +1,21 @@
+[Unit]
+Description=APE GRAIN-X isolated authenticated control API
+After=network.target
+[Service]
+Type=simple
+User=ape-ott-api
+Group=ape-ott-api
+WorkingDirectory=/opt/ape-grain-x/current
+ExecStart=/usr/bin/node /opt/ape-grain-x/current/server/api.js
+Environment=APE_GRAIN_LUA_GATE=1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=256M
+TasksMax=32
+UMask=0077
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+name: Unified 689 historical release verification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preserve immutable original publication evidence
+        run: |
+          python3 -m py_compile tools/grain-release/promote-689.py
+          python3 -m json.tool 'devices/unified-689/Build evidence.json' >/dev/null
+          echo '689 binaries are already published and installed; no historical promotion is replayed.'

@@ -1,0 +1,6 @@
+{
+  "grain": {
+    "class": "G2_heavy",
+    "chain": "format=yuv444p,hqdn3d=0.8:1.2:2:3,deband=1thr=0.006:2thr=0.006:3thr=0.006:4thr=0.006:range=14:blur=1,cas=0.30,scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "grain": {
+    "class": "G1_light",
+    "chain": "format=yuv444p,hqdn3d=1.2:1.5:4:5,cas=0.45,scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int,noise=alls=4:allf=t+u,format=yuv420p"
+  }
+}
