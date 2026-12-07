@@ -1,3 +1,5 @@
 Neural-Tiled-Lab.json -text
 Neural-Hybrid-Lab.json -text
 Device-Codec-Caps-MiTV-AFMU1.json -text
+Neural-6k-*.json -text
+Neural-native-4k-*.json -text

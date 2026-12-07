@@ -1,0 +1,20 @@
+{
+  "schema": "ape.neural.6k.panel-reference/1",
+  "scope": "synthetic grayscale digital reference, not physical panel",
+  "manifest_sha256": "4867c9ae5843dead5e5e0fc01abc5d7fff272981a517b0b72a64934018800beb",
+  "native_4k": {
+    "mse": 0.14132896894290123,
+    "psnr_db": 56.62849170268055
+  },
+  "classic_6k_to_4k": {
+    "mse": 0.827822868441358,
+    "psnr_db": 48.95142941339156
+  },
+  "neural_6k_to_4k": {
+    "mse": 0.853946518132716,
+    "psnr_db": 48.81649688782146
+  },
+  "mse_reduction_vs_native_pct": -504.2261006501234,
+  "mse_reduction_vs_classic_pct": -3.1557052465274626,
+  "panel_quality_candidate": false
+}

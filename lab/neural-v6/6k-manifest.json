@@ -1,0 +1,102 @@
+{
+  "schema": "ape.neural.6k.lab/1",
+  "scope": "one native 6K synthetic grayscale chart downsampled to 4K; trained ESPCN x3 tiled and reduced x2; explicit known ROI; CPU only; not live OTT",
+  "source_px": [
+    3840,
+    2160
+  ],
+  "internal_px": [
+    5760,
+    3240
+  ],
+  "panel_reference_px": [
+    3840,
+    2160
+  ],
+  "linear_scale": 1.5,
+  "pixel_ratio": 2.25,
+  "model_sha256": "85f36ff88cc504a24af5e0602148bc56a8aa09a58eca8c0da2756f3e8186035e",
+  "reference_sha256": "fdd62add0d10fd830b81b311818d4b7a67b60a1bfd849c1f367fffdc5d2fad52",
+  "source_sha256": "30e542396522482ddcff6db6781fa132b87843c6e90c7dc8e3042a1b2f27d51a",
+  "inference_tiles": 209,
+  "inference_ms": 14981.029000133276,
+  "inference_only_fps": 0.06675108899335978,
+  "required_fps_60": 78,
+  "rows": [
+    {
+      "alpha": 0.125,
+      "classic_guarded": {
+        "mse": 11.56784309627915,
+        "psnr_db": 37.49827971553891
+      },
+      "lanczos": {
+        "mse": 11.777142811213992,
+        "psnr_db": 37.42040419468667
+      },
+      "neural_hybrid": {
+        "mse": 11.463812639317558,
+        "psnr_db": 37.53751281382971
+      },
+      "protected_pixel_changes": 0,
+      "composition_ms": 1657.510144636035,
+      "pixel_sha256": "53b03603ce4c94a67ad8a15ec98eb8e468c0e8a08d9c32ed7cdda4fe48a759b1",
+      "mse_reduction_vs_guarded_pct": 0.899307296059832,
+      "downsample_to_panel_metric": {
+        "mse": 0.9992092255015432,
+        "psnr_db": 48.13423925728095
+      }
+    },
+    {
+      "alpha": 0.25,
+      "classic_guarded": {
+        "mse": 11.56784309627915,
+        "psnr_db": 37.49827971553891
+      },
+      "lanczos": {
+        "mse": 11.777142811213992,
+        "psnr_db": 37.42040419468667
+      },
+      "neural_hybrid": {
+        "mse": 11.31798439643347,
+        "psnr_db": 37.59311270009325
+      },
+      "protected_pixel_changes": 0,
+      "composition_ms": 1557.580977678299,
+      "pixel_sha256": "18f0e0fdb5dbae171e667ab13f868b4d3b955be6fbbb4134d62ebdae44f34f4f",
+      "mse_reduction_vs_guarded_pct": 2.1599419854341555,
+      "downsample_to_panel_metric": {
+        "mse": 0.9349858940972222,
+        "psnr_db": 48.42275302040258
+      }
+    },
+    {
+      "alpha": 0.5,
+      "classic_guarded": {
+        "mse": 11.56784309627915,
+        "psnr_db": 37.49827971553891
+      },
+      "lanczos": {
+        "mse": 11.777142811213992,
+        "psnr_db": 37.42040419468667
+      },
+      "neural_hybrid": {
+        "mse": 11.10628402563443,
+        "psnr_db": 37.67511585195392
+      },
+      "protected_pixel_changes": 0,
+      "composition_ms": 1643.8607573509216,
+      "pixel_sha256": "d974da679a8531a89254a35663640a3a3b4fe0389c2d803630db89dec3de44d1",
+      "mse_reduction_vs_guarded_pct": 3.9900184226494417,
+      "downsample_to_panel_metric": {
+        "mse": 0.853946518132716,
+        "psnr_db": 48.81649688782146
+      }
+    }
+  ],
+  "selected_lab_alpha": 0.5,
+  "selected_candidate_sha256": "d974da679a8531a89254a35663640a3a3b4fe0389c2d803630db89dec3de44d1",
+  "quality_gate": true,
+  "temporal_certified": false,
+  "color_certified": false,
+  "live_authorized": false
+}

@@ -3,6 +3,7 @@ import hashlib,json
 from pathlib import Path
 from source_intelligence import REVISION as SOURCE_REVISION
 from codec_hardware import preference as codec_hardware_preference
+from native_perceptual import summary as native_perceptual_summary
 ROOT=Path(__file__).parent
 MODEL_SHA='85f36ff88cc504a24af5e0602148bc56a8aa09a58eca8c0da2756f3e8186035e'
 EVIDENCE_SHA='9e68f3822b0987c47b02ac46edd48a5e8bd798654f9d8b550e8c65d5ac128746'
@@ -61,6 +62,7 @@ def visual_config(master_sha,profile_ids):
         'policies':policies,'policy_sha256':hashes,'neural_registry':registry(),
         'source_intelligence_revision':SOURCE_REVISION,'live_video_processing_authorized':False,
         'codec_hardware_preference':codec_hardware_preference(),
+        'native_perceptual_4k':native_perceptual_summary(),
         'master_preserved':True}
     return out
 def advice(o,source):

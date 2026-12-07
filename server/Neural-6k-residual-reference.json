@@ -1,0 +1,49 @@
+{
+  "schema": "ape.neural.6k.residual-reference/1",
+  "scope": "same synthetic chart, native 4K base with bounded neural residual, not physical panel",
+  "panel_evidence_sha256": "1a5f3edff4281322373f8fec6ea12197ce84d99861b0dd46c722f0b259b19c59",
+  "rows": [
+    {
+      "gain": 0.125,
+      "panel": {
+        "mse": 0.14132896894290123,
+        "psnr_db": 56.62849170268055
+      },
+      "protected_pixel_changes": 0,
+      "changed_pixels": 0,
+      "beats_native": false
+    },
+    {
+      "gain": 0.25,
+      "panel": {
+        "mse": 0.150083309220679,
+        "psnr_db": 56.36747963870529
+      },
+      "protected_pixel_changes": 0,
+      "changed_pixels": 53132,
+      "beats_native": false
+    },
+    {
+      "gain": 0.5,
+      "panel": {
+        "mse": 0.17101948302469136,
+        "psnr_db": 55.80034771597837
+      },
+      "protected_pixel_changes": 0,
+      "changed_pixels": 212067,
+      "beats_native": false
+    },
+    {
+      "gain": 1.0,
+      "panel": {
+        "mse": 0.2180050395447531,
+        "psnr_db": 54.74613827716607
+      },
+      "protected_pixel_changes": 0,
+      "changed_pixels": 305051,
+      "beats_native": false
+    }
+  ],
+  "candidate_qualified": false,
+  "live_authorized": false
+}

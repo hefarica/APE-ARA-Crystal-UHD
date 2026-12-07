@@ -1,0 +1,663 @@
+{
+  "schema": "ape.native.neural.4k.codec-calibration/1",
+  "scope": "separate codec-specific trained residual models, synthetic 4K and disjoint fixture crops; decoded 8-bit luma only; no color, temporal, physical panel or live certification",
+  "fixture_sha256": "c9646c7bd6c015cb12ff898e9f7989eac64caf008cb1ad1020c353baa4af43d3",
+  "models": [
+    {
+      "codec": "libx265",
+      "training_records": [
+        {
+          "tag": "fixture-0",
+          "crf": 26,
+          "reference_sha256": "4653c9de00e3cf1f234bddc8278a7ebaf6e14dd06241fbe8767590760986dfe8",
+          "decoded_sha256": "45860683fddcb12a390221fbd940d3b8db2e129d1343767a9395a0d436166763"
+        },
+        {
+          "tag": "fixture-1",
+          "crf": 30,
+          "reference_sha256": "bd14884fd085c1b10e911b593101b8b7d6fc687050e1c01466e633ab9f6e1e1f",
+          "decoded_sha256": "393d39a87d59b3e1d6f4c3004c0c1bcfe74771ebfa61dea28d5101c9d60b306f"
+        },
+        {
+          "tag": "fixture-2",
+          "crf": 26,
+          "reference_sha256": "4f64a6d5ec8a71749e30d3a4cd1be9b196ca78f0eda875c5b85241c594aac226",
+          "decoded_sha256": "44e30730f0314958842d3e64ce9dc5fa0621be2d4f17e7fa099fc112cdddddb7"
+        },
+        {
+          "tag": "fixture-3",
+          "crf": 30,
+          "reference_sha256": "e59fbf02b0fc7665f9c062cc3cb6452f3f913d7fc019aff23290897c9a152aa9",
+          "decoded_sha256": "b414c6679d5511c346013ddbd5a152be45e641df9af9d64efd55c6ec2049974d"
+        },
+        {
+          "tag": "fixture-4",
+          "crf": 26,
+          "reference_sha256": "86046f3149e0e07a5be6afc5cacd02e1fec8025c2fa10179397008b3b8daad4a",
+          "decoded_sha256": "f06164493875cde20372fe04660d79d8f6289c4bdfbbebf648f4e479e0456eb0"
+        },
+        {
+          "tag": "texture-0",
+          "crf": 30,
+          "reference_sha256": "581e0e0f1fc3d50437fba7dfd1811366338ace0f66d1fe5aac1e330f62f7511b",
+          "decoded_sha256": "6d3c4235a1fe15318f7836389150ec7323348edf55d173cbbf74c4758f98835f"
+        },
+        {
+          "tag": "texture-1",
+          "crf": 26,
+          "reference_sha256": "98a5f92134433925a2be7bd4a740132f8e86fe53bd2491ff60e2ae6eb792a7f3",
+          "decoded_sha256": "62d5cfa9963639d89235d4595c1478a26c9382e1ceb471e410880c18696eb493"
+        },
+        {
+          "tag": "texture-2",
+          "crf": 30,
+          "reference_sha256": "970e6b4202c21c633a5e0352fdacfa66fedbaa44e6fd4a0a8151d3112367dae7",
+          "decoded_sha256": "0e2c15f185b948be2fa7e6cd421bbd7197fb87ecc9329dc603b90573b85295ba"
+        },
+        {
+          "tag": "texture-3",
+          "crf": 26,
+          "reference_sha256": "259b478a1202a0f35c1ba6fd03692e88a6cb5870211848d81c9b43a8a2e03052",
+          "decoded_sha256": "47ff7efcd8201c833863d1c56acfa1cd9771cc3970c5e777eddb45011e4540e7"
+        }
+      ],
+      "training_samples": 108000,
+      "training_loss": [
+        0.08422580361366272,
+        0.07932445406913757,
+        0.07874876260757446,
+        0.07891006767749786,
+        0.07878043502569199,
+        0.07844121009111404,
+        0.07854405045509338,
+        0.0786951556801796,
+        0.07850281894207001,
+        0.07832541316747665,
+        0.07836925983428955,
+        0.0783514529466629,
+        0.07834446430206299,
+        0.07832393795251846,
+        0.07826370000839233,
+        0.0783022791147232
+      ],
+      "validation": [
+        {
+          "tag": "fixture-val",
+          "native_mse": 3.4273706552933674,
+          "rows": [
+            {
+              "gain": 0,
+              "mse": 3.4273706552933674,
+              "changed_pixels": 0
+            },
+            {
+              "gain": 0.125,
+              "mse": 3.426678093112245,
+              "changed_pixels": 19
+            },
+            {
+              "gain": 0.25,
+              "mse": 3.408013791454082,
+              "changed_pixels": 803
+            },
+            {
+              "gain": 0.5,
+              "mse": 3.3182348134566326,
+              "changed_pixels": 11290
+            },
+            {
+              "gain": 0.75,
+              "mse": 3.2197315449617347,
+              "changed_pixels": 41717
+            },
+            {
+              "gain": 1.0,
+              "mse": 3.2068319515306123,
+              "changed_pixels": 71190
+            }
+          ]
+        },
+        {
+          "tag": "texture-val",
+          "native_mse": 6.2364699074074075,
+          "rows": [
+            {
+              "gain": 0,
+              "mse": 6.2364699074074075,
+              "changed_pixels": 0
+            },
+            {
+              "gain": 0.125,
+              "mse": 6.231514274691358,
+              "changed_pixels": 295
+            },
+            {
+              "gain": 0.25,
+              "mse": 6.167582947530864,
+              "changed_pixels": 7159
+            },
+            {
+              "gain": 0.5,
+              "mse": 6.049118441358025,
+              "changed_pixels": 52787
+            },
+            {
+              "gain": 0.75,
+              "mse": 5.967621527777778,
+              "changed_pixels": 126505
+            },
+            {
+              "gain": 1.0,
+              "mse": 5.958069058641975,
+              "changed_pixels": 191454
+            }
+          ]
+        },
+        {
+          "tag": "chart-val",
+          "native_mse": 6.38579475308642,
+          "rows": [
+            {
+              "gain": 0,
+              "mse": 6.38579475308642,
+              "changed_pixels": 0
+            },
+            {
+              "gain": 0.125,
+              "mse": 6.383285108024691,
+              "changed_pixels": 175
+            },
+            {
+              "gain": 0.25,
+              "mse": 6.32586612654321,
+              "changed_pixels": 10581
+            },
+            {
+              "gain": 0.5,
+              "mse": 6.301701388888889,
+              "changed_pixels": 85845
+            },
+            {
+              "gain": 0.75,
+              "mse": 6.333206018518519,
+              "changed_pixels": 165809
+            },
+            {
+              "gain": 1.0,
+              "mse": 6.433425925925926,
+              "changed_pixels": 227978
+            }
+          ]
+        }
+      ],
+      "selected_gain": 0.75,
+      "weights_sha256": "6349974431445dc4be95d013831ae02551b6150958a4792c6a34b2dab79b503c",
+      "tests": [
+        {
+          "tag": "native-4k-texture",
+          "crf": 30,
+          "geometry": [
+            3840,
+            2160
+          ],
+          "native": {
+            "mse": 7.016781322337963,
+            "psnr_db": 39.669424188954295
+          },
+          "classic": {
+            "mse": 7.014938633294753,
+            "psnr_db": 39.67056484696408
+          },
+          "neural": {
+            "mse": 6.879672429591049,
+            "psnr_db": 39.75512600744003
+          },
+          "gain": 0.75,
+          "mse_reduction_vs_native_pct": 1.9540140478715995,
+          "mse_reduction_vs_classic_pct": 1.9282592589148995,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 1856272,
+          "infer_and_guard_ms": 906.3055999577045,
+          "actual_output_px": [
+            3840,
+            2160
+          ],
+          "output_sha256": "ac2527763a02798f95615a685e5e1e838cc4bdb3ecfcb6cf19f5147c7511592f",
+          "native_nonregression": true,
+          "quality_candidate": true
+        },
+        {
+          "tag": "native-4k-chart",
+          "crf": 26,
+          "geometry": [
+            3840,
+            2160
+          ],
+          "native": {
+            "mse": 4.03035457658179,
+            "psnr_db": 42.077371053275684
+          },
+          "classic": {
+            "mse": 4.036616753472222,
+            "psnr_db": 42.07062842508668
+          },
+          "neural": {
+            "mse": 4.087104070216049,
+            "psnr_db": 42.016646645448354
+          },
+          "gain": 0.75,
+          "mse_reduction_vs_native_pct": -1.4080521342712427,
+          "mse_reduction_vs_classic_pct": -1.250733468823828,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 2544152,
+          "infer_and_guard_ms": 871.7988133430481,
+          "actual_output_px": [
+            3840,
+            2160
+          ],
+          "output_sha256": "a72001eae46a62f926ac9bfdb82ea5996def32b7a4bc3e67defc4046c0b3cea4",
+          "native_nonregression": false,
+          "quality_candidate": false
+        },
+        {
+          "tag": "fixture-test-a",
+          "crf": 30,
+          "geometry": [
+            448,
+            448
+          ],
+          "native": {
+            "mse": 3.4772550621811225,
+            "psnr_db": 42.718438128262825
+          },
+          "classic": {
+            "mse": 3.476662149234694,
+            "psnr_db": 42.719178714650845
+          },
+          "neural": {
+            "mse": 3.3048120615433674,
+            "psnr_db": 42.93933593855756
+          },
+          "gain": 0.75,
+          "mse_reduction_vs_native_pct": 4.959170309743954,
+          "mse_reduction_vs_classic_pct": 4.942961965089287,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 38019,
+          "infer_and_guard_ms": 29.262540861964226,
+          "actual_output_px": [
+            448,
+            448
+          ],
+          "output_sha256": "97efba8198f592052e67535c4368922e1ca4b3b73e4a3561ecb5d69a1586c534",
+          "native_nonregression": true,
+          "quality_candidate": true
+        },
+        {
+          "tag": "fixture-test-b",
+          "crf": 26,
+          "geometry": [
+            448,
+            448
+          ],
+          "native": {
+            "mse": 2.763671875,
+            "psnr_db": 43.71593881983432
+          },
+          "classic": {
+            "mse": 2.7619778380102042,
+            "psnr_db": 43.71860171371311
+          },
+          "neural": {
+            "mse": 2.594218351403061,
+            "psnr_db": 43.990738336770754
+          },
+          "gain": 0.75,
+          "mse_reduction_vs_native_pct": 6.1314631859811115,
+          "mse_reduction_vs_classic_pct": 6.073889670599286,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 41251,
+          "infer_and_guard_ms": 21.10561728477478,
+          "actual_output_px": [
+            448,
+            448
+          ],
+          "output_sha256": "15abda2619f307883f5106f291ed901a703052f5811a987f331889d9506f51bc",
+          "native_nonregression": true,
+          "quality_candidate": true
+        }
+      ],
+      "all_native_nonregression": false,
+      "all_classic_nonregression": false,
+      "candidate_qualified": false
+    },
+    {
+      "codec": "libx264",
+      "training_records": [
+        {
+          "tag": "fixture-0",
+          "crf": 26,
+          "reference_sha256": "4653c9de00e3cf1f234bddc8278a7ebaf6e14dd06241fbe8767590760986dfe8",
+          "decoded_sha256": "886815ae83cffddc4fbe662ccefcccca5c0793bd6c29fecb2c565a7f75511ccf"
+        },
+        {
+          "tag": "fixture-1",
+          "crf": 30,
+          "reference_sha256": "bd14884fd085c1b10e911b593101b8b7d6fc687050e1c01466e633ab9f6e1e1f",
+          "decoded_sha256": "e4a023ba743f4b886eb03a4000e9fe05ee353841dfad937983d619969a5e7431"
+        },
+        {
+          "tag": "fixture-2",
+          "crf": 26,
+          "reference_sha256": "4f64a6d5ec8a71749e30d3a4cd1be9b196ca78f0eda875c5b85241c594aac226",
+          "decoded_sha256": "616a157beef52772e78b8dcca727b9960e5fe331253b7f63b77bb5de7640dcbd"
+        },
+        {
+          "tag": "fixture-3",
+          "crf": 30,
+          "reference_sha256": "e59fbf02b0fc7665f9c062cc3cb6452f3f913d7fc019aff23290897c9a152aa9",
+          "decoded_sha256": "6937ecd45e8e0295d7697f57e7b1a8c9a3607e016bd44e36b532e97c6c40ad9f"
+        },
+        {
+          "tag": "fixture-4",
+          "crf": 26,
+          "reference_sha256": "86046f3149e0e07a5be6afc5cacd02e1fec8025c2fa10179397008b3b8daad4a",
+          "decoded_sha256": "ec35e1260cf70f73f251e362e2f57c08cc59a478ed50281f660630c4db64cb2f"
+        },
+        {
+          "tag": "texture-0",
+          "crf": 30,
+          "reference_sha256": "581e0e0f1fc3d50437fba7dfd1811366338ace0f66d1fe5aac1e330f62f7511b",
+          "decoded_sha256": "086349df918fc53b8e5d081f109f8e7ec5db34cff995cd29d2daa95d4f321ce0"
+        },
+        {
+          "tag": "texture-1",
+          "crf": 26,
+          "reference_sha256": "98a5f92134433925a2be7bd4a740132f8e86fe53bd2491ff60e2ae6eb792a7f3",
+          "decoded_sha256": "7e12dce0ce2313b36de8ffc67e7231f2e03077476d2a711f7b3c4f87a596e2fd"
+        },
+        {
+          "tag": "texture-2",
+          "crf": 30,
+          "reference_sha256": "970e6b4202c21c633a5e0352fdacfa66fedbaa44e6fd4a0a8151d3112367dae7",
+          "decoded_sha256": "b243d2862179e439c5193647f367e630cc08df4cbbed146c183710f528da9c28"
+        },
+        {
+          "tag": "texture-3",
+          "crf": 26,
+          "reference_sha256": "259b478a1202a0f35c1ba6fd03692e88a6cb5870211848d81c9b43a8a2e03052",
+          "decoded_sha256": "b4d23b60eac64a9d48f96a806c090235cd9fd8a570cdfba6b47adc5b86de5598"
+        }
+      ],
+      "training_samples": 108000,
+      "training_loss": [
+        0.053598977625370026,
+        0.04938921332359314,
+        0.049006231129169464,
+        0.04902098700404167,
+        0.0487828366458416,
+        0.04885050281882286,
+        0.04864749684929848,
+        0.04871771112084389,
+        0.048686567693948746,
+        0.04863825440406799,
+        0.048563115298748016,
+        0.04860769584774971,
+        0.04850790277123451,
+        0.048972927033901215,
+        0.048628345131874084,
+        0.0484447106719017
+      ],
+      "validation": [
+        {
+          "tag": "fixture-val",
+          "native_mse": 2.4898706552933674,
+          "rows": [
+            {
+              "gain": 0,
+              "mse": 2.4898706552933674,
+              "changed_pixels": 0
+            },
+            {
+              "gain": 0.125,
+              "mse": 2.48397142059949,
+              "changed_pixels": 132
+            },
+            {
+              "gain": 0.25,
+              "mse": 2.284149792729592,
+              "changed_pixels": 8331
+            },
+            {
+              "gain": 0.5,
+              "mse": 1.9526915258290816,
+              "changed_pixels": 35445
+            },
+            {
+              "gain": 0.75,
+              "mse": 1.7671097735969388,
+              "changed_pixels": 56207
+            },
+            {
+              "gain": 1.0,
+              "mse": 1.677584901147959,
+              "changed_pixels": 70402
+            }
+          ]
+        },
+        {
+          "tag": "texture-val",
+          "native_mse": 5.906649305555556,
+          "rows": [
+            {
+              "gain": 0,
+              "mse": 5.906649305555556,
+              "changed_pixels": 0
+            },
+            {
+              "gain": 0.125,
+              "mse": 5.890837191358025,
+              "changed_pixels": 1029
+            },
+            {
+              "gain": 0.25,
+              "mse": 5.153418209876543,
+              "changed_pixels": 75947
+            },
+            {
+              "gain": 0.5,
+              "mse": 4.548931327160494,
+              "changed_pixels": 202924
+            },
+            {
+              "gain": 0.75,
+              "mse": 4.140104166666666,
+              "changed_pixels": 265440
+            },
+            {
+              "gain": 1.0,
+              "mse": 3.964488811728395,
+              "changed_pixels": 293314
+            }
+          ]
+        },
+        {
+          "tag": "chart-val",
+          "native_mse": 6.143287037037037,
+          "rows": [
+            {
+              "gain": 0,
+              "mse": 6.143287037037037,
+              "changed_pixels": 0
+            },
+            {
+              "gain": 0.125,
+              "mse": 6.133628472222222,
+              "changed_pixels": 649
+            },
+            {
+              "gain": 0.25,
+              "mse": 5.539978780864198,
+              "changed_pixels": 76437
+            },
+            {
+              "gain": 0.5,
+              "mse": 5.075717592592593,
+              "changed_pixels": 195598
+            },
+            {
+              "gain": 0.75,
+              "mse": 4.821304012345679,
+              "changed_pixels": 259864
+            },
+            {
+              "gain": 1.0,
+              "mse": 4.7597453703703705,
+              "changed_pixels": 282418
+            }
+          ]
+        }
+      ],
+      "selected_gain": 1.0,
+      "weights_sha256": "9bc4968103a864cc801dffeee68d6f19a2b7b1595f575fe46a69d7c7e2a8a659",
+      "tests": [
+        {
+          "tag": "native-4k-texture",
+          "crf": 30,
+          "geometry": [
+            3840,
+            2160
+          ],
+          "native": {
+            "mse": 6.885835865162037,
+            "psnr_db": 39.751236944748555
+          },
+          "classic": {
+            "mse": 6.651928891782408,
+            "psnr_db": 39.90132762844719
+          },
+          "neural": {
+            "mse": 5.062835648148148,
+            "psnr_db": 41.08686531498228
+          },
+          "gain": 1.0,
+          "mse_reduction_vs_native_pct": 26.47463942957331,
+          "mse_reduction_vs_classic_pct": 23.889209723774673,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 4589930,
+          "infer_and_guard_ms": 885.5849727988243,
+          "actual_output_px": [
+            3840,
+            2160
+          ],
+          "output_sha256": "7a37cbe192f44b8d738242e357f7096684aba41aa8b72dfd46423673140c15d0",
+          "native_nonregression": true,
+          "quality_candidate": true
+        },
+        {
+          "tag": "native-4k-chart",
+          "crf": 26,
+          "geometry": [
+            3840,
+            2160
+          ],
+          "native": {
+            "mse": 4.077864703896605,
+            "psnr_db": 42.0264754828451
+          },
+          "classic": {
+            "mse": 4.011564429012346,
+            "psnr_db": 42.097665891480844
+          },
+          "neural": {
+            "mse": 3.3252549913194445,
+            "psnr_db": 42.9125540684477
+          },
+          "gain": 1.0,
+          "mse_reduction_vs_native_pct": 18.45597554666304,
+          "mse_reduction_vs_classic_pct": 17.108274087021748,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 4482483,
+          "infer_and_guard_ms": 930.5400718003511,
+          "actual_output_px": [
+            3840,
+            2160
+          ],
+          "output_sha256": "f49cebab375afb7313354f853daae05fdb40b55200d75c01673da4a8e8321a9e",
+          "native_nonregression": true,
+          "quality_candidate": true
+        },
+        {
+          "tag": "fixture-test-a",
+          "crf": 30,
+          "geometry": [
+            448,
+            448
+          ],
+          "native": {
+            "mse": 3.0397799744897958,
+            "psnr_db": 43.30238211247032
+          },
+          "classic": {
+            "mse": 2.9829848931760203,
+            "psnr_db": 43.38429306911448
+          },
+          "neural": {
+            "mse": 1.9165387834821428,
+            "psnr_db": 45.30562748714086
+          },
+          "gain": 1.0,
+          "mse_reduction_vs_native_pct": 36.951397812803236,
+          "mse_reduction_vs_classic_pct": 35.75097252867477,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 89635,
+          "infer_and_guard_ms": 20.606229081749916,
+          "actual_output_px": [
+            448,
+            448
+          ],
+          "output_sha256": "f75568262baf1760c1d3863e18f8b6e781d381160c9fc8c24090438242fe13a8",
+          "native_nonregression": true,
+          "quality_candidate": true
+        },
+        {
+          "tag": "fixture-test-b",
+          "crf": 26,
+          "geometry": [
+            448,
+            448
+          ],
+          "native": {
+            "mse": 2.2681909677933674,
+            "psnr_db": 44.57400744171107
+          },
+          "classic": {
+            "mse": 2.227783203125,
+            "psnr_db": 44.65207435707172
+          },
+          "neural": {
+            "mse": 1.4302056760204083,
+            "psnr_db": 46.57681863586322
+          },
+          "gain": 1.0,
+          "mse_reduction_vs_native_pct": 36.945094291959094,
+          "mse_reduction_vs_classic_pct": 35.80139781940173,
+          "protected_pixel_changes": 0,
+          "changed_pixels": 98231,
+          "infer_and_guard_ms": 23.953931406140327,
+          "actual_output_px": [
+            448,
+            448
+          ],
+          "output_sha256": "357ee4f58a3fca801edf45a8331360c7bae8fd14932e62a85c220ca67c7355f6",
+          "native_nonregression": true,
+          "quality_candidate": true
+        }
+      ],
+      "all_native_nonregression": true,
+      "all_classic_nonregression": true,
+      "candidate_qualified": true
+    }
+  ],
+  "native_raster_preserved": true,
+  "live_authorized": false
+}

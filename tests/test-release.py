@@ -71,6 +71,7 @@ class Tests(unittest.TestCase):
     self.assertEqual(adapt['revision'],'4.2.2')
     self.assertFalse(adapt['apply_authorized'])
     self.assertFalse(result['effective_policy']['neural']['live_authorized'])
+    self.assertFalse(result['effective_policy']['native_perceptual_4k']['live_authorized'])
     self.assertIsNone(result['effective_policy']['source_intelligence']['hud'])
     self.assertEqual(adapt['visual_artifacts'],'NOT_VERIFIABLE')
     dark=post(2,dict(obs,scot_luma_mean=16,scot_luma_sd=0),{'seq':1,'action':'hold_native','result':'observed'})
