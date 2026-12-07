@@ -57,7 +57,7 @@ class Controller:
             if not old or epoch_changed or not isinstance(ack,dict) or set(ack)!={"command_id","result","draws_delta","visible","dropped_delta","epoch"}:raise ValueError("ack")
             if ack["command_id"]!=old["command_id"] or ack["epoch"]!=o["epoch"] or ack["result"] not in ("observed","applied","rejected","bypassed"):raise ValueError("ack binding")
             if not finite(ack["draws_delta"],0,100000) or type(ack["draws_delta"]) is not int or not finite(ack["dropped_delta"],0,100000) or type(ack["dropped_delta"]) is not int or type(ack["visible"]) is not bool:raise ValueError("ack data")
-            accepted=(ack["result"]=="applied" and old["action"] in ("trial_spatial","keep_spatial") and 0<ack["draws_delta"]<=o["effect_draws"]-old["effect_draws"] and ack["visible"] and 0<=ack["dropped_delta"]<=2 and 0<=o["dropped"]-old["dropped"]<=2 and o["surface_visible"] and o["output_width"]==o["width"] and o["output_height"]==o["height"] and now-old["seen"]<=2.5)
+            accepted=(ack["result"]=="applied" and old["action"] in ("trial_spatial","keep_spatial") and 0<ack["draws_delta"]<=o["effect_draws"]-old["effect_draws"] and ack["visible"] and 0<=ack["dropped_delta"]<=2 and 0<=o["dropped"]-old["dropped"]<=2 and o["surface_visible"] and o["output_width"]==o["width"] and o["output_height"]==o["height"] and now-old["seen"]<=old["ttl_ms"]/1000.0)
             outcome=ack["result"] if ack["result"]!="applied" or accepted else "unverified"
         delta=0 if not old or epoch_changed else o["dropped"]-old["dropped"]
         safe=(o["fixture"] or self.allow_live) and o["playing"] and o["first_frame"] and o["surface_visible"] and o["hw_decoder"] and not o["hdr"] and not o["protected"] and o["sample_age_ms"]<=1500 and o["frame_elapsed_ms"]<=1500 and 0<o["fps"]<=60 and 0<o["width"]<=1920 and 0<o["height"]<=1080 and o["buffer_ms"]>=3000 and o["ram_mib"]>=384 and 0<=o["thermal"]<=2 and delta>=0 and delta<=2
@@ -69,13 +69,14 @@ class Controller:
         elif stable>=3:action="trial_spatial"
         else:action="hold_native"
         command_id=str(uuid.uuid4())
+        ttl_ms=8000 if action=="trial_spatial" and not o["fixture"] else 2500
         cmd={"schema":"ape.omega.command/1","session":sid,"seq":seq,"profile":pid,"epoch":o["epoch"],"command_id":command_id,
-             "ttl_ms":2500,"action":action,"controls":recipe(pid) if action!="hold_native" else None,
+             "ttl_ms":ttl_ms,"action":action,"controls":recipe(pid) if action!="hold_native" else None,
              "source_locked":True,"reencode":False,"fixture":o["fixture"],"previous_ack_accepted":accepted,
              "previous_ack_result":outcome,"runtime_scope":"synthetic_fixture" if o["fixture"] else "owned_external_renderer",
              "ott_internal_verified":False}
         self.sessions[sid]={"seq":seq,"profile":pid,"fixture":o["fixture"],"epoch":o["epoch"],"seen":now,"stable":stable,
-            "failed":failed,"action":action,"command_id":command_id,"dropped":o["dropped"],"effect_draws":o["effect_draws"]}
+            "failed":failed,"action":action,"command_id":command_id,"dropped":o["dropped"],"effect_draws":o["effect_draws"],"ttl_ms":ttl_ms}
         self.sessions.move_to_end(sid)
         while len(self.sessions)>64:self.sessions.popitem(last=False)
         return cmd

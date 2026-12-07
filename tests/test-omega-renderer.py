@@ -28,6 +28,20 @@ class Test(unittest.TestCase):
     def test_live_default_off(self):
         for i in range(1,6):r=self.q(i,obs(fixture=False))
         self.assertEqual(r["action"],"hold_native")
+    def test_external_startup_lease_and_steady_lease(self):
+        now=[0.0]
+        self.c=Controller(clock=lambda:now[0],allow_live=True)
+        for i in range(1,4):a=self.q(i,obs(fixture=False))
+        self.assertEqual(a["action"],"trial_spatial")
+        self.assertEqual(a["ttl_ms"],8000)
+        now[0]=5.0
+        r=self.q(4,obs(fixture=False,effect_draws=30,output_width=1280,output_height=720),dict(command_id=a["command_id"],result="applied",draws_delta=30,visible=True,dropped_delta=0,epoch=1))
+        self.assertTrue(r["previous_ack_accepted"])
+        self.assertEqual(r["ttl_ms"],2500)
+        now[0]=8.0
+        late=self.q(5,obs(fixture=False,effect_draws=60,output_width=1280,output_height=720),dict(command_id=r["command_id"],result="applied",draws_delta=30,visible=True,dropped_delta=0,epoch=1))
+        self.assertFalse(late["previous_ack_accepted"])
+        self.assertEqual(late["action"],"hold_native")
     def test_stale(self):
         self.q(1)
         with self.assertRaises(ValueError):self.q(1)

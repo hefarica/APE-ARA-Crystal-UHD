@@ -1,0 +1,14 @@
+{
+  "scope": "explicit_android_action_view_controlled_http_fixture_vps_https",
+  "apk": "2.2-omega",
+  "profile": "P4",
+  "commands": 18,
+  "applied_ack_accepted": 0,
+  "ack_draws": 0,
+  "ack_dropped_delta": 0,
+  "external_action_view": true,
+  "source_content": "owned_synthetic_video",
+  "ott_internal_verified": false,
+  "ott_handoff_verified": false,
+  "provider_stream_verified": false
+}

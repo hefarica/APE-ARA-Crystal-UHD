@@ -1,0 +1,14 @@
+{
+  "scope": "owned_android_synthetic_vps_https",
+  "apk": "2.2-omega",
+  "commit": "fc8555f4ddc98d39cda1f330e8adae4c9ac499a0",
+  "profile": "P4",
+  "commands": 23,
+  "applied_ack_accepted": 19,
+  "ack_draws": 417,
+  "ack_dropped_delta": 0,
+  "native_recovery": true,
+  "fixture_completed": true,
+  "ott_internal_verified": false,
+  "provider_stream_verified": false
+}

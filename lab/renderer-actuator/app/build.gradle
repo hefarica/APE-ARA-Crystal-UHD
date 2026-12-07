@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.ape.rendererlab'
  compileSdk 34
- defaultConfig { applicationId 'com.ape.rendererlab'; minSdk 26; targetSdk 34; versionCode 4; versionName '2.2-omega' }
+ defaultConfig { applicationId 'com.ape.rendererlab'; minSdk 26; targetSdk 34; versionCode 5; versionName '2.3-omega' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 dependencies {

@@ -254,9 +254,10 @@ public final class OmegaActivity extends Activity {
         if(!"ape.omega.command/1".equals(c.getString("schema"))||!session.equals(c.getString("session"))||
             !profile.equals(c.getString("profile"))||c.getLong("seq")!=n||c.getInt("epoch")!=e||
             c.getBoolean("fixture")!=fixture||c.getBoolean("reencode")||!c.getBoolean("source_locked"))throw new IllegalArgumentException();
-        long ttl=c.getLong("ttl_ms"),now=SystemClock.elapsedRealtime();
-        if(ttl<1||ttl>2500||now-sent>=ttl)throw new IllegalArgumentException("ttl");
         String action=c.getString("action"),id=c.getString("command_id");UUID.fromString(id);
+        long ttl=c.getLong("ttl_ms"),now=SystemClock.elapsedRealtime();
+        long maxTtl="trial_spatial".equals(action)&&!fixture?8000:2500;
+        if(ttl<1||ttl>maxTtl||now-sent>=ttl)throw new IllegalArgumentException("ttl");
         if(!"hold_native".equals(action)&&!"trial_spatial".equals(action)&&!"keep_spatial".equals(action))throw new IllegalArgumentException("action");
         if("hold_native".equals(action)){
             if(active)recover("server_hold_native");
