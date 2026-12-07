@@ -72,6 +72,39 @@ class Tests(unittest.TestCase):
         a=variant('hvc1.2.4.L153.B0',dynamic_range='dolby_vision')
         b=variant('dvh1.05.06',dynamic_range='dolby_vision')
         self.assertEqual(rank_variants([a,b],ref,classify_codec),[b])
+    def test_device_grid_and_aisr(self):
+        from device_codec_inventory import summary
+        s=summary()
+        self.assertEqual(s["hevc_main10"],{"tested":50,"declared_supported":50})
+        self.assertEqual(s["avc_high10"],{"tested":50,"declared_supported":0})
+        self.assertEqual(s["avc_high"],{"tested":50,"declared_supported":48})
+        self.assertEqual(s["aisr"]["last_ui_observation"],"enabled")
+        self.assertFalse(s["aisr"]["per_frame_execution_verified"])
+    def test_scoped_hardware_rejects_incompatible_profiles(self):
+        from device_codec_inventory import DEVICE_ID
+        a=variant('avc1.6e0028',id='high10')
+        b=variant('avc1.640028',id='high')
+        h=variant('hvc1.2.4.L153.B0',id='hevc')
+        x=variant('hvc1.2.4.L180.B0',id='level6')
+        for v in (a,b,h,x):v.pop('active')
+        req={'reference':REF,'variants':[a,b,h,x],'device_capability_id':DEVICE_ID}
+        q=plan_variants(req)
+        self.assertEqual(q['ordered_variant_ids'],['hevc','high'])
+        self.assertEqual(q['device_capability_checks']['high10']['status'],'DECLARED_UNSUPPORTED')
+        self.assertEqual(q['device_capability_checks']['level6']['status'],'DECLARED_UNSUPPORTED')
+        self.assertFalse(q['live_device_binding_verified'])
+        self.assertFalse(q['actual_variant_selected'])
+    def test_scoped_4k60_prefers_hevc_and_rejects_avc(self):
+        from device_codec_inventory import DEVICE_ID
+        ref=dict(REF,width=3840,height=2160,fps=59.94,bitrate_mbps=20)
+        a=variant('avc1.640033',id='avc',width=3840,height=2160,fps=59.94,bitrate_mbps=20)
+        b=variant('H.265',id='hevc',width=3840,height=2160,fps=59.94,bitrate_mbps=20,profile_verified=True,profile_idc=2,level_idc=153,tier='h')
+        for v in (a,b):v.pop('active')
+        q=plan_variants({'reference':ref,'variants':[a,b],'device_capability_id':DEVICE_ID})
+        self.assertEqual(q['ordered_variant_ids'],['hevc'])
+        self.assertEqual(q['device_capability_checks']['avc']['status'],'DECLARED_UNSUPPORTED')
+        self.assertEqual(q['device_capability_checks']['hevc']['status'],'DECLARED_SUPPORTED')
+        self.assertEqual(plan_variants({'reference':ref,'variants':[dict(b,fps=55)],'device_capability_id':DEVICE_ID})['device_capability_checks']['hevc']['status'],'NOT_TESTED')
     def test_config_contract(self):
         c=visual_config('a'*64,INDEX)['integrated_contract']['codec_hardware_preference']
         self.assertEqual(c,preference())

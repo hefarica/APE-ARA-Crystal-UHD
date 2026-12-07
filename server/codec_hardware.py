@@ -1,7 +1,8 @@
 """Additive codec and vendor AI-SR preferences; no device actuation or media access."""
 import math,re
+from device_codec_inventory import DEVICE_ID,summary as capability_summary,check as device_check
 
-REVISION="6.0.4"
+REVISION="6.0.5"
 ORDER=("hvc1_main10","hev1_main10","hevc_main10_native","avc","hevc_other","av1_10bit","av1_other","vp9","other_native")
 # These are profile capabilities, not quality scores or permission to re-encode.
 AVC_PROFILES={110:("high10",10,4),100:("high",8,3),77:("main",8,2),66:("baseline",8,1)}
@@ -69,6 +70,7 @@ def preference():
             "hevc_aliases":list(HEVC_ALIASES),"hevc_main10_search_patterns":["hvc1.2.*","hev1.2.*"],
             "hevc_generic_main10_requires_verified_profile_idc":2,
             "preserve_exact_source_codec_identifier":True,"wildcard_is_search_not_codec_string":True,
+            "registered_device_capabilities":[capability_summary()],
             "selection_constraints":["same_verified_source","offered_native_variant","hardware_compatible",
                "sustainable","preserve_resolution_cadence_bitrate_dynamic_range","preserve_dolby_vision"],
             "preserve_source_lock":True,"no_reencode":True,"native_ott_control":False,
@@ -85,6 +87,7 @@ def evaluate_codec(legacy,observed,classification):
             "observed_codec":observed,"classification":classification,
             "normalized_family":family_detail(observed,classification),
             "hevc_main10_search_patterns":p["hevc_main10_search_patterns"],
+            "registered_device_capability_ids":[DEVICE_ID],"live_device_inventory_binding_verified":False,
             "avc_detail":avc_detail(observed) if classification=="avc" else None,
             "preferred_order":p["preferred_order"],"fallback_after_hevc_main10":"avc",
             "avc_profile_preference":p["avc_profile_preference"],
@@ -133,11 +136,13 @@ def rank_variants(variants,reference,classify):
 
 def plan_variants(req):
     """Bounded, pure control-plane query; caller-supplied attestations only."""
-    if not isinstance(req,dict) or set(req)!={"reference","variants"}:raise ValueError("codec plan schema")
+    if not isinstance(req,dict) or set(req) not in ({"reference","variants"},{"reference","variants","device_capability_id"}):raise ValueError("codec plan schema")
+    device_id=req.get("device_capability_id")
+    if device_id is not None and device_id!=DEVICE_ID:raise ValueError("unknown device capability inventory")
     ref=req["reference"];vs=req["variants"]
     common={"source_id","width","height","fps","bitrate_mbps","dynamic_range"}
     required=common|{"id","codec","offered_native","metadata_verified","hardware_compatible","sustainable"}
-    optional={"profile_verified","profile_idc"}
+    optional={"profile_verified","profile_idc","level_idc","tier"}
     ident=lambda x:isinstance(x,str) and bool(re.fullmatch(r"[A-Za-z0-9_.-]{1,96}",x))
     if not isinstance(ref,dict) or set(ref)!=common|{"active"} or not ident(ref.get("source_id")) or type(ref.get("active")) is not bool:raise ValueError("reference")
     if not isinstance(vs,list) or len(vs)>64:raise ValueError("variants")
@@ -148,13 +153,20 @@ def plan_variants(req):
         if any(type(v[k]) is not bool for k in ("offered_native","metadata_verified","hardware_compatible","sustainable")):raise ValueError("attestation")
         if "profile_verified" in v and type(v["profile_verified"]) is not bool:raise ValueError("profile flag")
         if "profile_idc" in v and (type(v["profile_idc"]) is not int or not 0<=v["profile_idc"]<=255):raise ValueError("profile idc")
+        if "level_idc" in v and (type(v["level_idc"]) is not int or not 1<=v["level_idc"]<=255):raise ValueError("level idc")
+        if "tier" in v and v["tier"] not in ("l","h"):raise ValueError("tier")
         seen.add(v["id"])
     for v in [ref]+vs:
         if not all(numeric(v.get(k),1,16384) and int(v[k])==v[k] for k in ("width","height")) or not numeric(v.get("fps"),1,240) or not numeric(v.get("bitrate_mbps"),.001,10000):raise ValueError("geometry")
         if v.get("dynamic_range") not in ("SDR","HDR","HDR10","HDR10+","HLG","dolby_vision","dovi","dv"):raise ValueError("range")
     ranked=rank_variants(vs,ref,classify_codec)
+    declarations={}
+    if device_id is not None:
+        declarations={v["id"]:device_check(v,classify_codec(v["codec"])) for v in vs}
+        ranked=[v for v in ranked if declarations[v["id"]]["status"]=="DECLARED_SUPPORTED"]
     return {"schema":"ape.codec.plan/1","revision":REVISION,
             "scope":"caller_attested_native_variants_preplayback_only","ordered_variant_ids":[v["id"] for v in ranked],
+            "device_capability_id":device_id,"device_capability_checks":declarations,"live_device_binding_verified":False,
             "recommended_variant_id":ranked[0]["id"] if ranked else None,
             "preferred_search_patterns":["hvc1.2.*","hev1.2.*"],"codec_relabeling":False,
             "no_reencode":True,"source_locked":True,"change_active_source":False,
