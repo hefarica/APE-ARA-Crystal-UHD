@@ -27,6 +27,8 @@ jobs:
           python tests/test-native-perceptual.py
           python tests/test-unified-release.py
           bash -n install/install-linux.sh
+          python -m py_compile 'devices/unified-689/Update Unified 689 Grain X.py' 'devices/unified-689/Update Live Capacity.py'
+          python -m json.tool 'devices/unified-689/Build evidence.json' > /dev/null
       - name: Stage narrow API update
         run: |
           mkdir -p release
