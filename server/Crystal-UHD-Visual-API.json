@@ -1,0 +1,254 @@
+{
+  "schema": "ape.crystal.uhd.visual/1",
+  "revision": "2026-12-06.2",
+  "reference": "Canary Visual SSOT V1.2",
+  "status": "advisory_only_pending_verified_renderer",
+  "profile_ids": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P0.5",
+    "P1.5",
+    "P2.5",
+    "P3.5",
+    "P4.5",
+    "P5.5"
+  ],
+  "device_policy": {
+    "player": "OTT Navigator",
+    "agent": "ARA + SCOT",
+    "transport": "authenticated_https_json",
+    "preserve_native_source": true,
+    "allow_reencode": false,
+    "allow_interpolation": false,
+    "preserve_hdr_and_color_metadata": true,
+    "protected_surface_access": false,
+    "native_ott_control": false,
+    "apply_authorized": false
+  },
+  "trigger": {
+    "evaluate_each_fresh_observation": true,
+    "target_post_zap_ms": 10000,
+    "max_sample_age_ms": 2000,
+    "max_frame_age_ms": 500,
+    "reject_uniform_dark": {
+      "mean_max": 16,
+      "sd_max": 2
+    },
+    "hold_native_on_missing_source_or_sample": true
+  },
+  "output": {
+    "target_px": [
+      3840,
+      2160
+    ],
+    "reference_processing_format": "yuv420p10le",
+    "supersampling_6k_8k": "lab_only",
+    "preserve_source_fps": true
+  },
+  "presets": [
+    {
+      "input_px": [
+        640,
+        360
+      ],
+      "cas_luma": 0.24,
+      "cas_chroma": 0,
+      "contour_strength": 0.25
+    },
+    {
+      "input_px": [
+        854,
+        480
+      ],
+      "cas_luma": 0.2,
+      "cas_chroma": 0,
+      "contour_strength": 0.5
+    },
+    {
+      "input_px": [
+        1024,
+        576
+      ],
+      "cas_luma": 0.18,
+      "cas_chroma": 0,
+      "contour_strength": 0.85
+    },
+    {
+      "input_px": [
+        1280,
+        720
+      ],
+      "cas_luma": 0.14,
+      "cas_chroma": 0,
+      "contour_strength": 1.0
+    },
+    {
+      "input_px": [
+        1920,
+        1080
+      ],
+      "cas_luma": 0.1,
+      "cas_chroma": 0,
+      "contour_strength": 0.5
+    }
+  ],
+  "filters": {
+    "local_envelope": "2x2 source plane bounds",
+    "ramp_guard": "local low contrast bilinear blend",
+    "extra_saturation": 0,
+    "extra_contrast": 0,
+    "grain": 0
+  },
+  "codec_policy": {
+    "preferred_patterns": [
+      "hvc1.2.*",
+      "hev1.2.*"
+    ],
+    "if_unavailable": "hold_native_and_report_noncompliance",
+    "no_relabeling": true,
+    "no_hdr_inference": true,
+    "level_validation_required": true,
+    "requested_cascade": [
+      {
+        "tier": 1,
+        "hvc1": "hvc1.2.4.L186.B0",
+        "hev1": "hev1.2.4.L186.B0",
+        "declared_capacity": "8192x4320 @ 120fps",
+        "eligible": false
+      },
+      {
+        "tier": 2,
+        "hvc1": "hvc1.2.4.L183.B0",
+        "hev1": "hev1.2.4.L183.B0",
+        "declared_capacity": "8192x4320 @ 60fps",
+        "eligible": false
+      },
+      {
+        "tier": 3,
+        "hvc1": "hvc1.2.4.L180.B0",
+        "hev1": "hev1.2.4.L180.B0",
+        "declared_capacity": "8192x4320 @ 30fps",
+        "eligible": false
+      },
+      {
+        "tier": 4,
+        "hvc1": "hvc1.2.4.L156.B0",
+        "hev1": "hev1.2.4.L156.B0",
+        "declared_capacity": "4096x2160 @ 120fps",
+        "eligible": false
+      },
+      {
+        "tier": 5,
+        "hvc1": "hvc1.2.4.L153.B0",
+        "hev1": "hev1.2.4.L153.B0",
+        "declared_capacity": "4096x2160 @ 60fps",
+        "eligible": false
+      },
+      {
+        "tier": 6,
+        "hvc1": "hvc1.2.4.L150.B0",
+        "hev1": "hev1.2.4.L150.B0",
+        "declared_capacity": "4096x2160 @ 30fps",
+        "eligible": false
+      },
+      {
+        "tier": 7,
+        "hvc1": "hvc1.2.4.L123.B0",
+        "hev1": "hev1.2.4.L123.B0",
+        "declared_capacity": "2048x1080 @ 60fps",
+        "eligible": false
+      },
+      {
+        "tier": 8,
+        "hvc1": "hvc1.2.4.L123.B0",
+        "hev1": "hev1.2.4.L123.B0",
+        "declared_capacity": "1920x1080 @ 50fps",
+        "eligible": false
+      },
+      {
+        "tier": 9,
+        "hvc1": "hvc1.2.4.L120.B0",
+        "hev1": "hev1.2.4.L120.B0",
+        "declared_capacity": "2048x1080 @ 30fps",
+        "eligible": false
+      },
+      {
+        "tier": 10,
+        "hvc1": "hvc1.2.4.L120.B0",
+        "hev1": "hev1.2.4.L120.B0",
+        "declared_capacity": "1280x720 @ 60fps",
+        "eligible": false,
+        "note": "corrected sample-rate level; validate full bitstream and decoder"
+      },
+      {
+        "tier": 11,
+        "hvc1": "hvc1.2.4.L93.B0",
+        "hev1": "hev1.2.4.L93.B0",
+        "declared_capacity": "1280x720 @ 33.7fps",
+        "eligible": false
+      },
+      {
+        "tier": 12,
+        "hvc1": "hvc1.2.4.L90.B0",
+        "hev1": "hev1.2.4.L90.B0",
+        "declared_capacity": "854x480 @ 30fps",
+        "eligible": false
+      },
+      {
+        "tier": 13,
+        "hvc1": "hvc1.2.4.L90.B0",
+        "hev1": "hev1.2.4.L90.B0",
+        "declared_capacity": "720x480 @ 30fps",
+        "eligible": false
+      },
+      {
+        "tier": 14,
+        "hvc1": "hvc1.2.4.L90.B0",
+        "hev1": "hev1.2.4.L90.B0",
+        "declared_capacity": "640x360 @ 60fps",
+        "eligible": false
+      },
+      {
+        "tier": 15,
+        "hvc1": "hvc1.2.4.L63.B0",
+        "hev1": "hev1.2.4.L63.B0",
+        "declared_capacity": "640x360 @ 30fps",
+        "eligible": false
+      }
+    ],
+    "automatic_selection": false,
+    "require_actual_offered_variant": true,
+    "require_verified_device_codec_level": true,
+    "require_bitrate_picture_size_and_sample_rate_validation": true,
+    "device_level_unknown": "hold_native",
+    "no_codec_relabeling": true
+  },
+  "guard": {
+    "unknown_or_uhd": "hold_native",
+    "require_verified_filter_actuator": true,
+    "require_motion_texture_acceptance": true,
+    "require_applied_ack": true,
+    "do_not_upload_pixels": true
+  },
+  "scope": "API reference configuration, not OTT native backup; no verified actuator; corrected cascade is reference only",
+  "offline_candidates": {
+    "scope": "local authorized unprotected files only; not live deployment",
+    "preserve_range_matrix_transfer_primaries": true,
+    "reject_unknown_color_for_forced_conversion": true,
+    "grain": 0,
+    "eq": false,
+    "deband_blur": false,
+    "mpeg2_postproc": "pp=de|dr (candidate; test availability and quantizer support)",
+    "denoise_candidates": [
+      "hqdn3d=3:2:4:3",
+      "hqdn3d=5:4:7:5.5",
+      "nlmeans=s=2.5:p=5:r=9"
+    ],
+    "sharpen": "CAS luma only, start 0.10; compare motion/texture",
+    "realtime_throughput_verified": false
+  }
+}

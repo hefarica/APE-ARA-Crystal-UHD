@@ -1,0 +1,599 @@
+{
+  "schema": "ape.canary.visual.ssot/1",
+  "status": "v1.1_documentary_not_runtime_approved",
+  "authority": "C00_IMMUTABLE_COMPARISON_BASELINE_ONLY; QUALITY_AUTHORITY_G05_G06_G07_AND_ADMISSION_GATES",
+  "created_utc": "2026-12-07T00:13:58.539341+00:00",
+  "canonical_chain": "deblock,smartblur=lr=1.5:ls=-0.5,format=yuv444p,scale=3840:2160:flags=lanczos,noise=alls=8:allf=t,unsharp=5:5:0.8:3:3:0.4,eq=contrast=1.05:brightness=0.02:saturation=1.05,format=yuv420p",
+  "ordered_stages": [
+    "deblock",
+    "smartblur",
+    "format=yuv444p",
+    "scale_lanczos",
+    "noise",
+    "unsharp",
+    "eq",
+    "format=yuv420p"
+  ],
+  "original_script": "#!/usr/bin/env bash\n# ape-visual-emulate.sh <session-id> \u2014 canary visual 4K de UN canal (FASE 1).\n#\n# GATE: no arranca sin `ara-skill check --for-canary` (adem\u00e1s del ExecStartPre\n# del unit). Salida aislada en /var/lib/ara/canary/<id>/; NO toca /lists/,\n# /sync, /ara ni el cat\u00e1logo global.\n#\n# Cadena (orden exacto): deblock \u2192 dering \u2192 yuv444p \u2192 Lanczos(3840x2160)\n#   \u2192 grain \u2192 unsharp \u2192 eq \u2192 yuv420p\n# `dering` no existe en ffmpeg 6.1 Ubuntu: se implementa con smartblur\n# (edge-aware) y se declara como limitaci\u00f3n; no se finge el filtro literal.\n#\n# L\u00edmites reales: 5 fps muestreados (no vivo 25/30), CPUQuota=40%, MemoryMax=1G,\n# RuntimeMaxSec=300. Si no hay 4K o falla la cadena => exit != 0 (FAIL honesto).\nset -euo pipefail\n\nSESSION=\"${1:-}\"\n[ -n \"$SESSION\" ] || { echo \"uso: $0 <session-id>\" >&2; exit 2; }\n[[ \"$SESSION\" =~ ^[A-Za-z0-9._-]{1,32}$ ]] || { echo \"session-id inv\u00e1lido\" >&2; exit 2; }\nSTART_TS=\"$(date +%s)\"\n\nsource /etc/ara/canary/env.common 2>/dev/null || true\nSOURCE=\"${CANARY_SOURCE_URL:-}\"\nOUT=\"${CANARY_OUT_DIR:-/var/lib/ara/canary/$SESSION}\"\nSECONDS_OUT=\"${CANARY_SECONDS:-6}\"\nFPS=\"${CANARY_FPS:-5}\"\nTIMEOUT=\"${CANARY_TIMEOUT:-300}\"\n\n[ -n \"$SOURCE\" ] || { echo \"CANARY_FAIL: falta CANARY_SOURCE_URL\" >&2; exit 3; }\ncase \"$SOURCE\" in\n  http://*|https://*) ;;\n  *) echo \"CANARY_FAIL: source no http(s)\" >&2; exit 3 ;;\nesac\n[[ \"$SOURCE\" != *[[:space:]]* ]] || { echo \"CANARY_FAIL: source con espacios\" >&2; exit 3; }\n\n# Gate obligatorio: si falta cualquier skill, NO se arranca.\n/usr/local/bin/ara-skill check --for-canary >/dev/null || {\n  echo \"CANARY_FAIL: ara-skill check --for-canary\" >&2\n  exit 78\n}\nCGROUP=\"$(awk -F: '$1==0{print $3}' /proc/self/cgroup 2>/dev/null | head -1)\"\nSTART_USAGE=\"$(awk '/usage_usec/{print $2}' \"/sys/fs/cgroup${CGROUP}/cpu.stat\" 2>/dev/null || echo 0)\"\n\nmkdir -p \"$OUT\"\nchmod 0750 \"$OUT\" 2>/dev/null || true\nrm -f \"$OUT\"/*.ts \"$OUT\"/*.m3u8 2>/dev/null || true\numask 027\n\n# Etapas: deblock, dering(sustituto smartblur), yuv444p, Lanczos, grain(noise),\n# unsharp, eq, yuv420p. NO reordenar.\nDERING=\"smartblur=lr=1.5:ls=-0.5\"\nFILTERS=\"deblock,${DERING},format=yuv444p,scale=3840:2160:flags=lanczos,noise=alls=8:allf=t,unsharp=5:5:0.8:3:3:0.4,eq=contrast=1.05:brightness=0.02:saturation=1.05,format=yuv420p\"\n\necho \"canary session=$SESSION fps=$FPS seconds=$SECONDS_OUT filters=deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p\"\ntimeout \"$TIMEOUT\" ffmpeg -hide_banner -nostdin -loglevel error \\\n  -i \"$SOURCE\" \\\n  -t \"$SECONDS_OUT\" -r \"$FPS\" -an \\\n  -vf \"$FILTERS\" \\\n  -c:v libx265 -preset ultrafast -tune zerolatency \\\n  -x265-params pools=1:frame-threads=1:keyint=48:min-keyint=48:scenecut=0:bframes=0:rc-lookahead=0 \\\n  -b:v 25M -maxrate 32M -bufsize 64M \\\n  -g 48 -keyint_min 48 -sc_threshold 0 \\\n  -f hls -hls_time 3 -hls_list_size 20 \\\n  -hls_flags independent_segments+delete_segments \\\n  \"$OUT/out.m3u8\" || { echo \"CANARY_FAIL: ffmpeg\" >&2; exit 4; }\n\nSEG=\"$(ls -1t \"$OUT\"/*.ts 2>/dev/null | head -1 || true)\"\n[ -n \"$SEG\" ] || { echo \"CANARY_FAIL: sin segmento\" >&2; exit 5; }\nWH=\"$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 \"$SEG\" 2>/dev/null | head -1)\"\n[ \"$WH\" = \"3840x2160\" ] || { echo \"CANARY_FAIL: segmento ${WH:-?} != 3840x2160\" >&2; exit 6; }\n\nEND_TS=\"$(date +%s)\"\nWALL=\"$((END_TS - START_TS))\"\nEND_USAGE=\"$(awk '/usage_usec/{print $2}' \"/sys/fs/cgroup${CGROUP}/cpu.stat\" 2>/dev/null || echo 0)\"\nUSAGE=\"$((END_USAGE - START_USAGE))\"\nCPU_PCT=\"$(awk -v u=\"${USAGE:-0}\" -v w=\"$WALL\" 'BEGIN{if (w>0) printf \"%.2f\", u/10000.0/w; else printf \"null\"}')\"\nprintf '{\"session\":\"%s\",\"segment\":\"%s\",\"width\":3840,\"height\":2160,\"fps\":%s,\"seconds\":%s,\"cpu_seconds\":%.2f,\"wall_seconds\":%s,\"cpu_pct_avg\":%s,\"filters\":\"deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p\"}\\n' \\\n  \"$SESSION\" \"$(basename \"$SEG\")\" \"$FPS\" \"$SECONDS_OUT\" \"$(awk -v u=\"${USAGE:-0}\" 'BEGIN{printf \"%.2f\", u/1000000}')\" \"$WALL\" \"$CPU_PCT\" > \"$OUT/status.json\"\necho \"CANARY_OK: $SEG 3840x2160 fps=$FPS cpu_pct=${CPU_PCT}% wall=${WALL}s\"\nexit 0\n",
+  "actual_unit": "[Unit]\nDescription=ARA canary visual 4K (un canal) \u2014 %i\nDocumentation=file:/etc/ara/skills/SKILLS.md\nAfter=network-online.target\nWants=network-online.target\nConditionPathExists=/etc/ara/skills/SKILLS.md\nStartLimitIntervalSec=600\nStartLimitBurst=3\n\n[Service]\nType=simple\nUser=www-data\nGroup=www-data\nEnvironmentFile=/etc/ara/canary/%i.env\nExecStartPre=/usr/local/bin/ara-skill check --for-canary\nExecStart=/usr/local/bin/ape-visual-emulate.sh %i\nTimeoutStartSec=60\nTimeoutStopSec=30\nRuntimeMaxSec=300\n# [2026-11-13] \"nunca se caiga\": si falla, se reintenta con backoff y un techo\n# de 3 intentos en 10 min, para no entrar en tormenta de reinicios.\nRestart=on-failure\nRestartSec=10\nKillMode=control-group\nCPUQuota=40%\nMemoryMax=1G\nIOWeight=10\nNice=10\nIOSchedulingClass=best-effort\nIOSchedulingPriority=6\nNoNewPrivileges=yes\nPrivateTmp=yes\nProtectSystem=strict\nProtectHome=yes\nReadWritePaths=/var/lib/ara/canary\nStandardOutput=journal\nStandardError=journal\n\n[Install]\nWantedBy=multi-user.target\n\n",
+  "actual_script_mode": "0o644",
+  "executable": false,
+  "provenance": {
+    "files": {
+      "/usr/local/bin/ape-visual-emulate.sh": "653b56e1ef964bc6a3d0cb32a48724ca2b04969faaa0612804e923c41f7243f8",
+      "/etc/systemd/system/ape-canary@.service": "915da62f9edc5fa24d3c90520c8b71d906e531a25f2ad6bb02ae5244bdc52399",
+      "/opt/ape-ott-api/APE-Fusion-Premium-OTT-API.json": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "/opt/ape-ott-api/scot_observation.py": "8c5411d76092e3bc892af642dbd599b7d4587092dd6b69cb66ef98696efe5089",
+      "/opt/ape-ott-api/ara_feedback.py": "f5994d3885101fba73f25060f2accb8ea40273521bdbd77ddb748ab27513b791",
+      "/opt/ape-ott-api/rea_native_plan.py": "88199eff24287ebb57071c11cc2c12dca09cff4819da9be14a7a5422ea033f0e",
+      "/opt/ape-jit/server.js": "268bbd3a05f8d8645d8641821f98dfc76e72060c44681ecfe31701f210ba4eb0",
+      "/opt/ape-jit/gestor-profiles.json": "f3043a37c50552cbc8ebe1875e8bca492d61304ff92271539b996ff54340b76f",
+      "/opt/ape-jit/image-config.json": "4367b248aa9aa2b13ba8bdc26d4bda480b17a06b0eb0219cf75c3e9c830c7ba7",
+      "/opt/ape-jit/transform-rules.json": "623713b6a449d8acc5a5b1605741fd55db4eae73ff9f3ff103393696f1d2a156"
+    },
+    "historical_backups": {
+      "/usr/local/bin/ape-visual-emulate.sh.bak_signal_20261109T065325Z": "653b56e1ef964bc6a3d0cb32a48724ca2b04969faaa0612804e923c41f7243f8",
+      "/usr/local/bin/ape-visual-emulate.sh.bak_signal_20261109T065357Z": "653b56e1ef964bc6a3d0cb32a48724ca2b04969faaa0612804e923c41f7243f8",
+      "/usr/local/bin/ape-visual-emulate.sh.bak_unify2_20261109T064236Z": "653b56e1ef964bc6a3d0cb32a48724ca2b04969faaa0612804e923c41f7243f8"
+    },
+    "profile_ids_preserved": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P0.5",
+      "P1.5",
+      "P2.5",
+      "P3.5",
+      "P4.5",
+      "P5.5"
+    ],
+    "receipt_count": 29
+  },
+  "historical_receipts": [
+    {
+      "id": 1,
+      "mtime_utc": "2026-11-14T01:56:45.493296+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 51.41,
+      "wall_seconds": 136,
+      "cpu_pct_avg": 37.8,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 2,
+      "mtime_utc": "2026-11-14T01:02:15.786189+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 55.6,
+      "wall_seconds": 142,
+      "cpu_pct_avg": 39.16,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 3,
+      "mtime_utc": "2026-11-14T01:43:30.058530+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 36.06,
+      "wall_seconds": 92,
+      "cpu_pct_avg": 39.19,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 4,
+      "mtime_utc": "2026-11-14T01:51:50.765006+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 60.79,
+      "wall_seconds": 160,
+      "cpu_pct_avg": 37.99,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 5,
+      "mtime_utc": "2026-11-14T01:10:05.557511+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 86.29,
+      "wall_seconds": 219,
+      "cpu_pct_avg": 39.4,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 6,
+      "mtime_utc": "2026-11-14T00:46:18.949180+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 59.56,
+      "wall_seconds": 152,
+      "cpu_pct_avg": 39.18,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 7,
+      "mtime_utc": "2026-11-09T08:11:18.214056+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 28.48,
+      "wall_seconds": 81,
+      "cpu_pct_avg": 35.15,
+      "filters": "format=yuv420p10le,hqdn3d=0.6:0.45:0.9:0.7,unsharp=5:5:0.2:5:5:0,scale=w=3840:h=2160:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,pad=3840:2160:(ow-iw)/2:(oh-ih)/2,zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt2020:t=smpte2084:m=bt2020nc:r=limited,format=yuv420p10le"
+    },
+    {
+      "id": 8,
+      "mtime_utc": "2026-11-14T01:37:07.315555+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 63.23,
+      "wall_seconds": 171,
+      "cpu_pct_avg": 36.98,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 9,
+      "mtime_utc": "2026-11-14T00:50:55.023521+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 46.37,
+      "wall_seconds": 118,
+      "cpu_pct_avg": 39.3,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 10,
+      "mtime_utc": "2026-11-14T01:03:57.965323+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 55.27,
+      "wall_seconds": 141,
+      "cpu_pct_avg": 39.2,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 11,
+      "mtime_utc": "2026-11-14T00:54:36.121202+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 81.72,
+      "wall_seconds": 218,
+      "cpu_pct_avg": 37.49,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 12,
+      "mtime_utc": "2026-11-14T01:26:31.515115+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 61.17,
+      "wall_seconds": 162,
+      "cpu_pct_avg": 37.76,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 13,
+      "mtime_utc": "2026-11-14T01:48:55.192064+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 60.15,
+      "wall_seconds": 159,
+      "cpu_pct_avg": 37.83,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 14,
+      "mtime_utc": "2026-11-14T00:50:38.277318+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 80.58,
+      "wall_seconds": 206,
+      "cpu_pct_avg": 39.12,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 15,
+      "mtime_utc": "2026-11-14T01:34:11.844850+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 58.48,
+      "wall_seconds": 149,
+      "cpu_pct_avg": 39.25,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 16,
+      "mtime_utc": "2026-11-14T01:04:42.925827+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 52.78,
+      "wall_seconds": 146,
+      "cpu_pct_avg": 36.15,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 17,
+      "mtime_utc": "2026-11-14T01:22:16.596091+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 60.73,
+      "wall_seconds": 155,
+      "cpu_pct_avg": 39.18,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 18,
+      "mtime_utc": "2026-11-13T23:12:48.803919+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 60.08,
+      "wall_seconds": 157,
+      "cpu_pct_avg": 38.27,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 19,
+      "mtime_utc": "2026-11-05T03:08:46.917018+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 60.6,
+      "wall_seconds": 154,
+      "cpu_pct_avg": 39.35,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 20,
+      "mtime_utc": "2026-11-13T11:22:31.155418+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 60.52,
+      "wall_seconds": 155,
+      "cpu_pct_avg": 39.05,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 21,
+      "mtime_utc": "2026-11-14T01:01:52.867937+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 113.84,
+      "wall_seconds": 293,
+      "cpu_pct_avg": 38.85,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 22,
+      "mtime_utc": "2026-11-05T08:12:57.318595+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 59.31,
+      "wall_seconds": 152,
+      "cpu_pct_avg": 39.02,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 23,
+      "mtime_utc": "2026-11-14T00:45:07.481318+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 62.47,
+      "wall_seconds": 165,
+      "cpu_pct_avg": 37.86,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 24,
+      "mtime_utc": "2026-11-14T01:05:36.397430+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 52.04,
+      "wall_seconds": 160,
+      "cpu_pct_avg": 32.52,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 25,
+      "mtime_utc": "2026-11-05T08:29:17.533788+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 76.04,
+      "wall_seconds": 194,
+      "cpu_pct_avg": 39.2,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 26,
+      "mtime_utc": "2026-11-09T06:34:37.516471+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 57.42,
+      "wall_seconds": 146,
+      "cpu_pct_avg": 39.33,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 27,
+      "mtime_utc": "2026-11-09T07:00:07.372108+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 28.6,
+      "wall_seconds": 75,
+      "cpu_pct_avg": 38.13,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    },
+    {
+      "id": 28,
+      "mtime_utc": "2026-11-09T07:02:17.308593+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 30.87,
+      "wall_seconds": 81,
+      "cpu_pct_avg": 38.11,
+      "filters": "format=yuv420p10le,hqdn3d=0.6:0.45:0.9:0.7,unsharp=5:5:0.2:5:5:0,scale=w=3840:h=2160:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,pad=3840:2160:(ow-iw)/2:(oh-ih)/2,format=yuv420p10le"
+    },
+    {
+      "id": 29,
+      "mtime_utc": "2026-11-05T03:04:05.571540+00:00",
+      "width": 3840,
+      "height": 2160,
+      "fps": 5,
+      "seconds": 6,
+      "cpu_seconds": 59.81,
+      "wall_seconds": 153,
+      "cpu_pct_avg": 39.09,
+      "filters": "deblock,dering(smartblur),yuv444p,lanczos,grain,unsharp,eq,yuv420p"
+    }
+  ],
+  "runtime_guards": {
+    "no_automatic_production_changes": true,
+    "no_pixels_upload": true,
+    "native_ott_control_verified": false,
+    "filter_actuation_verified": false,
+    "source_locked": true,
+    "no_reencode_in_OTT_native": true,
+    "fallback": "hold_native",
+    "no_claim_of_real_time_4k": true
+  },
+  "integration_reference": {
+    "runtime_ssot_existing": "/opt/ape-ott-api/APE-Fusion-Premium-OTT-API.json",
+    "SCOT": "/opt/ape-ott-api/scot_observation.py",
+    "feedthrough": "POST /ape/ott/ara-feedback",
+    "planning": "POST /ape/ott/visual-plan/<authorized token>",
+    "JIT_legacy": [
+      "/jit/signal",
+      "/jit/tune",
+      "/jit/recipe"
+    ],
+    "activation_gate": "Candidate must match Canary baseline chain or explicitly pass A/B, capacity, artifact and no-interruption checks before any activation. Existing endpoints do not constitute verified OTT actuator."
+  },
+  "latency_objectives_proposed": {
+    "decision_p95_ms_max": 10,
+    "minimum_advantage_ms_vs_measured_baseline": 10,
+    "measurement": "same hardware, same source, compare monotonic timestamps, report p50/p95/p99; do not imply render/network under 10ms"
+  },
+  "scope": "Historical reference and evidence only; no tokens, source URLs or media samples; not a replacement for active JSON.",
+  "revision_1_1": {
+    "created_utc": "2026-12-07T00:28:10.477184+00:00",
+    "previous_authority": "Canary original visual reference. Never substitute active JIT recipe. Preserve existing APE profile/configuration structure.",
+    "baseline_sha256": "52170319598472ff3a239d3051f28d467100ef71372b3ef4354346cb1820b617",
+    "baseline_path": "/opt/ape-ott-api/Canary-Visual-SSOT.json",
+    "baseline_id": "C00",
+    "authority_quality": "G05-G07 plus motion, capacity, latency, actuator and rollback gates",
+    "status": "documentary_revision_only_no_runtime_actuation",
+    "baseline_frozen": true,
+    "historical_receipts_preserved": 29,
+    "runtime_policy": "hold_native",
+    "tests": {
+      "ffmpeg": "6.1.1-3ubuntu5",
+      "scope": "isolated synthetic frames; not perceptual nor sustained benchmark",
+      "smartblur": {
+        "implicit_chroma_sentinels": [
+          -0.9,
+          -2,
+          -31
+        ],
+        "effective_luma": [
+          1.5,
+          -0.5,
+          0
+        ],
+        "effective_chroma": [
+          1.5,
+          -0.5,
+          0
+        ],
+        "c00_unsharp_chroma": 0.4
+      },
+      "noise": {
+        "effective_seed": 123457,
+        "repeat_4_frames_equal": true,
+        "explicit_123457_equal": true,
+        "explicit_12345_different": true,
+        "md5": [
+          "269ff3151b4bdc5121c307c2773c3385",
+          "7f94a6da3ae5fdd57e8f4678e51be027",
+          "a729f28ec155557596c8053719b59cc4",
+          "ad1a7522466f58e2fe1e930483996f53"
+        ]
+      },
+      "deblock": {
+        "fixture": "64x64 synthetic checkerboard, 12-code step, 8-pixel blocks",
+        "psnr_y_db": 35.630227,
+        "psnr_avg_db": 37.391139,
+        "chroma": "inf",
+        "pixel_change": true,
+        "requires_qp_table": false
+      },
+      "gpu": {
+        "pci": "1af4:1050 virtio-pci",
+        "vulkan": "llvmpipe software",
+        "vulkaninfo_installed": false,
+        "libplacebo_probe": "VK_ERROR_INVALID_EXTERNAL_HANDLE",
+        "return_code": -6,
+        "physical_gpu_certified": false,
+        "4k50_benchmark": "not run on software backend"
+      },
+      "c08": {
+        "exit": 0,
+        "frame_md5": "d167e560489d4b361c3a924a31795f54",
+        "precision": "eq outputs yuv444p 8-bit before conversion to yuv420p10le"
+      },
+      "framehash": {
+        "method": "FFmpeg framehash SHA256 rawvideo, 1 frame, testsrc2, filter_threads=1, threads=1",
+        "C00_720p": "1d97226e07db03b2dfaf140534e6dc2c0dd016da9a959de25adb98b6d863763c",
+        "C00R_720p": "1d97226e07db03b2dfaf140534e6dc2c0dd016da9a959de25adb98b6d863763c",
+        "C08B_720p": "852d3965e18f00fe67ebb7862003b8abb829df2242ceae76daec65a4ba916659",
+        "C08B_720p_repeated_identical": true,
+        "C08B_576p_SAR16_15": "b8b2836e86f70b5b9f42a6f68d4a02100a8fb5dd815ab395eec90bc9dbbfea6a",
+        "C08B_anamorphic_content_px": [
+          2880,
+          2160
+        ],
+        "C08B_canvas_px": [
+          3840,
+          2160
+        ],
+        "C08B_output_sar": "1:1"
+      }
+    },
+    "capacity": {
+      "historical_original_only_runs": 27,
+      "wall_mean_seconds": 160.37037037037038,
+      "nominal_frames_per_receipt": 30,
+      "pooled_nominal_fps": 0.18706697459584296,
+      "required_fps_4k50": 50,
+      "deficit_multiplier": 267.28395061728395,
+      "historical_jit_1080p25_balanced_ratio": 1.43,
+      "historical_jit_1080p50_balanced_ratio": 0.75,
+      "frame_period_50fps_ms": 20,
+      "optional_margin_20pct_budget_ms": 16,
+      "decision_p95_target_ms": 10,
+      "paired_improvement_target_ms": 10,
+      "latency_achieved": null
+    },
+    "candidates": {
+      "C00": {
+        "chain": "deblock,smartblur=lr=1.5:ls=-0.5,format=yuv444p,scale=3840:2160:flags=lanczos,noise=alls=8:allf=t,unsharp=5:5:0.8:3:3:0.4,eq=contrast=1.05:brightness=0.02:saturation=1.05,format=yuv420p",
+        "status": "immutable baseline not quality approved",
+        "chain_sha256": "ed1fe6fe00be413f907fefabecb1ae8c97d1090534d1ca1717766518dcbca631"
+      },
+      "C00R": {
+        "chain": "deblock,smartblur=lr=1.5:ls=-0.5,format=yuv444p,scale=3840:2160:flags=lanczos,noise=alls=8:allf=t:all_seed=123457,unsharp=5:5:0.8:3:3:0.4,eq=contrast=1.05:brightness=0.02:saturation=1.05,format=yuv420p",
+        "status": "synthetic hash equivalent; broader validation pending"
+      },
+      "C08": {
+        "chain": "deblock,format=yuv444p10le,scale=w=3840:h=2160:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos+accurate_rnd+full_chroma_int:param0=3,pad=3840:2160:(ow-iw)/2:(oh-ih)/2,unsharp=5:5:0.5:3:3:0.0,eq=contrast=1.03:brightness=0.0:saturation=1.02,format=yuv420p10le",
+        "status": "synthetic parse PASS; internal 8-bit; no promotion"
+      },
+      "C08B": {
+        "chain": "deblock,format=yuv444p10le,scale=w='max(2,2*floor(min(3840,2160*dar)/2))':h='max(2,2*floor(min(2160,3840/dar)/2))':flags=lanczos+accurate_rnd+full_chroma_int:param0=3,format=yuv444p10le,setsar=1,pad=3840:2160:(ow-iw)/2:(oh-ih)/2,unsharp=5:5:0.5:3:3:0.0,format=yuv444p10le,format=yuv420p10le",
+        "chain_sha256": "23f45afbe54d0c52c8c3530441e1e179fbee575108023c0e7faf8a07b08bb74c",
+        "status": "synthetic execution and reproducibility PASS only; no promotion",
+        "scope": "SDR progressive source; verified DAR; no HDR conversion or cadence alteration; isolated lab",
+        "c00_unchanged": true,
+        "chroma_sharpen": 0,
+        "grain": false,
+        "eq": false,
+        "output_format": "yuv420p10le",
+        "notes": "force 4:4:4 10-bit through scale and sharpen; correct DAR before pad; no quality claim"
+      }
+    },
+    "gates": {
+      "G05": "PENDING optical blind A/B",
+      "G06": "PENDING aligned source/reference VMAF SSIM PSNR",
+      "G07": "PENDING ringing overshoot CAMBI clipping and protected ROIs",
+      "G08": "PENDING motion and cadence",
+      "G10": "NOT_CERTIFIED sustained 4K/6K",
+      "G11": "PENDING paired latency",
+      "G01": "BLOCKED no verified OTT actuator",
+      "G02": "BLOCKED mode 0644; no chmod"
+    },
+    "receipts_future": {
+      "required": [
+        "source_fingerprint",
+        "source_frame_pts",
+        "ffmpeg_build",
+        "effective_chain_sha256",
+        "raw_frame_sha256",
+        "decoded_output_frame_sha256",
+        "pix_fmt",
+        "width",
+        "height",
+        "SAR",
+        "DAR",
+        "color",
+        "threads",
+        "seed",
+        "fixture_id",
+        "wall_ms",
+        "fps_sustained",
+        "gate_results"
+      ],
+      "no_pixels_uploaded": true
+    },
+    "sources": [
+      "https://www.ffmpeg.org/doxygen/6.1/vf__smartblur_8c_source.html",
+      "https://ffmpeg.org/doxygen/6.1/vf__noise_8c_source.html",
+      "https://www.ffmpeg.org/doxygen/6.1/vf__deblock_8c_source.html",
+      "SSH synthetic test 2026-12-06 America/Bogota"
+    ]
+  }
+}

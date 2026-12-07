@@ -1,0 +1,15 @@
+.env
+*.env
+*.token
+*.pem
+*.key
+*.apk
+*.nav
+*.m3u*
+__pycache__/
+*.pyc
+.gradle/
+build/
+state/
+secrets/
+*.bak
