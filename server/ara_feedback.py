@@ -14,6 +14,7 @@ from adaptive_observer import issue as issue_observer, receipt as observer_recei
 from source_intelligence import FIELDS as HUD_FIELDS,describe as describe_source
 from neural_registry import advice as neural_advice
 from native_perceptual import advice as native_perceptual_advice
+from antigrain_registry import advice as antigrain_advice
 FIELDS={
  'buffer_ms':(0,900000),'available_ram_mib':(0,1048576),'thermal_status':(-1,6),
  'source_width':(1,16384),'source_height':(1,16384),'source_fps':(1,240),
@@ -135,6 +136,7 @@ class Feedback:
   effective['source_intelligence']=describe_source(o,self.index,self.fidelity)
   effective['neural']=neural_advice(o,effective['source_intelligence'])
   effective['native_perceptual_4k']=native_perceptual_advice(o,effective['source_intelligence'],effective['codec_policy'])
+  effective['antigrain']=antigrain_advice(o,effective['source_intelligence'],effective)
   self.counts['samples']+=1;self.counts['fixture_samples' if o.get('fixture') is True else 'live_samples']+=1;self.counts['directives']+=1
   last={'at_unix':int(time.time()),'profile_id':pid,'phase':phase,'fixture':o.get('fixture',False),'observations':o,'directive':action,'ack':ack,'effective_policy':effective}
   issued=dict(old['issued']) if old else {};acked=dict(old['acked']) if old else {}

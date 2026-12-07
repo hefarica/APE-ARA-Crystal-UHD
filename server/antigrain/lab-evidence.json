@@ -1,0 +1,708 @@
+{
+  "schema": "ape.crystal.antigrain.lab/1",
+  "scope": "synthetic seeded SDR 8/10-bit YUV; real AVC/HEVC test encodes only where indicated; local FFmpeg processing, no live OTT",
+  "policy_sha256": "2db1b4ce2706df68573c87374047756b6b3a9258b9edf0ae2d652f75b538df28",
+  "records": [
+    {
+      "tag": "sd360",
+      "profile_reference": "unassigned",
+      "geometry": [
+        640,
+        360
+      ],
+      "fps": 30,
+      "bits": 8,
+      "frames": 10,
+      "seed": 601,
+      "encoding_fixture": null,
+      "rows": [
+        {
+          "level": 1,
+          "filtergraph": "hqdn3d=1.8:1.2:2.6:1.8",
+          "frames": 10,
+          "output_px": [
+            640,
+            360
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.74830338541666,
+          "luma_mse_filtered": 39.87538802083334,
+          "luma_mse_reduction_pct": 2.1422,
+          "flat_mse_reduction_pct": 2.2049,
+          "texture_mse_reduction_pct": 1.9959,
+          "temporal_residual_mse_reduction_pct": 3.1745,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1167,
+          "throughput_fps": 85.685,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 2,
+          "filtergraph": "hqdn3d=2.8:2:4:3",
+          "frames": 10,
+          "output_px": [
+            640,
+            360
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.74830338541666,
+          "luma_mse_filtered": 37.46633897569444,
+          "luma_mse_reduction_pct": 8.0542,
+          "flat_mse_reduction_pct": 8.3077,
+          "texture_mse_reduction_pct": 7.502,
+          "temporal_residual_mse_reduction_pct": 11.4139,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1162,
+          "throughput_fps": 86.048,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 3,
+          "filtergraph": "hqdn3d=4:3:5.8:4.2",
+          "frames": 10,
+          "output_px": [
+            640,
+            360
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.74830338541666,
+          "luma_mse_filtered": 32.712950954861114,
+          "luma_mse_reduction_pct": 19.7195,
+          "flat_mse_reduction_pct": 20.3627,
+          "texture_mse_reduction_pct": 18.2991,
+          "temporal_residual_mse_reduction_pct": 26.8297,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1166,
+          "throughput_fps": 85.752,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 4,
+          "filtergraph": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1",
+          "frames": 10,
+          "output_px": [
+            640,
+            360
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.74830338541666,
+          "luma_mse_filtered": 35.991490451388884,
+          "luma_mse_reduction_pct": 11.6736,
+          "flat_mse_reduction_pct": 12.3999,
+          "texture_mse_reduction_pct": 10.0159,
+          "temporal_residual_mse_reduction_pct": 14.8314,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1162,
+          "throughput_fps": 86.025,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        }
+      ],
+      "selected_lab_level": 3,
+      "runtime_qualified_for_ott": false
+    },
+    {
+      "tag": "sd480",
+      "profile_reference": "P5",
+      "geometry": [
+        854,
+        480
+      ],
+      "fps": 30,
+      "bits": 8,
+      "frames": 10,
+      "seed": 602,
+      "encoding_fixture": "libx264",
+      "rows": [
+        {
+          "level": 1,
+          "filtergraph": "hqdn3d=1.8:1.2:2.6:1.8",
+          "frames": 10,
+          "output_px": [
+            854,
+            480
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 21.781517369242778,
+          "luma_mse_filtered": 21.59316671545667,
+          "luma_mse_reduction_pct": 0.8647,
+          "flat_mse_reduction_pct": 0.892,
+          "texture_mse_reduction_pct": 0.6336,
+          "temporal_residual_mse_reduction_pct": 3.7661,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1173,
+          "throughput_fps": 85.227,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 2,
+          "filtergraph": "hqdn3d=2.8:2:4:3",
+          "frames": 10,
+          "output_px": [
+            854,
+            480
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 21.781517369242778,
+          "luma_mse_filtered": 20.96808182084309,
+          "luma_mse_reduction_pct": 3.7345,
+          "flat_mse_reduction_pct": 2.1345,
+          "texture_mse_reduction_pct": 3.1939,
+          "temporal_residual_mse_reduction_pct": 12.2988,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1164,
+          "throughput_fps": 85.894,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 3,
+          "filtergraph": "hqdn3d=4:3:5.8:4.2",
+          "frames": 10,
+          "output_px": [
+            854,
+            480
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 21.781517369242778,
+          "luma_mse_filtered": 19.71271857923497,
+          "luma_mse_reduction_pct": 9.498,
+          "flat_mse_reduction_pct": 5.2447,
+          "texture_mse_reduction_pct": 8.6238,
+          "temporal_residual_mse_reduction_pct": 25.7302,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1164,
+          "throughput_fps": 85.931,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 4,
+          "filtergraph": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1",
+          "frames": 10,
+          "output_px": [
+            854,
+            480
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 21.781517369242778,
+          "luma_mse_filtered": 20.06208772443403,
+          "luma_mse_reduction_pct": 7.894,
+          "flat_mse_reduction_pct": 7.933,
+          "texture_mse_reduction_pct": 6.2545,
+          "temporal_residual_mse_reduction_pct": 15.5512,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1672,
+          "throughput_fps": 59.823,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        }
+      ],
+      "selected_lab_level": 3,
+      "runtime_qualified_for_ott": false
+    },
+    {
+      "tag": "sd576",
+      "profile_reference": "unassigned",
+      "geometry": [
+        1024,
+        576
+      ],
+      "fps": 30,
+      "bits": 8,
+      "frames": 10,
+      "seed": 603,
+      "encoding_fixture": null,
+      "rows": [
+        {
+          "level": 1,
+          "filtergraph": "hqdn3d=1.8:1.2:2.6:1.8",
+          "frames": 10,
+          "output_px": [
+            1024,
+            576
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.79728359646268,
+          "luma_mse_filtered": 39.92075364854601,
+          "luma_mse_reduction_pct": 2.1485,
+          "flat_mse_reduction_pct": 2.1834,
+          "texture_mse_reduction_pct": 2.0018,
+          "temporal_residual_mse_reduction_pct": 3.1824,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1163,
+          "throughput_fps": 86.005,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 2,
+          "filtergraph": "hqdn3d=2.8:2:4:3",
+          "frames": 10,
+          "output_px": [
+            1024,
+            576
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.79728359646268,
+          "luma_mse_filtered": 37.504036966959646,
+          "luma_mse_reduction_pct": 8.0722,
+          "flat_mse_reduction_pct": 8.2773,
+          "texture_mse_reduction_pct": 7.5319,
+          "temporal_residual_mse_reduction_pct": 11.432,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1162,
+          "throughput_fps": 86.095,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 3,
+          "filtergraph": "hqdn3d=4:3:5.8:4.2",
+          "frames": 10,
+          "output_px": [
+            1024,
+            576
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.79728359646268,
+          "luma_mse_filtered": 32.73774753146701,
+          "luma_mse_reduction_pct": 19.7551,
+          "flat_mse_reduction_pct": 20.3126,
+          "texture_mse_reduction_pct": 18.4076,
+          "temporal_residual_mse_reduction_pct": 26.8679,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1164,
+          "throughput_fps": 85.903,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 4,
+          "filtergraph": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1",
+          "frames": 10,
+          "output_px": [
+            1024,
+            576
+          ],
+          "pixel_format": "yuv420p",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 40.79728359646268,
+          "luma_mse_filtered": 36.02152811686198,
+          "luma_mse_reduction_pct": 11.7061,
+          "flat_mse_reduction_pct": 12.3399,
+          "texture_mse_reduction_pct": 10.047,
+          "temporal_residual_mse_reduction_pct": 14.868,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1665,
+          "throughput_fps": 60.075,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        }
+      ],
+      "selected_lab_level": 3,
+      "runtime_qualified_for_ott": false
+    },
+    {
+      "tag": "hd720",
+      "profile_reference": "P4",
+      "geometry": [
+        1280,
+        720
+      ],
+      "fps": 30,
+      "bits": 10,
+      "frames": 12,
+      "seed": 604,
+      "encoding_fixture": "libx265",
+      "rows": [
+        {
+          "level": 1,
+          "filtergraph": "hqdn3d=1.6:1.2:2.4:1.8",
+          "frames": 12,
+          "output_px": [
+            1280,
+            720
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 98.6450048828125,
+          "luma_mse_filtered": 90.92749773943865,
+          "luma_mse_reduction_pct": 7.8235,
+          "flat_mse_reduction_pct": 17.7559,
+          "texture_mse_reduction_pct": 6.6042,
+          "temporal_residual_mse_reduction_pct": 17.5657,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1666,
+          "throughput_fps": 72.026,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 2,
+          "filtergraph": "hqdn3d=2.6:1.8:3.8:2.8",
+          "frames": 12,
+          "output_px": [
+            1280,
+            720
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 98.6450048828125,
+          "luma_mse_filtered": 83.16923529730902,
+          "luma_mse_reduction_pct": 15.6883,
+          "flat_mse_reduction_pct": 34.6449,
+          "texture_mse_reduction_pct": 14.5663,
+          "temporal_residual_mse_reduction_pct": 33.1322,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1678,
+          "throughput_fps": 71.535,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 3,
+          "filtergraph": "hqdn3d=3.8:2.6:5.5:4",
+          "frames": 12,
+          "output_px": [
+            1280,
+            720
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 98.6450048828125,
+          "luma_mse_filtered": 76.87883725766784,
+          "luma_mse_reduction_pct": 22.0651,
+          "flat_mse_reduction_pct": 46.1538,
+          "texture_mse_reduction_pct": 22.1126,
+          "temporal_residual_mse_reduction_pct": 47.0478,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.1665,
+          "throughput_fps": 72.089,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 4,
+          "filtergraph": "hqdn3d=2.6:1.8:3.8:2.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1",
+          "frames": 12,
+          "output_px": [
+            1280,
+            720
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 98.6450048828125,
+          "luma_mse_filtered": 76.80011574074074,
+          "luma_mse_reduction_pct": 22.145,
+          "flat_mse_reduction_pct": 43.6361,
+          "texture_mse_reduction_pct": 21.2256,
+          "temporal_residual_mse_reduction_pct": 37.4879,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.2668,
+          "throughput_fps": 44.973,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        }
+      ],
+      "selected_lab_level": 4,
+      "runtime_qualified_for_ott": false
+    },
+    {
+      "tag": "fhd1080",
+      "profile_reference": "P3",
+      "geometry": [
+        1920,
+        1080
+      ],
+      "fps": 60,
+      "bits": 10,
+      "frames": 10,
+      "seed": 605,
+      "encoding_fixture": null,
+      "rows": [
+        {
+          "level": 1,
+          "filtergraph": "hqdn3d=1.2:0.9:1.8:1.4",
+          "frames": 10,
+          "output_px": [
+            1920,
+            1080
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 60,
+          "live_authorized": false,
+          "luma_mse_native": 650.7615963059413,
+          "luma_mse_filtered": 645.252295765818,
+          "luma_mse_reduction_pct": 0.8466,
+          "flat_mse_reduction_pct": 0.871,
+          "texture_mse_reduction_pct": 0.7977,
+          "temporal_residual_mse_reduction_pct": 1.2426,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.2164,
+          "throughput_fps": 46.221,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 2,
+          "filtergraph": "hqdn3d=2:1.4:3:2.2",
+          "frames": 10,
+          "output_px": [
+            1920,
+            1080
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 60,
+          "live_authorized": false,
+          "luma_mse_native": 650.7615963059413,
+          "luma_mse_filtered": 625.4798812210649,
+          "luma_mse_reduction_pct": 3.8849,
+          "flat_mse_reduction_pct": 3.9904,
+          "texture_mse_reduction_pct": 3.6507,
+          "temporal_residual_mse_reduction_pct": 5.5593,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.2181,
+          "throughput_fps": 45.846,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 3,
+          "filtergraph": "hqdn3d=3:2.1:4.4:3.2",
+          "frames": 10,
+          "output_px": [
+            1920,
+            1080
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 60,
+          "live_authorized": false,
+          "luma_mse_native": 650.7615963059413,
+          "luma_mse_filtered": 580.7628709490741,
+          "luma_mse_reduction_pct": 10.7564,
+          "flat_mse_reduction_pct": 11.0687,
+          "texture_mse_reduction_pct": 10.0453,
+          "temporal_residual_mse_reduction_pct": 14.92,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.2191,
+          "throughput_fps": 45.647,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 4,
+          "filtergraph": "hqdn3d=2:1.4:3:2.2,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1",
+          "frames": 10,
+          "output_px": [
+            1920,
+            1080
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 60,
+          "live_authorized": false,
+          "luma_mse_native": 650.7615963059413,
+          "luma_mse_filtered": 576.7237765721452,
+          "luma_mse_reduction_pct": 11.3771,
+          "flat_mse_reduction_pct": 11.72,
+          "texture_mse_reduction_pct": 10.4927,
+          "temporal_residual_mse_reduction_pct": 12.8638,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.4176,
+          "throughput_fps": 23.948,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        }
+      ],
+      "selected_lab_level": 4,
+      "runtime_qualified_for_ott": false
+    },
+    {
+      "tag": "uhd2160",
+      "profile_reference": "P2",
+      "geometry": [
+        3840,
+        2160
+      ],
+      "fps": 30,
+      "bits": 10,
+      "frames": 6,
+      "seed": 606,
+      "encoding_fixture": null,
+      "rows": [
+        {
+          "level": 1,
+          "filtergraph": "hqdn3d=0.9:0.7:1.4:1",
+          "frames": 6,
+          "output_px": [
+            3840,
+            2160
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 650.6900516613618,
+          "luma_mse_filtered": 648.5456275519226,
+          "luma_mse_reduction_pct": 0.3296,
+          "flat_mse_reduction_pct": 0.3382,
+          "texture_mse_reduction_pct": 0.3109,
+          "temporal_residual_mse_reduction_pct": 0.5143,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.469,
+          "throughput_fps": 12.795,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 2,
+          "filtergraph": "hqdn3d=1.6:1.2:2.4:1.8",
+          "frames": 6,
+          "output_px": [
+            3840,
+            2160
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 650.6900516613618,
+          "luma_mse_filtered": 638.0376740129888,
+          "luma_mse_reduction_pct": 1.9445,
+          "flat_mse_reduction_pct": 1.9945,
+          "texture_mse_reduction_pct": 1.8285,
+          "temporal_residual_mse_reduction_pct": 2.9252,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.5717,
+          "throughput_fps": 10.495,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        },
+        {
+          "level": 3,
+          "filtergraph": "hqdn3d=2.5:1.8:3.8:2.8",
+          "frames": 6,
+          "output_px": [
+            3840,
+            2160
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 650.6900516613618,
+          "luma_mse_filtered": 607.1355833453897,
+          "luma_mse_reduction_pct": 6.6936,
+          "flat_mse_reduction_pct": 6.8773,
+          "texture_mse_reduction_pct": 6.275,
+          "temporal_residual_mse_reduction_pct": 9.8713,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.4698,
+          "throughput_fps": 12.771,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        }
+      ],
+      "selected_lab_level": 3,
+      "runtime_qualified_for_ott": false
+    },
+    {
+      "tag": "hd720-independent",
+      "profile_reference": "P4",
+      "geometry": [
+        1280,
+        720
+      ],
+      "fps": 30,
+      "bits": 10,
+      "frames": 12,
+      "seed": 20261207,
+      "encoding_fixture": "libx265",
+      "rows": [
+        {
+          "level": 4,
+          "filtergraph": "hqdn3d=2.6:1.8:3.8:2.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1",
+          "frames": 12,
+          "output_px": [
+            1280,
+            720
+          ],
+          "pixel_format": "yuv420p10le",
+          "cadence_fps": 30,
+          "live_authorized": false,
+          "luma_mse_native": 103.88795889395254,
+          "luma_mse_filtered": 82.89013192635996,
+          "luma_mse_reduction_pct": 20.212,
+          "flat_mse_reduction_pct": 44.3897,
+          "texture_mse_reduction_pct": 16.8316,
+          "temporal_residual_mse_reduction_pct": 33.5149,
+          "protected_pixel_changes": 0,
+          "roi_mode": "explicit_fixture_mask_restores_input_all_planes_after_filter",
+          "runtime_s": 0.267,
+          "throughput_fps": 44.951,
+          "execution_verified": true,
+          "quality_gate_lab": true
+        }
+      ],
+      "selected_lab_level": 4,
+      "runtime_qualified_for_ott": false
+    }
+  ],
+  "hd720_independent_quality_gate": true,
+  "no_live_reencode": true,
+  "live_authorized": false,
+  "automatic_roi_verified": false,
+  "hdr_dv_verified": false,
+  "eight_k_execution_tested": false
+}

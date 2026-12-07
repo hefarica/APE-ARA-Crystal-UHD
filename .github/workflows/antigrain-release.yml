@@ -1,0 +1,42 @@
+name: APE Crystal AntiGrain - isolated verification
+on:
+  push:
+    branches: [crystal-antigrain-12-profiles]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install independent test runtimes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.1 ffmpeg
+      - name: Validate Lua, JSON and real raw-video execution
+        run: |
+          python -m compileall -q server/antigrain server/antigrain_registry.py
+          python tests/test-antigrain.py
+          python tests/test-release.py
+          python tests/test-neural-v6.py
+          python tests/test-native-perceptual.py
+          python tests/test-codec-hardware.py
+          python tests/test-unified-release.py
+      - name: Stage independent AntiGrain package
+        run: |
+          mkdir -p release/antigrain
+          cp -r server/antigrain/. release/antigrain/
+          find release -type d -name __pycache__ -prune -exec rm -rf {} +
+          cp server/antigrain_registry.py server/ara_feedback.py server/neural_registry.py release/
+          printf '%s\n' "$GITHUB_SHA" > release/COMMIT
+          (cd release && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ape-antigrain-isolated
+          path: release/
+          retention-days: 7

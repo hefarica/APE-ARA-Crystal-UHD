@@ -1,0 +1,492 @@
+{
+  "activation": "explicit_qualified_renderer_and_user_approval_required",
+  "bands": {
+    "8k": {
+      "0": "null",
+      "1": "hqdn3d=0.7:0.5:1.1:0.8",
+      "2": "hqdn3d=1.2:0.9:1.8:1.4",
+      "3": "hqdn3d=1.8:1.4:2.8:2",
+      "4": "hqdn3d=1.2:0.9:1.8:1.4,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+    },
+    "fhd": {
+      "0": "null",
+      "1": "hqdn3d=1.2:0.9:1.8:1.4",
+      "2": "hqdn3d=2:1.4:3:2.2",
+      "3": "hqdn3d=3:2.1:4.4:3.2",
+      "4": "hqdn3d=2:1.4:3:2.2,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+    },
+    "hd": {
+      "0": "null",
+      "1": "hqdn3d=1.6:1.2:2.4:1.8",
+      "2": "hqdn3d=2.6:1.8:3.8:2.8",
+      "3": "hqdn3d=3.8:2.6:5.5:4",
+      "4": "hqdn3d=2.6:1.8:3.8:2.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+    },
+    "sd": {
+      "0": "null",
+      "1": "hqdn3d=1.8:1.2:2.6:1.8",
+      "2": "hqdn3d=2.8:2:4:3",
+      "3": "hqdn3d=4:3:5.8:4.2",
+      "4": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+    },
+    "uhd": {
+      "0": "null",
+      "1": "hqdn3d=0.9:0.7:1.4:1",
+      "2": "hqdn3d=1.6:1.2:2.4:1.8",
+      "3": "hqdn3d=2.5:1.8:3.8:2.8",
+      "4": "hqdn3d=1.6:1.2:2.4:1.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+    }
+  },
+  "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+  "historical_provenance": {
+    "canary_script_sha": "c4aadcff67774a20a72b7d2071ef3fdef952092e",
+    "commit": "4c0c7a5910adb34f94d6d9e89d79ba27c1e18965",
+    "repository": "hefarica/IPTV_Navigator_PRO_v5.4_MAX_AGGRESSION",
+    "resolver_sha": "585d46f2b68d23407f3ae2169cf89445986619c4",
+    "science_safe_resolver_sha": "67df8ff2eeb743f34641ee9dbc3fa1d4718b9343",
+    "vlc_script_sha": "a816af5d14e85dd7d0de7a9f05b7d52b2ec63c00"
+  },
+  "live_authorized": false,
+  "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+  "profiles": {
+    "P0": {
+      "band": "8k",
+      "base_profile_sha256": "ed1d1bfd9da09e53d2e6aa7d53daf5e543351c7c5a036dbe9efc36a71d6d5f6f",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=0.7:0.5:1.1:0.8",
+        "2": "hqdn3d=1.2:0.9:1.8:1.4",
+        "3": "hqdn3d=1.8:1.4:2.8:2",
+        "4": "hqdn3d=1.2:0.9:1.8:1.4,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P0",
+      "reference_fps": 30.0,
+      "reference_only": true,
+      "reference_source_px": [
+        7680,
+        4320
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P0.5": {
+      "band": "8k",
+      "base_profile_sha256": "f6beefea952baaf80ad6ad4608325b36e2c21a1dacf11ac02c3640de167b5e4d",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=0.7:0.5:1.1:0.8",
+        "2": "hqdn3d=1.2:0.9:1.8:1.4",
+        "3": "hqdn3d=1.8:1.4:2.8:2",
+        "4": "hqdn3d=1.2:0.9:1.8:1.4,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P0.5",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        7680,
+        4320
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P1": {
+      "band": "uhd",
+      "base_profile_sha256": "164883f0cb64687dcc030cf83c12efda5640e11a1364c8a2e50700824542b3cf",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=0.9:0.7:1.4:1",
+        "2": "hqdn3d=1.6:1.2:2.4:1.8",
+        "3": "hqdn3d=2.5:1.8:3.8:2.8",
+        "4": "hqdn3d=1.6:1.2:2.4:1.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P1",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        3840,
+        2160
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P1.5": {
+      "band": "uhd",
+      "base_profile_sha256": "cd090b32d801227f41376ca0c4dc408e2fd961b8070be0bbaee34e117cf9f82b",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=0.9:0.7:1.4:1",
+        "2": "hqdn3d=1.6:1.2:2.4:1.8",
+        "3": "hqdn3d=2.5:1.8:3.8:2.8",
+        "4": "hqdn3d=1.6:1.2:2.4:1.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P1.5",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        3840,
+        2160
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P2": {
+      "band": "uhd",
+      "base_profile_sha256": "deef1520c216add09ab4976b7ec46df6dadc9901bea9418f1c3849bbdd26bca1",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=0.9:0.7:1.4:1",
+        "2": "hqdn3d=1.6:1.2:2.4:1.8",
+        "3": "hqdn3d=2.5:1.8:3.8:2.8",
+        "4": "hqdn3d=1.6:1.2:2.4:1.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P2",
+      "reference_fps": 30.0,
+      "reference_only": true,
+      "reference_source_px": [
+        3840,
+        2160
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P2.5": {
+      "band": "uhd",
+      "base_profile_sha256": "d5e08af462c591dcbe5451f524b764d885943d2c265c101b2d273b51a94d2318",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=0.9:0.7:1.4:1",
+        "2": "hqdn3d=1.6:1.2:2.4:1.8",
+        "3": "hqdn3d=2.5:1.8:3.8:2.8",
+        "4": "hqdn3d=1.6:1.2:2.4:1.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P2.5",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        3840,
+        2160
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P3": {
+      "band": "fhd",
+      "base_profile_sha256": "f89d73188a7e1e265c3625eb030824920b099b86b6bdd20b12e981a0f3428d0e",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.2:0.9:1.8:1.4",
+        "2": "hqdn3d=2:1.4:3:2.2",
+        "3": "hqdn3d=3:2.1:4.4:3.2",
+        "4": "hqdn3d=2:1.4:3:2.2,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P3",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        1920,
+        1080
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P3.5": {
+      "band": "fhd",
+      "base_profile_sha256": "44e56885293b0853b875f1d83db1180e1b7181e4e54bb9bddd0daf4d9d14ac3a",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.2:0.9:1.8:1.4",
+        "2": "hqdn3d=2:1.4:3:2.2",
+        "3": "hqdn3d=3:2.1:4.4:3.2",
+        "4": "hqdn3d=2:1.4:3:2.2,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P3.5",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        1920,
+        1080
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P4": {
+      "band": "hd",
+      "base_profile_sha256": "73fa0c27c5ad53ff9c804234b59dd5c9a204149d0ad76012ef730900c35c0f5c",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.6:1.2:2.4:1.8",
+        "2": "hqdn3d=2.6:1.8:3.8:2.8",
+        "3": "hqdn3d=3.8:2.6:5.5:4",
+        "4": "hqdn3d=2.6:1.8:3.8:2.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P4",
+      "reference_fps": 30.0,
+      "reference_only": true,
+      "reference_source_px": [
+        1280,
+        720
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P4.5": {
+      "band": "hd",
+      "base_profile_sha256": "35e0670eed60edcfa581ea6ec7a80012dc74494c68ca0ae6778a00467192f36b",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.6:1.2:2.4:1.8",
+        "2": "hqdn3d=2.6:1.8:3.8:2.8",
+        "3": "hqdn3d=3.8:2.6:5.5:4",
+        "4": "hqdn3d=2.6:1.8:3.8:2.8,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P4.5",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        1280,
+        720
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P5": {
+      "band": "sd",
+      "base_profile_sha256": "d0ec53449faae06588e0902d49674a4a84645433588960e62a6618cfd2594f6c",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.8:1.2:2.6:1.8",
+        "2": "hqdn3d=2.8:2:4:3",
+        "3": "hqdn3d=4:3:5.8:4.2",
+        "4": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P5",
+      "reference_fps": 30.0,
+      "reference_only": true,
+      "reference_source_px": [
+        854,
+        480
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "P5.5": {
+      "band": "sd",
+      "base_profile_sha256": "da9e45d01d4b508b49457651ba7b0c8ea308e9801bae0fceddd796d33aa0431d",
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.8:1.2:2.6:1.8",
+        "2": "hqdn3d=2.8:2:4:3",
+        "3": "hqdn3d=4:3:5.8:4.2",
+        "4": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": "P5.5",
+      "reference_fps": 60.0,
+      "reference_only": true,
+      "reference_source_px": [
+        854,
+        480
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    }
+  },
+  "revision": "1.0.0",
+  "runtime": "standalone_lua51_and_ffmpeg",
+  "schema": "ape.crystal.antigrain/1",
+  "unassigned_geometry_references": {
+    "360": {
+      "band": "sd",
+      "base_profile_sha256": null,
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.8:1.2:2.6:1.8",
+        "2": "hqdn3d=2.8:2:4:3",
+        "3": "hqdn3d=4:3:5.8:4.2",
+        "4": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": null,
+      "reference_fps": null,
+      "reference_only": true,
+      "reference_source_px": [
+        640,
+        360
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    },
+    "576": {
+      "band": "sd",
+      "base_profile_sha256": null,
+      "canary_sha256": "dc2d27b42685b3fa1bf40ecb529e08e9825971bc098d709793f86579c57f0878",
+      "decoder_loop_filter": "default",
+      "external_deblock": "only_separately_verified",
+      "geometry_is_measured": false,
+      "grain_synthesis": false,
+      "hdr_policy": "bypass_unvalidated_hdr_dv",
+      "levels": {
+        "0": "null",
+        "1": "hqdn3d=1.8:1.2:2.6:1.8",
+        "2": "hqdn3d=2.8:2:4:3",
+        "3": "hqdn3d=4:3:5.8:4.2",
+        "4": "hqdn3d=2.8:2:4:3,bilateral=sigmaS=0.7:sigmaR=0.025:planes=1"
+      },
+      "live_authorized": false,
+      "master_sha256": "e2d79683ff1c87ba3ab1e69a46835c51599ce86035f2e8e1d201e863d017b1d0",
+      "preserve_cadence": true,
+      "preserve_native_raster": true,
+      "preserve_pixel_format": true,
+      "profile_id": null,
+      "reference_fps": null,
+      "reference_only": true,
+      "reference_source_px": [
+        1024,
+        576
+      ],
+      "schema": "ape.crystal.antigrain.profile/1",
+      "sharpen_during_noise_cleanup": false
+    }
+  }
+}
