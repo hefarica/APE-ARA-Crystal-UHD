@@ -24,3 +24,6 @@ Run python tests/test-release.py for isolated API and reference policy tests. Us
 
 ## Live acceptance
 Every change must be evaluated before and after in real OTT playback. No visual claim without a matching optical artifact, no cadence claim without a verified source and presentation measurement. The API exposes live_acceptance in ARA feedback, which remains fail-closed; it cannot grant image certification. GitHub Actions checks code and packages a narrow release artifact; production deployment must be separately verified with authorized VPS access and live A/B evidence.
+
+## Proportional UHD reference 4.1
+The common model covers all twelve profile IDs without altering their historic policies. 640x480 is a user-reported anchor, not verified source metadata. Real coded size and SAR are required; square-pixel calculations are reference only. Source geometry determines aspect-preserving active area on a 4K canvas, not a server encode. Candidate luma-only sharpening and spatial denoise caps scale as sqrt(linear scale / 4.5), bounded between 0.4 and 1.2 of the anchor. All values are unvalidated reference candidates, not proof of optical gain. UHD stays native, temporal filtering and chroma sharpening remain off. Feedback exposes equivalent_uhd; hold_native and joint certification guard remain unchanged.

@@ -1,0 +1,12 @@
+{
+  "schema":"ape.crystal.uhd.equivalence/1",
+  "revision":"4.1.0",
+  "reference":"Canary Visual SSOT V1.2; historical configurations remain immutable",
+  "anchor":{"coded_px":[640,480],"sar":[1,1],"provenance":"user_reported_geometry_not_live_verified","cas_luma_cap":0.10,"spatial_luma_cap":1.0,"spatial_chroma_cap":1.5},
+  "target_canvas_px":[3840,2160],
+  "profile_ids":["P0","P1","P2","P3","P4","P5","P0.5","P1.5","P2.5","P3.5","P4.5","P5.5"],
+  "reference_dimensions":[[640,360],[640,480],[720,480],[854,480],[960,540],[1024,576],[1280,720],[1600,900],[1920,1080],[2560,1440],[2560,1600],[3840,2160],[7680,4320]],
+  "model":{"gain_formula":"clamp(sqrt(active_linear_scale / 4.5), 0.4, 1.2)","note":"reference intensity caps, not measured quality or actual shader settings","preserve_display_aspect_ratio":true,"never_stretch":true,"square_pixel_assumption_for_reference_only":true,"native_uhd_no_downscale":true,"chroma_sharpen":0,"grain":0,"extra_saturation":0,"extra_contrast":0,"temporal_denoise":0,"anti_ringing":"local source-plane envelope required","protect_text_and_texture":true},
+  "execution":{"server_video_processing":false,"live_reencode":false,"apply_authorized":false,"require_fresh_source_metadata":true,"require_measured_sar":true,"require_verified_dedicated_renderer":true,"require_same_session_optical_and_motion_evidence":true,"fallback":"hold_native"},
+  "qualification":{"luma_overshoot_max_pct":2,"chroma_overshoot_max_pct":2,"contour_rms_max_px":0.5,"additional_drops":0,"additional_underruns":0,"min_throughput_ratio":1.3,"added_flicker":0,"optical_verification_required":true}
+}

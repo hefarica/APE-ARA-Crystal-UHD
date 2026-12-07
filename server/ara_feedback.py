@@ -7,9 +7,11 @@ from rea_native_plan import evaluate_rea
 from scot_observation import FIELDS as SCOT_FIELDS,summarize as summarize_scot
 from crystal_fidelity import load as load_fidelity,resolve as resolve_fidelity
 from live_acceptance import evaluate as evaluate_live_acceptance
+from equivalent_uhd import resolve as resolve_equivalent_uhd
 FIELDS={
  'buffer_ms':(0,900000),'available_ram_mib':(0,1048576),'thermal_status':(-1,6),
  'source_width':(1,16384),'source_height':(1,16384),'source_fps':(1,240),
+ 'source_sar_num':(1,65535),'source_sar_den':(1,65535),
  'source_bitrate_mbps':(.001,10000),'transfer_bytes':(0,2**53-1),'transfer_ms':(1,3600000),
  'frames_delta':(0,100000),'dropped_delta':(0,100000),'shader_frames':(0,2**53-1),
  'processing_width':(1,16384),'processing_height':(1,16384),
@@ -116,6 +118,7 @@ class Feedback:
   effective['scot_observation']=summarize_scot(o)
   effective['crystal_fidelity']=resolve_fidelity(self.fidelity,o,effective['scot_observation'])
   effective['live_acceptance']=evaluate_live_acceptance(o,effective['scot_observation'],effective['frame_pacing'])
+  effective['equivalent_uhd']=resolve_equivalent_uhd(pid,o,effective['scot_observation'])
   self.counts['samples']+=1;self.counts['fixture_samples' if o.get('fixture') is True else 'live_samples']+=1;self.counts['directives']+=1
   last={'at_unix':int(time.time()),'profile_id':pid,'phase':phase,'fixture':o.get('fixture',False),'observations':o,'directive':action,'ack':ack,'effective_policy':effective}
   issued=dict(old['issued']) if old else {};acked=dict(old['acked']) if old else {}

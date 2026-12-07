@@ -55,6 +55,10 @@ class Tests(unittest.TestCase):
     reference=result['effective_policy']['crystal_fidelity']['crystal_refined_reference']
     self.assertEqual(reference['parameters']['cas_luma'],.14)
     self.assertFalse(reference['apply_authorized'])
+    equivalent=result['effective_policy']['equivalent_uhd']
+    self.assertEqual(equivalent['reference']['active_reference_px'],[3840,2160])
+    self.assertEqual(equivalent['status'],'square_pixel_reference_only_sar_unknown')
+    self.assertFalse(equivalent['apply_authorized'])
     dark=post(2,dict(obs,scot_luma_mean=16,scot_luma_sd=0),{'seq':1,'action':'hold_native','result':'observed'})
     self.assertIsNone(dark['effective_policy']['crystal_fidelity']['crystal_refined_reference']['parameters'])
 
