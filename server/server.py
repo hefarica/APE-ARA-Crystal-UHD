@@ -8,6 +8,7 @@ from runtime import Runtime
 from native_source import plan as native_visual_plan
 from ara_feedback import Feedback
 from codec_hardware import plan_variants
+from release_bridge import handle as unified_release
 from urllib.parse import urlsplit
 
 os.umask(0o077)
@@ -181,6 +182,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/ape/ott/osd-health':
             return self.json(200,{'schema':'ape.ott.osd.health/1','ready':True,'playback_verified':False})
         p=self.parts()
+        if unified_release(self,p,ROOT,ARA_TOKEN):return
         if len(p) not in (2,3) or not self.auth(p,R):return self.reply(404,b'Not found')
         try:
             if len(p)==2 and p[0]=='config':return self.reply(200,RAW,'application/json; charset=utf-8')
