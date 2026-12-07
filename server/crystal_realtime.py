@@ -2,6 +2,7 @@
 import math,hashlib,json
 from time import perf_counter_ns
 from frame_pacing import evaluate as evaluate_pacing
+from codec_hardware import evaluate_codec,preference as hardware_preference
 import re
 MIB=1048576
 def classify_codec(codec):
@@ -73,8 +74,7 @@ def evaluate(index,pid,obs,old,now,stable):
  'control_interval_ms':p['local_control_interval_ms'],'ttl_ms':p['directive_ttl_ms'],
  'calculation_us':round((perf_counter_ns()-start)/1000,3)}
  codec=v['native_codec_policy'];observed=obs.get('source_codec')
- result['codec_policy']={'revision':codec['revision'],'observed_codec':observed,'classification':classify_codec(observed),
-   'preferred_order':codec['preferred_order'],'native_source_locked':True,'no_reencode':True,
-   'change_active_source':False,'native_ott_control':False,'evidence':'device_reported_metadata' if observed else 'unknown'}
+ result['codec_policy']=evaluate_codec(codec,observed,classify_codec(observed))
+ result['hardware_assistance']=hardware_preference()['vendor_aisr']
  result['frame_pacing']=evaluate_pacing(v['frame_pacing_policy'],obs)
  return result,{'buffer_ms':b,'monotonic':now}

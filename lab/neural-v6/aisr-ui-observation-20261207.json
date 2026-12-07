@@ -1,0 +1,15 @@
+{
+    "schema":  "ape.hardware.settings.observation/1",
+    "recorded_utc":  "2026-12-07T05:32:56.7432832Z",
+    "model":  "MiTV-AFMU1",
+    "soc":  "AMLS905X5M",
+    "firmware":  "V816.0.25.6.13.1.UZFAATK",
+    "setting_path":  "Ajustes \u003e Pantalla y sonido \u003e AISR",
+    "ui_switch":  "enabled_observed",
+    "evidence_scope":  "official_device_UI_switch_not_live_pixel_execution",
+    "ui_image_sha256":  "3f4c022c0d58ea2014bc3a2191019ae02418f4f7eaa6dbe984b53f10a14f3778",
+    "changed":  false,
+    "output_resolution_setting":  "automatic",
+    "per_frame_execution_verified":  false,
+    "manufacturer":  "https://www.mi.com/co/support/faq/details/KA-873844/"
+}
