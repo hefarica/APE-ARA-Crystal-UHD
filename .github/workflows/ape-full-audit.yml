@@ -1,0 +1,32 @@
+name: APE complete repository regression audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/audit/**'
+      - 'server/**'
+      - 'tests/**'
+      - '.github/workflows/ape-full-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute all 19 original test modules
+        run: |
+          set -o pipefail
+          python3 tools/audit/verify-all.py | tee full-audit.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ape-full-regression-audit
+          path: full-audit.log
