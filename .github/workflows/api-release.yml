@@ -1,0 +1,33 @@
+name: APE API - verification and deployment artifact
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile and test
+        run: |
+          python -m compileall -q server
+          python tests/test-release.py
+          python tests/test-live-acceptance.py
+          bash -n install/install-linux.sh
+      - name: Stage narrow API update
+        run: |
+          mkdir -p release
+          cp server/ara_feedback.py server/live_acceptance.py config/Live-Acceptance-Policy.json release/
+          (cd release && sha256sum ara_feedback.py live_acceptance.py Live-Acceptance-Policy.json > SHA256SUMS)
+          printf '%s\n' "$GITHUB_SHA" > release/COMMIT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ape-api-update
+          path: release/
+          retention-days: 7

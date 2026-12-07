@@ -21,3 +21,6 @@ The 15 reference HEVC tiers are not runtime advertisements. Tier 10 is corrected
 Local Windows: Install-APE.bat (WSL Ubuntu/systemd required). Remote Linux: Install-APE.bat user@host or a configured SSH alias (SSH/SCP and sudo access required). Native Linux: sudo bash install/install-linux.sh. Existing service paths are never overwritten; the independent service binds 127.0.0.1:8875. Health and endpoint acceptance are separate from client-side enrollment, live filtering and panel certification.
 
 Run python tests/test-release.py for isolated API and reference policy tests. Use sudo python3 /opt/ape-crystal-uhd-api/health-check.py after a new installation. The installer itself must be tested on the intended clean host; do not equate a syntax check or a passing isolated API test with full end-to-end deployment.
+
+## Live acceptance
+Every change must be evaluated before and after in real OTT playback. No visual claim without a matching optical artifact, no cadence claim without a verified source and presentation measurement. The API exposes live_acceptance in ARA feedback, which remains fail-closed; it cannot grant image certification. GitHub Actions checks code and packages a narrow release artifact; production deployment must be separately verified with authorized VPS access and live A/B evidence.
