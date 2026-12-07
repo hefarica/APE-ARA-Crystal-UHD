@@ -172,7 +172,9 @@ class Handler(BaseHTTPRequestHandler):
         if len(p) not in (2,3) or not self.auth(p,R):return self.reply(404,b'Not found')
         try:
             if len(p)==2 and p[0]=='config':return self.reply(200,RAW,'application/json; charset=utf-8')
-            if len(p)==2 and p[0]=='visual-config':return self.json(200,json.loads(Path(__file__).with_name('Crystal-UHD-Visual-API.json').read_bytes()))
+            if len(p)==2 and p[0]=='visual-config':
+                from neural_registry import visual_config
+                return self.json(200,visual_config(hashlib.sha256(RAW).hexdigest(),INTEGRATION['runtime_contract']['profile_index']))
             if len(p)==2 and p[0]=='profiles':return self.json(200,{'schema':'ape.ott.profile.index/1','consumer':'APE only','profiles':INTEGRATION['runtime_contract']['profile_index']})
             if len(p)==2 and p[0]=='ara-summary':
                 with ARA_LOCK:return self.json(200,ARA.summary())

@@ -10,6 +10,8 @@ from live_acceptance import evaluate as evaluate_live_acceptance
 from equivalent_uhd import resolve as resolve_equivalent_uhd
 from adaptive_quality import detect as detect_adaptive_quality
 from adaptive_observer import issue as issue_observer, receipt as observer_receipt
+from source_intelligence import FIELDS as HUD_FIELDS,describe as describe_source
+from neural_registry import advice as neural_advice
 FIELDS={
  'buffer_ms':(0,900000),'available_ram_mib':(0,1048576),'thermal_status':(-1,6),
  'source_width':(1,16384),'source_height':(1,16384),'source_fps':(1,240),
@@ -23,6 +25,7 @@ FIELDS={
  'last_pts_us':(0,2**53-1),'sample_age_ms':(0,120000),
  'schedule_samples':(0,120),'pts_median_fps':(1,240),'schedule_error_p95_ms':(0,10000)}
 FIELDS.update(SCOT_FIELDS)
+FIELDS.update(HUD_FIELDS)
 BOOLEAN={'playing','ready','hdr','hardware_decoder_observed','protected','fixture','local_protection','source_error'}
 PHASES={'native','trial','enhanced','bypass','error','ended'}
 ACTIONS={'hold_native','pilot_spatial','keep_spatial','reduce_shader','hold_bypass'}
@@ -127,6 +130,8 @@ class Feedback:
   observer_command=issue_observer(seq,phase,o,effective['adaptive_quality'])
   effective['adaptive_quality']['observer_control']=observer_command
   effective['adaptive_quality']['observer_receipt']=observer_receipt(o,ack,old,now)
+  effective['source_intelligence']=describe_source(o)
+  effective['neural']=neural_advice(o,effective['source_intelligence'])
   self.counts['samples']+=1;self.counts['fixture_samples' if o.get('fixture') is True else 'live_samples']+=1;self.counts['directives']+=1
   last={'at_unix':int(time.time()),'profile_id':pid,'phase':phase,'fixture':o.get('fixture',False),'observations':o,'directive':action,'ack':ack,'effective_policy':effective}
   issued=dict(old['issued']) if old else {};acked=dict(old['acked']) if old else {}

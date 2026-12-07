@@ -1,0 +1,171 @@
+{
+  "schema": "ape.neural.lab/1",
+  "scope": "offline CPU-only inference, synthetic/downscaled historical lab fixture; not OTT or optical panel; no live actuation",
+  "model": {
+    "source": "https://huggingface.co/onnxmodelzoo/super-resolution-10/resolve/main/super-resolution-10.onnx",
+    "sha256": "85f36ff88cc504a24af5e0602148bc56a8aa09a58eca8c0da2756f3e8186035e",
+    "reported_license": "Apache-2.0",
+    "runtime": "1.24.2",
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "input": "['batch_size', 1, 224, 224]",
+    "output": "['batch_size', 1, 672, 672]"
+  },
+  "fixture": {
+    "path": "/var/tmp/ape-canary-lab-v1.2/fixture-1080p25-10s.mkv",
+    "sha256": "c9646c7bd6c015cb12ff898e9f7989eac64caf008cb1ad1020c353baa4af43d3",
+    "crop": [
+      624,
+      204,
+      672,
+      672
+    ],
+    "frames": 8
+  },
+  "rows": [
+    {
+      "frame": 0,
+      "infer_ms": 61.055,
+      "psnr_bicubic": 41.61667,
+      "psnr_lanczos": 42.37562,
+      "psnr_neural": 39.82269,
+      "psnr_guarded": 41.41843,
+      "psnr_blend50": 42.78861,
+      "mse_bicubic": 4.481398809523809,
+      "mse_neural": 6.773468501984127,
+      "mse_guarded": 4.690697633219955,
+      "mse_blend50": 3.4215251204648527
+    },
+    {
+      "frame": 1,
+      "infer_ms": 55.018,
+      "psnr_bicubic": 41.85744,
+      "psnr_lanczos": 42.53668,
+      "psnr_neural": 40.08946,
+      "psnr_guarded": 41.60049,
+      "psnr_blend50": 42.92669,
+      "mse_bicubic": 4.2397139845521545,
+      "mse_neural": 6.369931175595238,
+      "mse_guarded": 4.49812216553288,
+      "mse_blend50": 3.314450910572562
+    },
+    {
+      "frame": 2,
+      "infer_ms": 49.622,
+      "psnr_bicubic": 42.03216,
+      "psnr_lanczos": 42.72958,
+      "psnr_neural": 40.17373,
+      "psnr_guarded": 41.44379,
+      "psnr_blend50": 42.8249,
+      "mse_bicubic": 4.072529141865079,
+      "mse_neural": 6.247519841269841,
+      "mse_guarded": 4.663382670776644,
+      "mse_blend50": 3.393052012471655
+    },
+    {
+      "frame": 3,
+      "infer_ms": 49.026,
+      "psnr_bicubic": 42.02413,
+      "psnr_lanczos": 42.68087,
+      "psnr_neural": 40.25053,
+      "psnr_guarded": 41.47664,
+      "psnr_blend50": 42.82834,
+      "mse_bicubic": 4.080064838435374,
+      "mse_neural": 6.138003117913832,
+      "mse_guarded": 4.6282463506235825,
+      "mse_blend50": 3.3903614831349205
+    },
+    {
+      "frame": 4,
+      "infer_ms": 53.765,
+      "psnr_bicubic": 40.94595,
+      "psnr_lanczos": 41.66331,
+      "psnr_neural": 39.49167,
+      "psnr_guarded": 40.86883,
+      "psnr_blend50": 42.0115,
+      "mse_bicubic": 5.2298088506235825,
+      "mse_neural": 7.309940121882086,
+      "mse_guarded": 5.323505704365079,
+      "mse_blend50": 4.091951884920635
+    },
+    {
+      "frame": 5,
+      "infer_ms": 54.135,
+      "psnr_bicubic": 40.4403,
+      "psnr_lanczos": 41.19065,
+      "psnr_neural": 39.08625,
+      "psnr_guarded": 40.72192,
+      "psnr_blend50": 41.83916,
+      "mse_bicubic": 5.875573536706349,
+      "mse_neural": 8.025197969812925,
+      "mse_guarded": 5.506656568877551,
+      "mse_blend50": 4.257595486111111
+    },
+    {
+      "frame": 6,
+      "infer_ms": 66.975,
+      "psnr_bicubic": 39.04157,
+      "psnr_lanczos": 39.8395,
+      "psnr_neural": 38.07405,
+      "psnr_guarded": 39.8253,
+      "psnr_blend50": 40.62451,
+      "mse_bicubic": 8.108185852465986,
+      "mse_neural": 10.131545847505668,
+      "mse_guarded": 6.769407242063492,
+      "mse_blend50": 5.631565777352607
+    },
+    {
+      "frame": 7,
+      "infer_ms": 56.878,
+      "psnr_bicubic": 39.05042,
+      "psnr_lanczos": 39.82917,
+      "psnr_neural": 38.03309,
+      "psnr_guarded": 39.77094,
+      "psnr_blend50": 40.60255,
+      "mse_bicubic": 8.091681724773242,
+      "mse_neural": 10.227541276927438,
+      "mse_guarded": 6.854671556122449,
+      "mse_blend50": 5.660111961451247
+    }
+  ],
+  "benchmark": [
+    {
+      "source_px": [
+        640,
+        360
+      ],
+      "status": "error",
+      "error": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices\n index: 2 Got: 360 Expected: 224\n index: 3 Got: 640 Expected: 224\n Please fix either the inputs/outputs or the model."
+    },
+    {
+      "source_px": [
+        640,
+        480
+      ],
+      "status": "error",
+      "error": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices\n index: 2 Got: 480 Expected: 224\n index: 3 Got: 640 Expected: 224\n Please fix either the inputs/outputs or the model."
+    },
+    {
+      "source_px": [
+        1280,
+        720
+      ],
+      "status": "error",
+      "error": "[ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices\n index: 2 Got: 720 Expected: 224\n index: 3 Got: 1280 Expected: 224\n Please fix either the inputs/outputs or the model."
+    }
+  ],
+  "means": {
+    "infer_ms": 55.80925,
+    "psnr_bicubic": 40.87608,
+    "psnr_lanczos": 41.60567,
+    "psnr_neural": 39.37768,
+    "psnr_guarded": 40.89079,
+    "psnr_blend50": 42.05578,
+    "mse_bicubic": 5.52237,
+    "mse_neural": 7.65289,
+    "mse_guarded": 5.36684,
+    "mse_blend50": 4.14508
+  },
+  "live_authorized": false
+}

@@ -42,7 +42,10 @@ class Tests(unittest.TestCase):
      with urllib.request.urlopen(base+route+'/'+'r'*48,timeout=3) as r:
       self.assertEqual(r.status,200)
       data=json.load(r)
-      if route=='visual-config':self.assertEqual(data['revision'],'2026-12-06.2')
+      if route=='visual-config':
+       self.assertEqual(data['revision'],'2026-12-06.2')
+       self.assertEqual(len(data['integrated_contract']['profiles']),12)
+       self.assertFalse(data['integrated_contract']['live_video_processing_authorized'])
       if route=='profiles':self.assertEqual(len(data['profiles']),12)
     sid=str(uuid.uuid4())
     obs={'playing':True,'ready':True,'hdr':False,'protected':False,'local_protection':False,'source_error':False,'sample_age_ms':10,'source_width':1280,'source_height':720,'scot_state':2,'scot_frames':30,'scot_fps':30,'scot_age_ms':12,'scot_luma_mean':95,'scot_luma_sd':22,'scot_dark_pct':0}
@@ -62,6 +65,8 @@ class Tests(unittest.TestCase):
     adapt=result['effective_policy']['adaptive_quality']
     self.assertEqual(adapt['revision'],'4.2.0')
     self.assertFalse(adapt['apply_authorized'])
+    self.assertFalse(result['effective_policy']['neural']['live_authorized'])
+    self.assertIsNone(result['effective_policy']['source_intelligence']['hud'])
     self.assertEqual(adapt['visual_artifacts'],'NOT_VERIFIABLE')
     dark=post(2,dict(obs,scot_luma_mean=16,scot_luma_sd=0),{'seq':1,'action':'hold_native','result':'observed'})
     self.assertIsNone(dark['effective_policy']['crystal_fidelity']['crystal_refined_reference']['parameters'])

@@ -1,0 +1,11 @@
+{
+  "schema": "ape.live-acceptance.policy/1",
+  "revision": "4.0.0",
+  "status": "mandatory_release_gate",
+  "scope": "same OTT channel, same profile and same session, verified before and after",
+  "architecture": {"server": "decision_only", "renderer": "verified_dedicated_hardware", "scot": "bounded_numeric_observation", "no_reencode": true},
+  "quality": {"luma_overshoot_max_pct": 2, "chroma_overshoot_max_pct": 2, "contour_rms_max_px": 0.5, "added_grain": 0, "chroma_sharpen": 0, "added_flicker": 0, "texture_and_legibility": "must_not_regress"},
+  "continuity": {"source_fps_preserved": true, "additional_drops": 0, "additional_underruns": 0, "integer_multiple_tolerance_hz": 0.02, "min_throughput_ratio": 1.3, "soak_seconds": 7200, "min_zap_cycles": 20, "max_post_zap_ms": 10000},
+  "certification": {"same_execution": true, "optical_and_dynamic_evidence_required": true, "automatic_claim_without_evidence": false, "unavailable": "NOT_VERIFIED", "failed_or_unknown": "hold_native", "rollback": "restore_last_verified_configuration"},
+  "notes": ["Native display repetitions from integer cadence multiples are not dropped frames.", "The throughput margin is a necessary condition, not a guarantee.", "Do not infer optical image quality from numerical screen capture unavailable or decoder statistics."]
+}

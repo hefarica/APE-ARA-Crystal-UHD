@@ -1,0 +1,214 @@
+{
+  "schema": "ape.neural.tiled.lab/1",
+  "scope": "offline single synthetic lab frame per geometry; CPU inference and luma only, upscaled reference not native 4K",
+  "model_sha256": "85f36ff88cc504a24af5e0602148bc56a8aa09a58eca8c0da2756f3e8186035e",
+  "model_url": "https://huggingface.co/onnxmodelzoo/super-resolution-10/resolve/main/super-resolution-10.onnx",
+  "runtime": "1.24.2",
+  "provider": [
+    "CPUExecutionProvider"
+  ],
+  "fixture_sha256": "c9646c7bd6c015cb12ff898e9f7989eac64caf008cb1ad1020c353baa4af43d3",
+  "tile_px": 224,
+  "halo_px": 8,
+  "rows": [
+    {
+      "source_px": [
+        640,
+        360
+      ],
+      "active_output_px": [
+        3840,
+        2160
+      ],
+      "canvas_px": [
+        3840,
+        2160
+      ],
+      "inference_tiles": 8,
+      "inference_ms": 448.522,
+      "comparison_postprocess_ms": 441.159,
+      "inference_only_fps": 2.2295,
+      "required_fps_60": 78,
+      "throughput_gate_60": false,
+      "bicubic": {
+        "mse": 19.997057050540125,
+        "psnr_db": 35.12114275241692
+      },
+      "lanczos": {
+        "mse": 17.81548683449074,
+        "psnr_db": 35.62282666280562
+      },
+      "guarded_neural50": {
+        "mse": 16.058728901427468,
+        "psnr_db": 36.073691943301625
+      },
+      "live_authorized": false
+    },
+    {
+      "source_px": [
+        640,
+        480
+      ],
+      "active_output_px": [
+        2880,
+        2160
+      ],
+      "canvas_px": [
+        3840,
+        2160
+      ],
+      "inference_tiles": 12,
+      "inference_ms": 647.133,
+      "comparison_postprocess_ms": 429.659,
+      "inference_only_fps": 1.5453,
+      "required_fps_60": 78,
+      "throughput_gate_60": false,
+      "bicubic": {
+        "mse": 6.740315393518519,
+        "psnr_db": 39.844001423058806
+      },
+      "lanczos": {
+        "mse": 5.907306295010288,
+        "psnr_db": 40.41690871170765
+      },
+      "guarded_neural50": {
+        "mse": 5.118959619341564,
+        "psnr_db": 41.038986572145795
+      },
+      "live_authorized": false
+    },
+    {
+      "source_px": [
+        854,
+        480
+      ],
+      "active_output_px": [
+        3840,
+        2160
+      ],
+      "canvas_px": [
+        3840,
+        2160
+      ],
+      "inference_tiles": 15,
+      "inference_ms": 767.712,
+      "comparison_postprocess_ms": 441.236,
+      "inference_only_fps": 1.3026,
+      "required_fps_60": 78,
+      "throughput_gate_60": false,
+      "bicubic": {
+        "mse": 9.633259307484568,
+        "psnr_db": 38.29307110112114
+      },
+      "lanczos": {
+        "mse": 8.271852695794752,
+        "psnr_db": 38.95477568915566
+      },
+      "guarded_neural50": {
+        "mse": 7.267814308449074,
+        "psnr_db": 39.516765382481665
+      },
+      "live_authorized": false
+    },
+    {
+      "source_px": [
+        1024,
+        576
+      ],
+      "active_output_px": [
+        3840,
+        2160
+      ],
+      "canvas_px": [
+        3840,
+        2160
+      ],
+      "inference_tiles": 15,
+      "inference_ms": 728.555,
+      "comparison_postprocess_ms": 585.187,
+      "inference_only_fps": 1.3726,
+      "required_fps_60": 78,
+      "throughput_gate_60": false,
+      "bicubic": {
+        "mse": 5.993338276427469,
+        "psnr_db": 40.35411569999436
+      },
+      "lanczos": {
+        "mse": 5.205406539351852,
+        "psnr_db": 40.96625707539612
+      },
+      "guarded_neural50": {
+        "mse": 4.497053674768519,
+        "psnr_db": 41.60152289729439
+      },
+      "live_authorized": false
+    },
+    {
+      "source_px": [
+        1280,
+        720
+      ],
+      "active_output_px": [
+        3840,
+        2160
+      ],
+      "canvas_px": [
+        3840,
+        2160
+      ],
+      "inference_tiles": 28,
+      "inference_ms": 1370.619,
+      "comparison_postprocess_ms": 739.259,
+      "inference_only_fps": 0.7296,
+      "required_fps_60": 78,
+      "throughput_gate_60": false,
+      "bicubic": {
+        "mse": 3.114956958912037,
+        "psnr_db": 43.19628310718994
+      },
+      "lanczos": {
+        "mse": 2.7517573302469134,
+        "psnr_db": 43.734702288268146
+      },
+      "guarded_neural50": {
+        "mse": 2.2835303337191357,
+        "psnr_db": 44.54473575851391
+      },
+      "live_authorized": false
+    },
+    {
+      "source_px": [
+        1920,
+        1080
+      ],
+      "active_output_px": [
+        3840,
+        2160
+      ],
+      "canvas_px": [
+        3840,
+        2160
+      ],
+      "inference_tiles": 60,
+      "inference_ms": 2978.457,
+      "comparison_postprocess_ms": 1439.614,
+      "inference_only_fps": 0.3357,
+      "required_fps_60": 78,
+      "throughput_gate_60": false,
+      "bicubic": {
+        "mse": 0.0,
+        "psnr_db": null
+      },
+      "lanczos": {
+        "mse": 0.17882957175925926,
+        "psnr_db": 55.60641024316608
+      },
+      "guarded_neural50": {
+        "mse": 0.5635622829861111,
+        "psnr_db": 50.62138441084828
+      },
+      "live_authorized": false
+    }
+  ],
+  "live_authorized": false
+}
