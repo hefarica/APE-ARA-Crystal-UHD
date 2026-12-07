@@ -2,13 +2,14 @@ plugins { id 'com.android.application' }
 android {
  namespace 'com.ape.rendererlab'
  compileSdk 34
- defaultConfig { applicationId 'com.ape.rendererlab'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0-lab' }
+ defaultConfig { applicationId 'com.ape.rendererlab'; minSdk 26; targetSdk 34; versionCode 4; versionName '2.2-omega' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
 }
 dependencies {
  implementation 'androidx.media3:media3-exoplayer:1.4.1'
  implementation 'androidx.media3:media3-ui:1.4.1'
  implementation 'androidx.media3:media3-effect:1.4.1'
+ implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
  implementation 'androidx.core:core:1.12.0'
  implementation 'androidx.core:core-ktx:1.12.0'
  implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.22'

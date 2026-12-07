@@ -1,0 +1,247 @@
+{
+  "schema": "ape.omega.reference-execution/1",
+  "operator_sha256": "753e075957d65d832a1bf334e5e3edc35d0b0a288cdd20e3c55328cab5f01174",
+  "profiles": [
+    {
+      "profile": "P0",
+      "exit_code": 0,
+      "elapsed_ms": 516,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        5760,
+        3240
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P0.5",
+      "exit_code": 0,
+      "elapsed_ms": 531,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        5760,
+        3240
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P1",
+      "exit_code": 0,
+      "elapsed_ms": 391,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        3840,
+        2160
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P1.5",
+      "exit_code": 0,
+      "elapsed_ms": 453,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        5760,
+        3240
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P2",
+      "exit_code": 0,
+      "elapsed_ms": 515,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        3840,
+        2160
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P2.5",
+      "exit_code": 0,
+      "elapsed_ms": 454,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        5760,
+        3240
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P3",
+      "exit_code": 0,
+      "elapsed_ms": 640,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        3840,
+        2160
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P3.5",
+      "exit_code": 0,
+      "elapsed_ms": 281,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        5760,
+        3240
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P4",
+      "exit_code": 0,
+      "elapsed_ms": 219,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        3840,
+        2160
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P4.5",
+      "exit_code": 0,
+      "elapsed_ms": 235,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        5760,
+        3240
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P5",
+      "exit_code": 0,
+      "elapsed_ms": 234,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        3840,
+        2160
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    },
+    {
+      "profile": "P5.5",
+      "exit_code": 0,
+      "elapsed_ms": 234,
+      "fixture_px": [
+        128,
+        72
+      ],
+      "test_canvas_px": [
+        256,
+        144
+      ],
+      "raw_master_canvas_px": [
+        5760,
+        3240
+      ],
+      "requested_output_frames": 2,
+      "scope": "synthetic_reference_graph_reduced_geometry",
+      "gpu_or_live_verified": false
+    }
+  ],
+  "passed": 12
+}

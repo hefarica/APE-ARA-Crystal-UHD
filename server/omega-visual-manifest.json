@@ -1,0 +1,1981 @@
+{
+  "schema": "ape.omega.visual-manifest/1",
+  "version": "APE_v9.4.2_OMEGA_MEMC_SCD5_12P",
+  "operator_input_sha256": "753e075957d65d832a1bf334e5e3edc35d0b0a288cdd20e3c55328cab5f01174",
+  "operator_embedded_self_hash_valid": false,
+  "base_master_sha256": "3ddc5387ed9b65ad08d0a7dd866e20ece13dece66bc9368a5f9c9688adcb0f7d",
+  "profile_count": 12,
+  "image_stage_count": 84,
+  "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+  "routes": {
+    "prefer_6k": [
+      "6k_vpp",
+      "6k_lanczos",
+      "6k_bicubic",
+      "4k_vpp",
+      "4k_lanczos",
+      "4k_bicubic",
+      "4k_bilinear",
+      "playback_native"
+    ],
+    "prefer_4k": [
+      "4k_vpp",
+      "4k_lanczos",
+      "4k_bicubic",
+      "4k_bilinear",
+      "playback_native"
+    ]
+  },
+  "profiles": {
+    "P0": {
+      "profile_id": "P0",
+      "declared_input": "7680x4320",
+      "declared_base_px": [
+        7680,
+        4320
+      ],
+      "route": "prefer_6k",
+      "target_canvas_px": [
+        5760,
+        3240
+      ],
+      "base_profile": "P0",
+      "source_class": "HDR (BT.2020/PQ)",
+      "quality_threshold": "0.99,0.99,0.99,0.99",
+      "raw_graph": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.12:3:3:0,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=3.0:p=7:r=15",
+        "atadenoise",
+        "gradfun=radius=16:strength=1.0",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.12:3:3:0",
+        "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "gradfun=radius=16:strength=1.0"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P0.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full",
+          "note": "solo perfiles BT.2020/PQ; SDR queda intacto"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_hdr_colorspace_dither",
+        "L7_memc"
+      ],
+      "quality_levels": {
+        "L1": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.28:3:3:0,framerate=fps=120:flags=scd,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.28:3:3:0",
+            "framerate=fps=120:flags=scd",
+            "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=5 AND stallRate<=0.02 AND vfi>=80",
+          "action": null,
+          "label": "GOD_TIER_8K"
+        },
+        "L2": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.28:3:3:0,framerate=fps=60:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.28:3:3:0",
+            "framerate=fps=60:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=10 AND stallRate<=0.05 AND vfi>=70",
+          "action": null,
+          "label": "SUPREME_4K"
+        },
+        "L3": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.21:3:3:0,fps=30,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.21:3:3:0",
+            "fps=30",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=20 AND stallRate<=0.08 AND vfi>=55",
+          "action": null,
+          "label": "ULTRA_1080P"
+        },
+        "L4": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,yadif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.17:3:3:0,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.17:3:3:0",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=35 AND stallRate<=0.12 AND vfi>=40",
+          "action": null,
+          "label": "HIGH_720P"
+        },
+        "L5": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,yadif=mode=send_frame:parity=auto:deint=interlaced,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=50 AND stallRate<=0.20 AND vfi>=25",
+          "action": null,
+          "label": "STANDARD_480P"
+        },
+        "L6": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "riskScore<=70 AND stallRate<=0.35",
+          "action": null,
+          "label": "LOW_360P"
+        },
+        "L7": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALWAYS_AVAILABLE",
+          "action": "ACTIVATE_BACKUP_URL",
+          "label": "SD_FAILSAFE"
+        }
+      },
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "profiles.P0.quality_levels.L1.video_filter",
+        "output_canvas_px": [
+          5760,
+          3240
+        ],
+        "output_scale_factor": 0.75,
+        "output_scale_direction": "downsample",
+        "output_scale_ref": "profiles.P0.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": false,
+        "base_profile": null,
+        "resolution_class": "8K_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "7680x4320",
+        "declared_bitrate_mbps": 200.0,
+        "declared_fps": 30.0,
+        "declared_codec_string": "dvh1.08.06,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 7680x4320 -> salida 5760x3240 por downsample (factor 0.75)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P0.5": {
+      "profile_id": "P0.5",
+      "declared_input": "5760x3240",
+      "declared_base_px": [
+        7680,
+        4320
+      ],
+      "route": "prefer_6k",
+      "target_canvas_px": [
+        5760,
+        3240
+      ],
+      "base_profile": "P0",
+      "source_class": "HDR (BT.2020/PQ)",
+      "quality_threshold": "0.99,0.99,0.99,0.99",
+      "raw_graph": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.12:3:3:0,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=3.0:p=7:r=15",
+        "atadenoise",
+        "gradfun=radius=16:strength=1.0",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.12:3:3:0",
+        "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "gradfun=radius=16:strength=1.0"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P0.5.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full",
+          "note": "solo perfiles BT.2020/PQ; SDR queda intacto"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_hdr_colorspace_dither",
+        "L7_memc"
+      ],
+      "quality_levels": {},
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "_meta.display_cascade.stages.6k_lanczos.filtergraph",
+        "output_canvas_px": [
+          5760,
+          3240
+        ],
+        "output_scale_factor": 0.75,
+        "output_scale_direction": "downsample",
+        "output_scale_ref": "profiles.P0.5.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": true,
+        "base_profile": "P0",
+        "resolution_class": "6K_emulated_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "5760x3240",
+        "declared_bitrate_mbps": 89.6,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L183.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 7680x4320 -> salida 5760x3240 por downsample (factor 0.75)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P1": {
+      "profile_id": "P1",
+      "declared_input": "3840x2160",
+      "declared_base_px": [
+        3840,
+        2160
+      ],
+      "route": "prefer_4k",
+      "target_canvas_px": [
+        3840,
+        2160
+      ],
+      "base_profile": "P1",
+      "source_class": "HDR (BT.2020/PQ)",
+      "quality_threshold": "0.99,0.99,0.99,0.99",
+      "raw_graph": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.16:3:3:0,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=3.0:p=7:r=15",
+        "atadenoise",
+        "gradfun=radius=16:strength=1.0",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.16:3:3:0",
+        "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "gradfun=radius=16:strength=1.0"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P1.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full",
+          "note": "solo perfiles BT.2020/PQ; SDR queda intacto"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_hdr_colorspace_dither",
+        "L7_memc"
+      ],
+      "quality_levels": {
+        "L1": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.28:3:3:0,framerate=fps=120:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.28:3:3:0",
+            "framerate=fps=120:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=8 AND stallRate<=0.03 AND vfi>=75",
+          "action": null,
+          "label": "SUPREME_4K"
+        },
+        "L2": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.21:3:3:0,framerate=fps=60:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.21:3:3:0",
+            "framerate=fps=60:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=15 AND stallRate<=0.06 AND vfi>=60",
+          "action": null,
+          "label": "ULTRA_1080P"
+        },
+        "L3": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,yadif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.17:3:3:0,fps=30,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.17:3:3:0",
+            "fps=30",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=30 AND stallRate<=0.10 AND vfi>=45",
+          "action": null,
+          "label": "HIGH_720P"
+        },
+        "L4": {
+          "raw_filter": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,yadif=mode=send_frame:parity=auto:deint=interlaced,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "atadenoise",
+            "gradfun=radius=16:strength=1.0",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=45 AND stallRate<=0.18 AND vfi>=30",
+          "action": null,
+          "label": "STANDARD_480P"
+        },
+        "L5": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "riskScore<=65 AND stallRate<=0.30",
+          "action": null,
+          "label": "LOW_360P"
+        },
+        "L6": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "riskScore<=85",
+          "action": null,
+          "label": "SD_FAILSAFE"
+        },
+        "L7": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALWAYS_AVAILABLE",
+          "action": "ACTIVATE_BACKUP_URL",
+          "label": "EMERGENCY"
+        }
+      },
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "profiles.P1.quality_levels.L1.video_filter",
+        "output_canvas_px": [
+          3840,
+          2160
+        ],
+        "output_scale_factor": 1.0,
+        "output_scale_direction": "identity",
+        "output_scale_ref": "profiles.P1.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": false,
+        "base_profile": null,
+        "resolution_class": "4K_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "3840x2160",
+        "declared_bitrate_mbps": 40.0,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L153.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 3840x2160 -> salida 3840x2160 por identity (factor 1.0)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P1.5": {
+      "profile_id": "P1.5",
+      "declared_input": "5760x3240",
+      "declared_base_px": [
+        3840,
+        2160
+      ],
+      "route": "prefer_6k",
+      "target_canvas_px": [
+        5760,
+        3240
+      ],
+      "base_profile": "P1",
+      "source_class": "HDR (BT.2020/PQ)",
+      "quality_threshold": "0.99,0.99,0.99,0.99",
+      "raw_graph": "nlmeans=s=3.0:p=7:r=15,atadenoise,gradfun=radius=16:strength=1.0,bwdif=mode=send_frame:parity=auto:deint=interlaced,deblock=filter=weak,unsharp=3:3:0.16:3:3:0,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=3.0:p=7:r=15",
+        "atadenoise",
+        "gradfun=radius=16:strength=1.0",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "deblock=filter=weak",
+        "unsharp=3:3:0.16:3:3:0",
+        "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=3.0:p=7:r=15",
+            "gradfun=radius=16:strength=1.0"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P1.5.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full",
+          "note": "solo perfiles BT.2020/PQ; SDR queda intacto"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_hdr_colorspace_dither",
+        "L7_memc"
+      ],
+      "quality_levels": {},
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "_meta.display_cascade.stages.6k_lanczos.filtergraph",
+        "output_canvas_px": [
+          5760,
+          3240
+        ],
+        "output_scale_factor": 1.5,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P1.5.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": true,
+        "base_profile": "P1",
+        "resolution_class": "6K_emulated_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "5760x3240",
+        "declared_bitrate_mbps": 89.6,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L183.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 3840x2160 -> salida 5760x3240 por upscale (factor 1.5)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P2": {
+      "profile_id": "P2",
+      "declared_input": "3840x2160",
+      "declared_base_px": [
+        3840,
+        2160
+      ],
+      "route": "prefer_4k",
+      "target_canvas_px": [
+        3840,
+        2160
+      ],
+      "base_profile": "P2",
+      "source_class": "HDR (BT.2020/PQ)",
+      "quality_threshold": "0.99,0.99,0.99,0.99",
+      "raw_graph": "nlmeans=s=2.8:p=6:r=13,atadenoise,gradfun=radius=14:strength=0.9,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.19:3:3:0,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=2.8:p=6:r=13",
+        "atadenoise",
+        "gradfun=radius=14:strength=0.9",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.19:3:3:0",
+        "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=2.8:p=6:r=13",
+            "gradfun=radius=14:strength=0.9"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P2.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full",
+          "note": "solo perfiles BT.2020/PQ; SDR queda intacto"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_hdr_colorspace_dither",
+        "L7_memc"
+      ],
+      "quality_levels": {
+        "L1": {
+          "raw_filter": "nlmeans=s=2.8:p=6:r=13,atadenoise,gradfun=radius=14:strength=0.9,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.24:3:3:0,framerate=fps=120:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.8:p=6:r=13",
+            "atadenoise",
+            "gradfun=radius=14:strength=0.9",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.24:3:3:0",
+            "framerate=fps=120:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=9 AND stallRate<=0.035 AND vfi>=72",
+          "action": null,
+          "label": "ELITE_4K"
+        },
+        "L2": {
+          "raw_filter": "nlmeans=s=2.8:p=6:r=13,atadenoise,gradfun=radius=14:strength=0.9,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.21:3:3:0,framerate=fps=60:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.8:p=6:r=13",
+            "atadenoise",
+            "gradfun=radius=14:strength=0.9",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.21:3:3:0",
+            "framerate=fps=60:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=18 AND stallRate<=0.07 AND vfi>=58",
+          "action": null,
+          "label": "ULTRA_1080P"
+        },
+        "L3": {
+          "raw_filter": "nlmeans=s=2.8:p=6:r=13,atadenoise,gradfun=radius=14:strength=0.9,yadif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.17:3:3:0,fps=30,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.8:p=6:r=13",
+            "atadenoise",
+            "gradfun=radius=14:strength=0.9",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.17:3:3:0",
+            "fps=30",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=32 AND stallRate<=0.12 AND vfi>=42",
+          "action": null,
+          "label": "HIGH_720P"
+        },
+        "L4": {
+          "raw_filter": "nlmeans=s=2.8:p=6:r=13,atadenoise,gradfun=radius=14:strength=0.9,yadif=mode=send_frame:parity=auto:deint=interlaced,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.8:p=6:r=13",
+            "atadenoise",
+            "gradfun=radius=14:strength=0.9",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=48 AND stallRate<=0.20 AND vfi>=28",
+          "action": null,
+          "label": "STANDARD_480P"
+        },
+        "L5": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "riskScore<=68 AND stallRate<=0.32",
+          "action": null,
+          "label": "LOW_360P"
+        },
+        "L6": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "riskScore<=82",
+          "action": null,
+          "label": "SD_FAILSAFE"
+        },
+        "L7": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALWAYS_AVAILABLE",
+          "action": "ACTIVATE_BACKUP_URL",
+          "label": "EMERGENCY"
+        }
+      },
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "profiles.P2.quality_levels.L1.video_filter",
+        "output_canvas_px": [
+          3840,
+          2160
+        ],
+        "output_scale_factor": 1.0,
+        "output_scale_direction": "identity",
+        "output_scale_ref": "profiles.P2.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": false,
+        "base_profile": null,
+        "resolution_class": "4K_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "3840x2160",
+        "declared_bitrate_mbps": 37.3,
+        "declared_fps": 30.0,
+        "declared_codec_string": "hvc1.2.4.L150.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 3840x2160 -> salida 3840x2160 por identity (factor 1.0)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P2.5": {
+      "profile_id": "P2.5",
+      "declared_input": "5760x3240",
+      "declared_base_px": [
+        3840,
+        2160
+      ],
+      "route": "prefer_6k",
+      "target_canvas_px": [
+        5760,
+        3240
+      ],
+      "base_profile": "P2",
+      "source_class": "HDR (BT.2020/PQ)",
+      "quality_threshold": "0.99,0.99,0.99,0.99",
+      "raw_graph": "nlmeans=s=2.8:p=6:r=13,atadenoise,gradfun=radius=14:strength=0.9,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.20:3:3:0,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=2.8:p=6:r=13",
+        "atadenoise",
+        "gradfun=radius=14:strength=0.9",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.20:3:3:0",
+        "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "zscale=transfer=smpte2084:primaries=bt2020:matrix=bt2020nc:dither=error_diffusion:range=full",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=2.8:p=6:r=13",
+            "gradfun=radius=14:strength=0.9"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P2.5.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full",
+          "note": "solo perfiles BT.2020/PQ; SDR queda intacto"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_hdr_colorspace_dither",
+        "L7_memc"
+      ],
+      "quality_levels": {},
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "_meta.display_cascade.stages.6k_lanczos.filtergraph",
+        "output_canvas_px": [
+          5760,
+          3240
+        ],
+        "output_scale_factor": 1.5,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P2.5.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": true,
+        "base_profile": "P2",
+        "resolution_class": "6K_emulated_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "5760x3240",
+        "declared_bitrate_mbps": 112.0,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L183.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 3840x2160 -> salida 5760x3240 por upscale (factor 1.5)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P3": {
+      "profile_id": "P3",
+      "declared_input": "1920x1080",
+      "declared_base_px": [
+        1920,
+        1080
+      ],
+      "route": "prefer_4k",
+      "target_canvas_px": [
+        3840,
+        2160
+      ],
+      "base_profile": "P3",
+      "source_class": "SDR (BT.709) + RIGOR v1",
+      "quality_threshold": "0.98,0.98,0.98,0.98",
+      "raw_graph": "nlmeans=s=2.5:p=5:r=11,atadenoise,gradfun=radius=12:strength=0.8,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.23:3:3:0,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=2.5:p=5:r=11",
+        "atadenoise",
+        "gradfun=radius=12:strength=0.8",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.23:3:3:0",
+        "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "cas=strength=0.40",
+        "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=2.5:p=5:r=11",
+            "gradfun=radius=12:strength=0.8"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P3.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filters": [
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited"
+          ],
+          "note": "RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+          "variant": "SDR"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_sdr_colorscience",
+        "L7_memc"
+      ],
+      "quality_levels": {
+        "L1": {
+          "raw_filter": "nlmeans=s=2.5:p=5:r=11,atadenoise,gradfun=radius=12:strength=0.8,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.21:3:3:0,framerate=fps=120:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.5:p=5:r=11",
+            "atadenoise",
+            "gradfun=radius=12:strength=0.8",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.21:3:3:0",
+            "framerate=fps=120:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=10 AND stallRate<=0.04 AND vfi>=65",
+          "action": null,
+          "label": "ULTRA_1080P"
+        },
+        "L2": {
+          "raw_filter": "nlmeans=s=2.5:p=5:r=11,atadenoise,gradfun=radius=12:strength=0.8,yadif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.17:3:3:0,framerate=fps=60:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.5:p=5:r=11",
+            "atadenoise",
+            "gradfun=radius=12:strength=0.8",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.17:3:3:0",
+            "framerate=fps=60:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=25 AND stallRate<=0.08 AND vfi>=50",
+          "action": null,
+          "label": "HIGH_720P"
+        },
+        "L3": {
+          "raw_filter": "nlmeans=s=2.5:p=5:r=11,atadenoise,gradfun=radius=12:strength=0.8,yadif=mode=send_frame:parity=auto:deint=interlaced,fps=30,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.5:p=5:r=11",
+            "atadenoise",
+            "gradfun=radius=12:strength=0.8",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "fps=30",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=40 AND stallRate<=0.15 AND vfi>=35",
+          "action": null,
+          "label": "STANDARD_480P"
+        },
+        "L4": {
+          "raw_filter": "nlmeans=s=2.5:p=5:r=11,atadenoise,gradfun=radius=12:strength=0.8,bwdif=mode=send_frame:parity=auto:deint=interlaced,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "nlmeans=s=2.5:p=5:r=11",
+            "atadenoise",
+            "gradfun=radius=12:strength=0.8",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=60 AND stallRate<=0.25",
+          "action": null,
+          "label": "LOW_360P"
+        },
+        "L5": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "riskScore<=80",
+          "action": null,
+          "label": "SD_FAILSAFE"
+        },
+        "L6": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALWAYS_AVAILABLE",
+          "action": "ACTIVATE_BACKUP_URL",
+          "label": "EMERGENCY"
+        },
+        "L7": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "VIDEO_STREAM_FAILED",
+          "action": "AUDIO_ONLY_MODE",
+          "label": "AUDIO_ONLY"
+        }
+      },
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "profiles.P3.quality_levels.L1.video_filter",
+        "output_canvas_px": [
+          3840,
+          2160
+        ],
+        "output_scale_factor": 2.0,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P3.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": false,
+        "base_profile": null,
+        "resolution_class": "FHD",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "1920x1080",
+        "declared_bitrate_mbps": 18.7,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L123.B0,mp4a.40.2",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 1920x1080 -> salida 3840x2160 por upscale (factor 2.0)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P3.5": {
+      "profile_id": "P3.5",
+      "declared_input": "5760x3240",
+      "declared_base_px": [
+        1920,
+        1080
+      ],
+      "route": "prefer_6k",
+      "target_canvas_px": [
+        5760,
+        3240
+      ],
+      "base_profile": "P3",
+      "source_class": "SDR (BT.709) + RIGOR v1",
+      "quality_threshold": "0.98,0.98,0.98,0.98",
+      "raw_graph": "nlmeans=s=2.5:p=5:r=11,atadenoise,gradfun=radius=12:strength=0.8,bwdif=mode=send_frame:parity=auto:deint=interlaced,deblock=filter=weak,unsharp=3:3:0.24:3:3:0,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "nlmeans=s=2.5:p=5:r=11",
+        "atadenoise",
+        "gradfun=radius=12:strength=0.8",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "deblock=filter=weak",
+        "unsharp=3:3:0.24:3:3:0",
+        "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "cas=strength=0.40",
+        "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "nlmeans=s=2.5:p=5:r=11",
+            "gradfun=radius=12:strength=0.8"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P3.5.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filters": [
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited"
+          ],
+          "note": "RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+          "variant": "SDR"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_sdr_colorscience",
+        "L7_memc"
+      ],
+      "quality_levels": {},
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "_meta.display_cascade.stages.6k_lanczos.filtergraph",
+        "output_canvas_px": [
+          5760,
+          3240
+        ],
+        "output_scale_factor": 3.0,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P3.5.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": true,
+        "base_profile": "P3",
+        "resolution_class": "6K_emulated_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "5760x3240",
+        "declared_bitrate_mbps": 112.0,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L183.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 1920x1080 -> salida 5760x3240 por upscale (factor 3.0)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P4": {
+      "profile_id": "P4",
+      "declared_input": "1280x720",
+      "declared_base_px": [
+        1280,
+        720
+      ],
+      "route": "prefer_4k",
+      "target_canvas_px": [
+        3840,
+        2160
+      ],
+      "base_profile": "P4",
+      "source_class": "SDR (BT.709) + RIGOR v1",
+      "quality_threshold": "0.97,0.97,0.97,0.97",
+      "raw_graph": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.20:3:3:0,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+        "atadenoise",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.20:3:3:0",
+        "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "cas=strength=0.40",
+        "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P4.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filters": [
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited"
+          ],
+          "note": "RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+          "variant": "SDR"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd=5 activa deteccion de escena-cuts (protege cortes duros de ghosting; autorizado por el operador 2026-12-07)"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_sdr_colorscience",
+        "L7_memc"
+      ],
+      "quality_levels": {
+        "L1": {
+          "raw_filter": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5,atadenoise,yadif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.17:3:3:0,framerate=fps=120:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+            "atadenoise",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "unsharp=3:3:0.17:3:3:0",
+            "framerate=fps=120:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=15 AND stallRate<=0.06 AND vfi>=55",
+          "action": null,
+          "label": "HIGH_720P"
+        },
+        "L2": {
+          "raw_filter": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5,atadenoise,yadif=mode=send_frame:parity=auto:deint=interlaced,framerate=fps=60:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+            "atadenoise",
+            "yadif=mode=send_frame:parity=auto:deint=interlaced",
+            "framerate=fps=60:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=30 AND stallRate<=0.12 AND vfi>=40",
+          "action": null,
+          "label": "STANDARD_480P"
+        },
+        "L3": {
+          "raw_filter": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,fps=30,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+            "atadenoise",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "fps=30",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bicubic",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=50 AND stallRate<=0.22",
+          "action": null,
+          "label": "LOW_360P"
+        },
+        "L4": {
+          "raw_filter": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+            "atadenoise",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=bilinear",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=70",
+          "action": null,
+          "label": "SD_FAILSAFE"
+        },
+        "L5": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALWAYS_AVAILABLE",
+          "action": "ACTIVATE_BACKUP_URL",
+          "label": "EMERGENCY"
+        },
+        "L6": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "VIDEO_STREAM_FAILED",
+          "action": "AUDIO_ONLY_MODE",
+          "label": "AUDIO_ONLY"
+        },
+        "L7": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALL_STREAMS_FAILED",
+          "action": "FORCE_RECONNECT_30S",
+          "label": "RECONNECT"
+        }
+      },
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "profiles.P4.quality_levels.L1.video_filter",
+        "output_canvas_px": [
+          3840,
+          2160
+        ],
+        "output_scale_factor": 3.0,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P4.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": false,
+        "base_profile": null,
+        "resolution_class": "HD",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "1280x720",
+        "declared_bitrate_mbps": 4.1,
+        "declared_fps": 30.0,
+        "declared_codec_string": "hvc1.2.4.L93.B0,mp4a.40.2",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 1280x720 -> salida 3840x2160 por upscale (factor 3.0)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P4.5": {
+      "profile_id": "P4.5",
+      "declared_input": "5760x3240",
+      "declared_base_px": [
+        1280,
+        720
+      ],
+      "route": "prefer_6k",
+      "target_canvas_px": [
+        5760,
+        3240
+      ],
+      "base_profile": "P4",
+      "source_class": "SDR (BT.709) + RIGOR v1",
+      "quality_threshold": "0.97,0.97,0.97,0.97",
+      "raw_graph": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,deblock=filter=weak,unsharp=3:3:0.22:3:3:0,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+        "atadenoise",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "deblock=filter=weak",
+        "unsharp=3:3:0.22:3:3:0",
+        "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "cas=strength=0.40",
+        "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P4.5.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filters": [
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited"
+          ],
+          "note": "RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+          "variant": "SDR"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd=5 activa deteccion de escena-cuts (protege cortes duros de ghosting; autorizado por el operador 2026-12-07)"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_sdr_colorscience",
+        "L7_memc"
+      ],
+      "quality_levels": {},
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "_meta.display_cascade.stages.6k_lanczos.filtergraph",
+        "output_canvas_px": [
+          5760,
+          3240
+        ],
+        "output_scale_factor": 4.5,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P4.5.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": true,
+        "base_profile": "P4",
+        "resolution_class": "6K_emulated_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "5760x3240",
+        "declared_bitrate_mbps": 112.0,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L183.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 1280x720 -> salida 5760x3240 por upscale (factor 4.5)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P5": {
+      "profile_id": "P5",
+      "declared_input": "854x480",
+      "declared_base_px": [
+        854,
+        480
+      ],
+      "route": "prefer_4k",
+      "target_canvas_px": [
+        3840,
+        2160
+      ],
+      "base_profile": "P5",
+      "source_class": "SDR (BT.709) + RIGOR v1",
+      "quality_threshold": "0.95,0.95,0.95,0.95",
+      "raw_graph": "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,unsharp=3:3:0.16:3:3:0,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0",
+        "atadenoise",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "unsharp=3:3:0.16:3:3:0",
+        "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "cas=strength=0.40",
+        "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P5.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filters": [
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited"
+          ],
+          "note": "RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+          "variant": "SDR"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd=5 activa deteccion de escena-cuts (protege cortes duros de ghosting; autorizado por el operador 2026-12-07)"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_sdr_colorscience",
+        "L7_memc"
+      ],
+      "quality_levels": {
+        "L1": {
+          "raw_filter": "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,framerate=fps=120:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0",
+            "atadenoise",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "framerate=fps=120:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=30 AND stallRate<=0.15",
+          "action": null,
+          "label": "SD_FAILSAFE"
+        },
+        "L2": {
+          "raw_filter": "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,framerate=fps=60:flags=scd,scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "compiled_filters": [
+            "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0",
+            "atadenoise",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+            "framerate=fps=60:flags=scd",
+            "scale=w='max(2,2*floor(min(3840,2160*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(2160,3840/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+            "setsar=1",
+            "pad=w=3840:h=2160:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+            "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+          ],
+          "condition": "riskScore<=55 AND stallRate<=0.28",
+          "action": null,
+          "label": "LOW_240P"
+        },
+        "L3": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALWAYS_AVAILABLE",
+          "action": "ACTIVATE_BACKUP_URL",
+          "label": "EMERGENCY"
+        },
+        "L4": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "VIDEO_STREAM_FAILED",
+          "action": "AUDIO_ONLY_MODE",
+          "label": "AUDIO_ONLY"
+        },
+        "L5": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "ALL_STREAMS_FAILED",
+          "action": "FORCE_RECONNECT_30S",
+          "label": "RECONNECT"
+        },
+        "L6": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "RECONNECT_FAILED_3X",
+          "action": "SHOW_OFFLINE_NOTICE",
+          "label": "OFFLINE_NOTICE"
+        },
+        "L7": {
+          "raw_filter": "",
+          "compiled_filters": [],
+          "condition": "OFFLINE_5MIN",
+          "action": "MARK_CHANNEL_DEAD",
+          "label": "DEAD_CHANNEL"
+        }
+      },
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "profiles.P5.quality_levels.L1.video_filter",
+        "output_canvas_px": [
+          3840,
+          2160
+        ],
+        "output_scale_factor": 4.4965,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P5.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": false,
+        "base_profile": null,
+        "resolution_class": "SD_fixture_backed",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "854x480",
+        "declared_bitrate_mbps": 1.8,
+        "declared_fps": 30.0,
+        "declared_codec_string": "avc1.42c01e,mp4a.40.2",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 854x480 -> salida 3840x2160 por upscale (factor 4.4965)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    },
+    "P5.5": {
+      "profile_id": "P5.5",
+      "declared_input": "5760x3240",
+      "declared_base_px": [
+        854,
+        480
+      ],
+      "route": "prefer_6k",
+      "target_canvas_px": [
+        5760,
+        3240
+      ],
+      "base_profile": "P5",
+      "source_class": "SDR (BT.709) + RIGOR v1",
+      "quality_threshold": "0.95,0.95,0.95,0.95",
+      "raw_graph": "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0,atadenoise,bwdif=mode=send_frame:parity=auto:deint=interlaced,deblock=filter=weak,unsharp=3:3:0.18:3:3:0,scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos,setsar=1,pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black,cas=strength=0.40,zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+      "compiled_filters": [
+        "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0",
+        "atadenoise",
+        "bwdif=mode=send_frame:parity=auto:deint=interlaced",
+        "deblock=filter=weak",
+        "unsharp=3:3:0.18:3:3:0",
+        "scale=w='max(2,2*floor(min(5760,3240*if(gt(sar,0),dar,iw/ih))/2))':h='max(2,2*floor(min(3240,5760/if(gt(sar,0),dar,iw/ih))/2))':flags=lanczos",
+        "setsar=1",
+        "pad=w=5760:h=3240:x=(ow-iw)/2:y=(oh-ih)/2:color=black",
+        "cas=strength=0.40",
+        "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited",
+        "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=fdiff:scd_threshold=5"
+      ],
+      "stages": {
+        "1": {
+          "filters": [
+            "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0"
+          ],
+          "scope": "post_decode_local"
+        },
+        "2": {
+          "filters": [
+            "atadenoise"
+          ],
+          "scope": "post_decode_local"
+        },
+        "3": {
+          "filters": [
+            "bwdif (heredado del Maestro, intacto)"
+          ]
+        },
+        "4": {
+          "ref": "profiles.P5.5.output_scale",
+          "mechanism": "lanczos contain + pad black (intacto por doctrina)"
+        },
+        "5": {
+          "ref": "unsharp heredado del Maestro (por nivel de calidad)"
+        },
+        "6": {
+          "filters": [
+            "cas=strength=0.40",
+            "zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited"
+          ],
+          "note": "RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+          "variant": "SDR"
+        },
+        "7": {
+          "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5",
+          "note": "MEMC mci/aobmc/vsbmc; scd=5 activa deteccion de escena-cuts (protege cortes duros de ghosting; autorizado por el operador 2026-12-07)"
+        }
+      },
+      "stage_order": [
+        "L1_dnr",
+        "L2_deband",
+        "L3_deinterlace",
+        "L4_scale_to_canvas",
+        "L5_sharpen",
+        "L6_sdr_colorscience",
+        "L7_memc"
+      ],
+      "quality_levels": {},
+      "declaration": {
+        "status": "SIMULATED_EXECUTED",
+        "execution_model": "UPSCALE_SIMULATED_VIA_VIDEO_FILTERS",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS",
+        "execution_scope": "post_decode_local",
+        "transcode_executed": true,
+        "transcode_mode": "simulated_via_video_filters",
+        "upscale_executed": true,
+        "upscale_simulated": true,
+        "upscale_mechanism": "video_filters",
+        "upscale_filtergraph_ref": "_meta.display_cascade.stages.6k_lanczos.filtergraph",
+        "output_canvas_px": [
+          5760,
+          3240
+        ],
+        "output_scale_factor": 6.7447,
+        "output_scale_direction": "upscale",
+        "output_scale_ref": "profiles.P5.5.output_scale",
+        "measured_quality": false,
+        "network_tested": false,
+        "players_tested": [],
+        "evidence": "filtergraph_ejecutable_y_estructura_medida_con_parser",
+        "is_emulated": true,
+        "base_profile": "P5",
+        "resolution_class": "6K_emulated_declared",
+        "resolution_class_scope": "entrada"
+      },
+      "source_truth": {
+        "status": "unknown",
+        "declared_resolution": "5760x3240",
+        "declared_bitrate_mbps": 112.0,
+        "declared_fps": 60.0,
+        "declared_codec_string": "hvc1.2.4.L183.B0,ac-3",
+        "measured": false,
+        "evidence": "none_in_input",
+        "note": "No hay medición de la fuente real; el valor es configuración exportada.",
+        "output_role": "fuente 854x480 -> salida 5760x3240 por upscale (factor 6.7447)",
+        "doctrine": "UPSCALE_SIMULADO_VIDEO_FILTERS"
+      }
+    }
+  },
+  "runtime_distinction": "The operator declarations are preserved; measured renderer receipts are separate.",
+  "normalizations": {
+    "scd=5": "scd=fdiff:scd_threshold=5",
+    "zscale transfer=st2084": "transfer=smpte2084",
+    "zscale matrix=2020ncl": "matrix=bt2020nc"
+  },
+  "excluded": "provider headers, credentials, evasion pool and unrelated transport data"
+}

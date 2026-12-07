@@ -1,0 +1,16 @@
+{
+  "scope": "owned_android_synthetic_loopback",
+  "profile": "P4",
+  "apk": "2.1-omega",
+  "commands": 24,
+  "applied_ack_accepted": 20,
+  "ack_draws": 496,
+  "ack_dropped_delta": 0,
+  "native_recovery": true,
+  "source_dimensions": [
+    1280,
+    720
+  ],
+  "ott_internal_verified": false,
+  "provider_stream_verified": false
+}

@@ -9,6 +9,7 @@ from native_source import plan as native_visual_plan
 from ara_feedback import Feedback
 from codec_hardware import plan_variants
 from release_bridge import handle as unified_release
+from omega_renderer import Controller as OmegaController
 from urllib.parse import urlsplit
 
 os.umask(0o077)
@@ -42,6 +43,17 @@ except FileNotFoundError:ARA_TOKEN=''
 if ARA_TOKEN and (not re.fullmatch(r'[A-Za-z0-9_-]{32,128}',ARA_TOKEN) or ARA_TOKEN in (W,R,A)):raise SystemExit('Invalid dedicated ARA token')
 ARA_LOCK=threading.Lock()
 ARA=Feedback(INTEGRATION['runtime_contract']['profile_index'],ROOT/'ara-feedback-summary.json')
+# Independent opt-in credential. Existing OTT/ARA tokens cannot authorize this renderer.
+OMEGA_TOKEN_FILE=Path(os.environ.get('APE_OMEGA_TOKEN_FILE','/etc/ape-ott-omega-device.token'))
+OMEGA_TOKEN=os.environ.get('APE_OMEGA_TOKEN','')
+if not OMEGA_TOKEN:
+    try:OMEGA_TOKEN=OMEGA_TOKEN_FILE.read_text().strip()
+    except FileNotFoundError:OMEGA_TOKEN=''
+if OMEGA_TOKEN and (not re.fullmatch(r'[A-Za-z0-9_-]{32,128}',OMEGA_TOKEN) or OMEGA_TOKEN in (W,R,A,ARA_TOKEN)):
+    raise SystemExit('Invalid or reused OMEGA credential')
+OMEGA_LOCK=threading.Lock()
+OMEGA=OmegaController(allow_live=os.environ.get('APE_OMEGA_ALLOW_LIVE')=='1')
+
 
 WRITE_LOCK=threading.Lock()
 ID=re.compile(r'[0-9]{8}T[0-9]{12}Z-[a-f0-9]{12}\Z')
@@ -81,6 +93,23 @@ class Handler(BaseHTTPRequestHandler):
         return u.path[len('/ape/ott/'):].split('/')
     def auth(self,p,expected):return len(p)>=2 and hmac.compare_digest(p[1].encode(),expected.encode())
     def do_POST(self):
+        if self.path=='/ape/ott/omega-renderer':
+            if not OMEGA_TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+OMEGA_TOKEN):
+                return self.reply(404,b'Not found')
+            if self.headers.get('Transfer-Encoding'):return self.reply(400,b'Content-Length required')
+            try:n=int(self.headers.get('Content-Length',''))
+            except ValueError:return self.reply(411,b'Content-Length required')
+            if not 0<n<=8192:return self.reply(413,b'Observation size limit')
+            if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json':return self.reply(415,b'Expected JSON')
+            try:
+                body=self.rfile.read(n)
+                if len(body)!=n:return self.reply(400,b'Incomplete observation')
+                with OMEGA_LOCK:result=OMEGA.handle(json.loads(body))
+                print('OMEGA_RECEIPT '+json.dumps({k:result[k] for k in
+                    ('session','seq','profile','action','previous_ack_accepted','previous_ack_result','fixture','runtime_scope')},
+                    separators=(',',':')),flush=True)
+                return self.json(200,result)
+            except (ValueError,TypeError,KeyError,OverflowError,RecursionError):return self.reply(400,b'Invalid observation')
         if self.path=='/ape/ott/ara-feedback':
             expected='Bearer '+ARA_TOKEN
             if not ARA_TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),expected):return self.reply(404,b'Not found')

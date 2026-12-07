@@ -1,5 +1,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
- <application android:label="APE Renderer Actuator Lab" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <application android:label="APE OMEGA Renderer" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:allowBackup="false" android:usesCleartextTraffic="true">
   <activity android:name=".ProbeActivity" android:exported="true" android:screenOrientation="landscape"/>
+  <activity android:name=".OmegaConfigActivity" android:exported="true" android:screenOrientation="landscape">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
+  </activity>
+  <activity android:name=".OmegaActivity" android:exported="true" android:screenOrientation="landscape">
+   <intent-filter>
+    <action android:name="android.intent.action.VIEW"/>
+    <category android:name="android.intent.category.DEFAULT"/>
+    <category android:name="android.intent.category.BROWSABLE"/>
+    <data android:scheme="http"/><data android:scheme="https"/>
+    <data android:mimeType="video/*"/><data android:mimeType="application/x-mpegURL"/><data android:mimeType="application/vnd.apple.mpegurl"/>
+   </intent-filter>
+  </activity>
  </application>
 </manifest>
