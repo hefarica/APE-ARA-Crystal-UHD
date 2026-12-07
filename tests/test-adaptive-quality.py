@@ -35,6 +35,10 @@ class TestAdaptive(unittest.TestCase):
         o=healthy();del o['source_epoch']
         r,s=detect('P1',o,SCOT,PACE);self.assertEqual(r['baseline_reports'],0)
         self.assertIn('source_identity_unverified',r['unknown'])
+    def test_invalid_capture_never_trains(self):
+        r,s=detect('P1',healthy(),{'state':'dark_or_unavailable'},PACE)
+        self.assertEqual(r['baseline_reports'],0)
+        self.assertEqual(r['condition'],'UNOBSERVABLE')
     def test_no_fixture_training(self):
         r,s=detect('P1',dict(healthy(),fixture=True),SCOT,PACE);self.assertEqual(r['baseline_reports'],0)
     def test_stale_no_current_risk(self):
@@ -60,6 +64,8 @@ class TestAdaptive(unittest.TestCase):
         c=dict(b,luma_overshoot_pct=1,chroma_overshoot_pct=1,contour_rms_px=.4,noise_rms=3)
         r=compare_lab(b,c);self.assertTrue(r['candidate_reference_qualified']);self.assertFalse(r['live_authorized'])
         self.assertFalse(compare_lab(b,dict(c,drops=1))['candidate_reference_qualified'])
+        self.assertFalse(compare_lab(b,dict(c,texture_score=.99))['candidate_reference_qualified'])
+        self.assertFalse(compare_lab(b,dict(c,blocking_ratio=.7))['candidate_reference_qualified'])
         self.assertFalse(compare_lab(b,dict(c,flicker_rms=.2))['candidate_reference_qualified'])
         self.assertEqual(compare_lab(b,dict(c,source_epoch='other'))['reason'],'unmatched_measurements')
         self.assertEqual(compare_lab(b,{})['reason'],'missing_measurement')

@@ -17,7 +17,7 @@
     "luma_overshoot_max_pct": 2,
     "chroma_overshoot_max_pct": 2,
     "contour_rms_max_px": 0.5,
-    "texture_ratio_min": 0.95,
+    "texture_ratio_min": 1.0,
     "minimum_legibility_delta": 0,
     "added_flicker_max": 0,
     "added_grain_max": 0,

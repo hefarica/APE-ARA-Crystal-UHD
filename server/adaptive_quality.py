@@ -73,7 +73,7 @@ def detect(pid,o,scot,pacing,previous=None,phase='native'):
     invalid_streak=min(LIMIT,previous.get('invalid_streak',0)+1) if fresh and state in ('dark_or_unavailable','stalled') else 0
     if flat:observed.append('uniform_or_unavailable_capture')
     if state=='stalled':observed.append('capture_stalled')
-    if number(measured.get('scot_analysis_p95_ms')) and measured['scot_analysis_p95_ms']>POLICY['scot_analysis_budget_ms']:errors.append('capture_analysis_over_budget')
+    if fresh and valid_capture and number(measured.get('scot_analysis_p95_ms')) and measured['scot_analysis_p95_ms']>POLICY['scot_analysis_budget_ms']:errors.append('capture_analysis_over_budget')
     if invalid_streak>=POLICY['capture_invalid_streak']:observed.append('repeated_invalid_capture_reports')
     b=o.get('buffer_ms')
     learned=None
@@ -82,7 +82,7 @@ def detect(pid,o,scot,pacing,previous=None,phase='native'):
         learned={'reports':len(baseline),'median_buffer_ms':med,'mad_buffer_ms':mad}
         if fresh and number(b) and b<med*(1-POLICY['buffer_relative_drop']) and med-b>max(3*mad,POLICY['baseline_buffer_mad_floor_ms']):
             errors.append('buffer_below_learned_baseline')
-    eligible=(phase=='native' and not o.get('fixture',False) and identity is not None and fresh and not errors and not unknown and ge(o.get('frames_delta'),1) and o.get('dropped_delta')==0)
+    eligible=(phase=='native' and not o.get('fixture',False) and identity is not None and fresh and valid_capture and not errors and not unknown and ge(o.get('frames_delta'),1) and o.get('dropped_delta')==0)
     if eligible:baseline=(baseline+[b])[-LIMIT:]
     recovery=min(LIMIT,previous.get('healthy_streak',0)+1) if eligible and same else (1 if eligible else 0)
     if errors:condition='RISK'
@@ -132,7 +132,7 @@ def compare_lab(baseline,candidate):
        'contour':c['contour_rms_px']<=min(p['contour_rms_max_px'],b['contour_rms_px']),
        'texture':b['texture_score']>0 and c['texture_score']>=p['texture_ratio_min']*b['texture_score'],
        'legibility':c['legibility_score']>=b['legibility_score'],
-       'noise':c['noise_rms']<=b['noise_rms'],'blocking':c['blocking_ratio']<=b['blocking_ratio'],
+       'noise':c['noise_rms']<=b['noise_rms'],'blocking':abs(c['blocking_ratio']-1)<=abs(b['blocking_ratio']-1),
        'banding':c['banding_metric']<=b['banding_metric'],'flicker':c['flicker_rms']<=b['flicker_rms'],
        'drops':c['drops']<=b['drops'],'underruns':c['underruns']<=b['underruns'],
        'throughput':c['throughput_ratio']>=p['minimum_throughput_ratio'],
@@ -141,7 +141,8 @@ def compare_lab(baseline,candidate):
     if b['luma_overshoot_pct']>p['luma_overshoot_max_pct']:hypotheses.append('test_luma_local_envelope_and_lower_sharpen')
     if b['chroma_overshoot_pct']>p['chroma_overshoot_max_pct']:hypotheses.append('test_chroma_only_restoration')
     if b['contour_rms_px']>p['contour_rms_max_px']:hypotheses.append('test_directional_edge_interpolation')
-    gains={k:round(b[k]-c[k],6) for k in ('luma_overshoot_pct','chroma_overshoot_pct','contour_rms_px','noise_rms','blocking_ratio','banding_metric','flicker_rms')}
+    gains={k:round(b[k]-c[k],6) for k in ('luma_overshoot_pct','chroma_overshoot_pct','contour_rms_px','noise_rms','banding_metric','flicker_rms')}
+    gains['blocking_distance_from_1']=round(abs(b['blocking_ratio']-1)-abs(c['blocking_ratio']-1),6)
     passed=all(gates.values()) and any(x>0 for x in gains.values())
     return dict(base,classification='MEASUREMENT_COMPARISON_ONLY',gates=gates,improvement=gains,
                 candidate_reference_qualified=passed,reference_treatments=hypotheses,
