@@ -7,6 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from runtime import Runtime
 from native_source import plan as native_visual_plan
 from ara_feedback import Feedback
+from codec_hardware import plan_variants
 from urllib.parse import urlsplit
 
 os.umask(0o077)
@@ -96,6 +97,17 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError,TypeError,RecursionError,TimeoutError):return self.reply(400,b'Invalid observation')
             except OSError:return self.reply(503,b'Telemetry persistence unavailable')
         p=self.parts()
+        if len(p)==2 and p[0]=='codec-plan' and self.auth(p,A):
+            if self.headers.get('Transfer-Encoding'):return self.reply(400,b'Content-Length required')
+            try:n=int(self.headers.get('Content-Length',''))
+            except ValueError:return self.reply(411,b'Content-Length required')
+            if not 0<n<=16384:return self.reply(413,b'Codec plan size limit')
+            if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json':return self.reply(415,b'Expected JSON')
+            try:
+                body=self.rfile.read(n)
+                if len(body)!=n:return self.reply(400,b'Incomplete request')
+                return self.json(200,plan_variants(json.loads(body)))
+            except (ValueError,TypeError,KeyError,RecursionError,TimeoutError):return self.reply(400,b'Invalid codec inventory')
         if len(p)==2 and p[0]=='visual-plan' and self.auth(p,A):
             if self.headers.get('Transfer-Encoding'):return self.reply(400,b'Content-Length required')
             try:n=int(self.headers.get('Content-Length',''))

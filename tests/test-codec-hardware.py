@@ -1,7 +1,7 @@
 import json,pathlib,sys,unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'server'))
-from codec_hardware import preference,rank_variants,avc_detail
+from codec_hardware import preference,rank_variants,avc_detail,valid_codec_identifier,plan_variants
 from crystal_realtime import classify_codec,evaluate
 from neural_registry import visual_config
 MASTER=json.loads((ROOT/'server/APE-Fusion-Premium-OTT-API.json').read_bytes())
@@ -14,10 +14,40 @@ class Tests(unittest.TestCase):
         for pid in INDEX:
             r,_=evaluate(INDEX,pid,{'source_codec':'avc1.640028'},None,0,0)
             p=r['codec_policy']
-            self.assertEqual(p['preferred_order'][:3],['hvc1_main10','hev1_main10','avc'])
+            self.assertEqual(p['preferred_order'][:4],['hvc1_main10','hev1_main10','hevc_main10_native','avc'])
             self.assertEqual(p['historical_preferred_order'],INDEX[pid]['native_codec_policy']['preferred_order'])
             self.assertFalse(p['change_active_source'])
             self.assertTrue(r['hardware_assistance']['preserve_canary_and_all_profiles'])
+    def test_hevc_aliases_not_fabricated(self):
+        for x in ('H.265','H265','HVC1','HEV1','HEVC','video/hevc','MPEG-H Part 2','HEVC Main 10','c2.amlogic.hevc.decoder'):
+            self.assertEqual(classify_codec(x),'hevc_other')
+            self.assertTrue(valid_codec_identifier(x))
+            r,_=evaluate(INDEX,'P1',{'source_codec':x},None,0,0)
+            n=r['codec_policy']['normalized_family']
+            self.assertEqual(n['source_identifier'],x)
+            self.assertFalse(n['main10_label_declared'])
+            self.assertFalse(n['main10_metadata_verified'])
+            self.assertEqual(n['preferred_variant_search_patterns'],['hvc1.2.*','hev1.2.*'])
+        self.assertFalse(valid_codec_identifier('https://example.org/private'))
+    def test_generic_main10_verified_before_avc(self):
+        avc=variant('avc1.640028')
+        hevc=variant('H.265',profile_idc=2,profile_verified=True)
+        self.assertEqual(rank_variants([avc,hevc],REF,classify_codec)[0],hevc)
+        self.assertEqual(rank_variants([avc,dict(hevc,profile_verified=False)],REF,classify_codec)[0],avc)
+        self.assertEqual(rank_variants([avc,dict(hevc,profile_idc=1)],REF,classify_codec)[0],avc)
+        self.assertEqual(rank_variants([avc,dict(hevc,codec='c2.amlogic.hevc.decoder')],REF,classify_codec),[avc])
+        self.assertEqual(rank_variants([avc,dict(hevc,codec='hvc1.2.4.L153.B0',profile_idc=1)],REF,classify_codec),[avc])
+    def test_api_plan_preserves_native_identifier_and_lock(self):
+        a=variant('H.265',id='hevc',profile_idc=2,profile_verified=True)
+        b=variant('avc1.640028',id='avc')
+        for v in (a,b):v.pop('active')
+        req={'reference':REF,'variants':[b,a]}
+        q=plan_variants(req)
+        self.assertEqual(q['recommended_variant_id'],'hevc')
+        self.assertFalse(q['actual_variant_selected'])
+        self.assertFalse(q['server_verified_source_metadata'])
+        self.assertIsNone(plan_variants(dict(req,reference=dict(REF,active=True)))['recommended_variant_id'])
+        with self.assertRaises(ValueError):plan_variants(dict(req,variants=[dict(a,url='https://example.org/private')]))
     def test_avc_first_fallback(self):
         vs=[variant('av01.0.08M.10'),variant('hvc1.1.6.L153.B0'),variant('avc1.640028'),variant('avc1.4d0028')]
         out=rank_variants(vs,REF,classify_codec)

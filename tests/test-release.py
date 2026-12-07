@@ -47,6 +47,11 @@ class Tests(unittest.TestCase):
        self.assertEqual(len(data['integrated_contract']['profiles']),12)
        self.assertFalse(data['integrated_contract']['live_video_processing_authorized'])
       if route=='profiles':self.assertEqual(len(data['profiles']),12)
+    ref=dict(source_id='fixture',active=False,width=1920,height=1080,fps=30,bitrate_mbps=4,dynamic_range='SDR')
+    v=dict(ref);v.pop('active');v.update(id='candidate',codec='H.265',profile_idc=2,profile_verified=True,offered_native=True,metadata_verified=True,hardware_compatible=True,sustainable=True)
+    req=urllib.request.Request(base+'codec-plan/'+'a'*48,data=json.dumps({'reference':ref,'variants':[v]}).encode(),headers={'Content-Type':'application/json'})
+    with urllib.request.urlopen(req,timeout=3) as r:
+     plan=json.load(r);self.assertEqual(plan['recommended_variant_id'],'candidate');self.assertFalse(plan['actual_variant_selected'])
     sid=str(uuid.uuid4())
     obs={'playing':True,'ready':True,'hdr':False,'protected':False,'local_protection':False,'source_error':False,'sample_age_ms':10,'source_width':1280,'source_height':720,'scot_state':2,'scot_frames':30,'scot_fps':30,'scot_age_ms':12,'scot_luma_mean':95,'scot_luma_sd':22,'scot_dark_pct':0}
     def post(seq,observations,ack=None):

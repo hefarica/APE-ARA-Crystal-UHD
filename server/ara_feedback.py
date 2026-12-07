@@ -3,6 +3,7 @@ import json,math,time,os,re,secrets
 from pathlib import Path
 from collections import OrderedDict
 from crystal_realtime import evaluate
+from codec_hardware import valid_codec_identifier
 from rea_native_plan import evaluate_rea
 from scot_observation import FIELDS as SCOT_FIELDS,summarize as summarize_scot
 from crystal_fidelity import load as load_fidelity,resolve as resolve_fidelity
@@ -42,7 +43,7 @@ def validate(obj,index):
  for k,v in obs.items():
   if v is None:continue
   if k=='source_codec':
-   if not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9.]{1,96}',v):raise ValueError('Codec identifier')
+   if not valid_codec_identifier(v):raise ValueError('Codec identifier')
    continue
   if k in BOOLEAN:
    if type(v) is not bool:raise ValueError('Boolean')

@@ -2,22 +2,9 @@
 import math,hashlib,json
 from time import perf_counter_ns
 from frame_pacing import evaluate as evaluate_pacing
-from codec_hardware import evaluate_codec,preference as hardware_preference
+from codec_hardware import classify_codec,evaluate_codec,preference as hardware_preference
 import re
 MIB=1048576
-def classify_codec(codec):
- if not codec:return 'unknown'
- c=codec.lower()
- if re.fullmatch(r'hvc1\.2\.[0-9a-f]+\.[lh][0-9]+(?:\.[0-9a-f]+)*',c):return 'hvc1_main10'
- if re.fullmatch(r'hev1\.2\.[0-9a-f]+\.[lh][0-9]+(?:\.[0-9a-f]+)*',c):return 'hev1_main10'
- if re.fullmatch(r'av01\.[0-9]\.[0-9]{2}[mh]\.10(?:\.[0-9a-z]+)*',c):return 'av1_10bit'
- if c.startswith(('hvc1','hev1')):return 'hevc_other'
- if c.startswith(('dvh1','dvhe','dav1')):return 'dolby_vision_preserve'
- if c.startswith('av01'):return 'av1_other'
- if c.startswith(('vp09','vp9')):return 'vp9'
- if c.startswith(('avc1','avc3')):return 'avc'
- return 'other_native'
-
 def evaluate(index,pid,obs,old,now,stable):
  start=perf_counter_ns()
  # Resolution of the observed source is not a declaration of an APE emulation tier.
