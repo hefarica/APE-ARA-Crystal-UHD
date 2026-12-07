@@ -44,6 +44,20 @@ class Tests(unittest.TestCase):
       data=json.load(r)
       if route=='visual-config':self.assertEqual(data['revision'],'2026-12-06.2')
       if route=='profiles':self.assertEqual(len(data['profiles']),12)
+    sid=str(uuid.uuid4())
+    obs={'playing':True,'ready':True,'hdr':False,'protected':False,'local_protection':False,'source_error':False,'sample_age_ms':10,'source_width':1280,'source_height':720,'scot_state':2,'scot_frames':30,'scot_fps':30,'scot_age_ms':12,'scot_luma_mean':95,'scot_luma_sd':22,'scot_dark_pct':0}
+    def post(seq,observations,ack=None):
+     body={'session_id':sid,'seq':seq,'phase':'native','profile_id':'P0','observations':observations,'ack':ack}
+     req=urllib.request.Request(base+'ara-feedback',data=json.dumps(body).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+'d'*48})
+     with urllib.request.urlopen(req,timeout=3) as r:return json.load(r)
+    result=post(1,obs)
+    self.assertEqual(result['action'],'hold_native')
+    reference=result['effective_policy']['crystal_fidelity']['crystal_refined_reference']
+    self.assertEqual(reference['parameters']['cas_luma'],.14)
+    self.assertFalse(reference['apply_authorized'])
+    dark=post(2,dict(obs,scot_luma_mean=16,scot_luma_sd=0),{'seq':1,'action':'hold_native','result':'observed'})
+    self.assertIsNone(dark['effective_policy']['crystal_fidelity']['crystal_refined_reference']['parameters'])
+
    finally:
     p.terminate();p.wait(timeout=5);p.stderr.close()
 if __name__=='__main__':unittest.main(verbosity=2)

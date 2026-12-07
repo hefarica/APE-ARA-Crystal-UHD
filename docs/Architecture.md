@@ -1,0 +1,23 @@
+# Architecture and verified boundaries
+
+The existing APE deployment and this independently installable release are different environments. The repository contains a sanitized snapshot of the VPS Python API, the original twelve-profile structure and reference visual catalogs. It does not contain an installed OTT Navigator APK, provider catalog, native OTT backup, existing secrets, or a verified source-to-installed-ARA correspondence.
+
+- ARA/SCOT observes device state and sends authenticated JSON to POST /ape/ott/ara-feedback.
+- The APE server checks freshness, source geometry, protection and continuity. A uniform dark sample is unavailable, not proof of a black broadcast. An unverified renderer must remain hold_native.
+- Crystal UHD selects a reference recipe for 360/480/576/720/1080p on qualifying samples. The reference target is 3840x2160 and the shader reference format is 10-bit YUV. A receipt is not evidence of applied pixels.
+- GET /ape/ott/visual-config/<read-token> returns the versioned JSON consumed by the reference selector. GET /ape/ott/config/<read-token> returns the distinct twelve-profile master. Neither is an OTT-native backup. Only /restore returns an actual registered native backup.
+- OTT Navigator remains the third-party player and must be installed separately through authorized channels. No protection bypass or interception of its private video surface is included.
+- The prior Android ARA source is pinned to an exact commit, not rebuilt or provisioned by the server installer. Fetch-ARA-Source.ps1 obtains it for review on demand. The original JIT and PHP services are separate dependencies, not installed or replaced here.
+- Tokens and device authorization are local to each installation. Put the loopback listener behind an authorized HTTPS reverse proxy, avoid logging token-bearing paths, restrict access, and provision the dedicated ARA bearer securely.
+
+## Image quality and codec policy
+
+Keep C00/C00C/C08B as historical references, not a declaration of the currently applied chain. Added grain and artificial contrast are disabled in the new reference; the historic chains are immutable. Source range, matrix, primaries and transfer must be preserved; do not force BT.709/limited on unknown, BT.601 or HDR material. The offline MPEG-2 postprocessing, denoise and anti-ringing candidates require independent testing on authorized unprotected inputs. No real-time throughput or optical quality claim is made. No live encoding or recompression is enabled.
+
+The 15 reference HEVC tiers are not runtime advertisements. Tier 10 is corrected to L120; L90/L63 are added for 360p60/30. An actual compatible source variant, decoder capabilities, picture size, sample rate, bitrate and bitstream constraints must be confirmed first. Unknown decoder capability means hold_native. Main 10 does not imply HDR.
+
+## Install and acceptance
+
+Local Windows: Install-APE.bat (WSL Ubuntu/systemd required). Remote Linux: Install-APE.bat user@host or a configured SSH alias (SSH/SCP and sudo access required). Native Linux: sudo bash install/install-linux.sh. Existing service paths are never overwritten; the independent service binds 127.0.0.1:8875. Health and endpoint acceptance are separate from client-side enrollment, live filtering and panel certification.
+
+Run python tests/test-release.py for isolated API and reference policy tests. Use sudo python3 /opt/ape-crystal-uhd-api/health-check.py after a new installation. The installer itself must be tested on the intended clean host; do not equate a syntax check or a passing isolated API test with full end-to-end deployment.
