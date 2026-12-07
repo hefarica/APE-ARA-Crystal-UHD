@@ -20,6 +20,9 @@ class NeuralTests(unittest.TestCase):
         self.assertTrue(all(not x['runtime_qualified'] for x in r['results']))
         self.assertTrue(r['results'][1]['lab_quality_candidate'])
         self.assertFalse(r['results'][-1]['lab_quality_candidate'])
+        h=r['hybrid_lab'];self.assertEqual(h['frames'],250);self.assertEqual(h['protected_pixel_changes'],0)
+        self.assertEqual(h['explicit_roi_coverage'],1);self.assertLess(h['heuristic_roi_recall'],1)
+        self.assertFalse(h['automatic_semantic_mask_verified']);self.assertFalse(h['live_authorized'])
     def test_advice(self):
         a=advice({'source_width':640,'source_height':480},describe({}))
         self.assertTrue(a['geometry_lab_result_available'])

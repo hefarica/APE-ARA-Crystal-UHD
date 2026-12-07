@@ -36,3 +36,5 @@ ARA 683 consumes a bounded, sequence-matched observer-only lease. Three invalid 
 
 ## Neural V6 first measured increment
 Pinned trained ESPCN x3 ONNX Model Zoo, CPU-only on historical lab fixture. Tiled inference and local envelope blend are implemented and benchmarked. No live model is admitted: CPU performance fails and OTT renderer access is unverified. The authenticated visual-config route includes an integrated registry and policy hashes while preserving master bytes. A separate HUD evidence bridge transports only recent numeric labels from the existing authorized SCOT observer; it does not claim decoder metadata, width, source FPS or channel identity. Device patches require compatible signing, build and live verification.
+
+Hybrid restoration: 250 grayscale ROI frames with synthetic scoreboard and explicit protection rectangles. The graphic heuristic alone is incomplete; known boxes achieve zero neural modifications relative to the clamped classical branch, not proof of original semantic fidelity. The benchmark fails realtime throughput. Human reference rating is a separate subjective record, not a verified candidate or training label.

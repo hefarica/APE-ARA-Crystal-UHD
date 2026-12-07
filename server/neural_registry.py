@@ -13,6 +13,26 @@ def load():
     assert len(m['rows'])==6 and all(x['live_authorized'] is False for x in m['rows'])
     return m
 LAB=load()
+HYBRID_SHA='bb5dd60db7eead1e425f045ec9a45cbf12a08a71f865e7d2ecc384c3694c2448'
+def hybrid_summary():
+    raw=(ROOT/'Neural-Hybrid-Lab.json').read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=HYBRID_SHA:raise ValueError('Hybrid evidence digest')
+    m=json.loads(raw);r=m['rows'];x=m['means']
+    if m['model_sha256']!=MODEL_SHA or m['live_authorized'] is not False or len(r)!=250 or m['frames']!=250:
+        raise ValueError('Hybrid evidence identity')
+    if m['max_protected_pixel_changes']!=0 or m['min_roi_coverage']!=1.0 or any(row['protected_pixel_changes']!=0 or row['known_roi_coverage']!=1.0 for row in r):
+        raise ValueError('Hybrid protection evidence')
+    def reduction(a,b):return round(100*(a-b)/a,4) if a>0 else None
+    return {'schema':'ape.neural.hybrid.evidence/1','evidence_sha256':HYBRID_SHA,'scope':m['scope'],
+            'frames':250,'duration_s':10,'explicit_roi_coverage':m['min_roi_coverage'],
+            'heuristic_roi_recall':x['hint_recall_known_roi'],'protected_pixel_changes':m['max_protected_pixel_changes'],
+            'mse_reduction_vs_classic_pct':reduction(x['mse_classic'],x['mse_hybrid']),
+            'temporal_residual_mse_reduction_pct':reduction(x['temporal_delta_mse_classic'],x['temporal_delta_mse_hybrid']),
+            'inference_and_composition_fps':m['inference_and_composition_fps'],
+            'runtime_required_fps':m['runtime_required_fps'],'automatic_semantic_mask_verified':False,
+            'runtime_qualified':False,'live_authorized':False}
+HYBRID=hybrid_summary()
+
 def registry():
     rows=[]
     for r in LAB['rows']:
@@ -25,6 +45,7 @@ def registry():
       'model_id':'espcn-bsd300-x3-onnx-10','trained_model':True,'model_sha256':MODEL_SHA,
       'model_source':LAB['model_url'],'reported_license':'Apache-2.0','evidence_sha256':EVIDENCE_SHA,
       'scope':LAB['scope'],'backend':LAB['provider'],'results':rows,
+      'hybrid_lab':HYBRID,
       'device_model_installed':False,'live_renderer_verified':False,'live_authorized':False,
       'action':'hold_native'}
 def visual_config(master_sha,profile_ids):

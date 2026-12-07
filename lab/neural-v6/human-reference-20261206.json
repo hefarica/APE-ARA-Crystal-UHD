@@ -1,0 +1,14 @@
+{
+    "schema":  "ape.human.visual.reference/1",
+    "recorded_utc":  "2026-12-07T04:54:36.7753828Z",
+    "rating":  "slight_improvement",
+    "source":  "user_visual_report",
+    "scope":  "prior_current_OTT_reference",
+    "comparison":  "subjective_previous_image",
+    "candidate_id":  null,
+    "neural_model_applied":  false,
+    "controlled_ab":  false,
+    "training_eligible":  false,
+    "certification":  "NOT_VERIFIED",
+    "note":  "Visual preference only. No new visual actuator succeeded in the preceding test."
+}
