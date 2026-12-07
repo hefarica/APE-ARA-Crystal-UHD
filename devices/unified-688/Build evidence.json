@@ -1,0 +1,21 @@
+{
+    "schema":  "ape.unified.compatibility.build/1",
+    "base_version":  687,
+    "base_apk_sha256":  "38f8e5f3764670f6bce8e3c6e776dea0ef4e44e596a794eaa4102a47e5a8b6a8",
+    "version_code":  688,
+    "version_name":  "3.13.1-scot-compatible-688",
+    "package_name":  "com.ape.crystalagent",
+    "signer_sha256":  "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+    "apk_sha256":  "6da6e2efee89ae4e6cb33a3208a29847d73ab55854c8103c4e071125df85d91d",
+    "apk_bytes":  48784468,
+    "patch_sha256":  "b36e8205455ea6af3dd13e90687f2869253aaa85e3eeb91bcf698d5998050e95",
+    "unit_tests":  15,
+    "unit_failures":  0,
+    "unit_errors":  0,
+    "unit_skipped":  0,
+    "legacy_provider":  "com.ape.liveosd.scot",
+    "legacy_signature_required":  true,
+    "transfers_permissions":  false,
+    "live_device_acceptance":  false,
+    "live_ott_filters_verified":  false
+}
