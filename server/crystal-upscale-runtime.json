@@ -1,0 +1,79 @@
+{
+  "schema": "ape.crystal.upscale.runtime/1",
+  "revision": "9.5.1-runtime-planner",
+  "lab_sha256": "e38b91ade6afe931246a4fb56dac08ff91c03223d1eff1a9deb24bcd000b06c4",
+  "historical_manifest_sha256": "bf519e28b9aefa2d7fec4c634aff20ae39c206bbf6564b9133bb916a66ee6067",
+  "profiles": [
+    "P0",
+    "P0.5",
+    "P1",
+    "P1.5",
+    "P2",
+    "P2.5",
+    "P3",
+    "P3.5",
+    "P4",
+    "P4.5",
+    "P5",
+    "P5.5"
+  ],
+  "synthetic_reconstruction_required": true,
+  "source_height_routes": [
+    {
+      "max_short_side": 1080,
+      "targets": [
+        [
+          3840,
+          2160
+        ],
+        [
+          2560,
+          1440
+        ],
+        [
+          1920,
+          1080
+        ]
+      ]
+    },
+    {
+      "max_short_side": 1440,
+      "targets": [
+        [
+          5760,
+          3240
+        ],
+        [
+          3840,
+          2160
+        ]
+      ]
+    },
+    {
+      "max_short_side": 2160,
+      "targets": [
+        [
+          7680,
+          4320
+        ],
+        [
+          5760,
+          3240
+        ]
+      ]
+    }
+  ],
+  "above_2160": "evaluate_8k_only_if_strict_upscale",
+  "never_downscale_source": true,
+  "preserve_aspect": true,
+  "no_reencode": true,
+  "no_display_mode_change": true,
+  "activation": "verified_renderer_and_same_session_quality_continuity_receipt_only",
+  "max_additional_drops": 0,
+  "max_additional_freezes": 0,
+  "max_additional_underruns": 0,
+  "max_additional_interruptions": 0,
+  "gpu_budget_note": "REA texture estimate is a lower bound for effect allocations, not a GPU capacity measurement",
+  "source_route_extension": "For sources <=1080p the common 4K/1440p/1080p route is used; targets not strictly larger are excluded. For intermediate HD and UHD sources use the next applicable source band. Native-size restoration is not upscale.",
+  "legacy_policy_preserved": true
+}

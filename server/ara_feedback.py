@@ -8,6 +8,7 @@ from rea_native_plan import evaluate_rea
 from scot_observation import FIELDS as SCOT_FIELDS,summarize as summarize_scot
 from crystal_fidelity import load as load_fidelity,resolve as resolve_fidelity
 from live_acceptance import evaluate as evaluate_live_acceptance
+from crystal_runtime_mandate import plan as plan_crystal_upscale
 from equivalent_uhd import resolve as resolve_equivalent_uhd
 from adaptive_quality import detect as detect_adaptive_quality
 from adaptive_observer import issue as issue_observer, receipt as observer_receipt
@@ -127,6 +128,7 @@ class Feedback:
   effective['scot_observation']=summarize_scot(o)
   effective['crystal_fidelity']=resolve_fidelity(self.fidelity,o,effective['scot_observation'])
   effective['live_acceptance']=evaluate_live_acceptance(o,effective['scot_observation'],effective['frame_pacing'])
+  effective['crystal_upscale_plan']=plan_crystal_upscale(o.get('source_width'),o.get('source_height'),o.get('source_fps'),o.get('sample_age_ms'),pid,effective['control_scope'],o.get('playing') is True,o.get('hdr'))
   effective['equivalent_uhd']=resolve_equivalent_uhd(pid,o,effective['scot_observation'])
   effective['adaptive_quality'],adaptive_state=detect_adaptive_quality(pid,o,effective['scot_observation'],effective['frame_pacing'],(old or {}).get('adaptive_state'),phase)
   observer_command=issue_observer(seq,phase,o,effective['adaptive_quality'])

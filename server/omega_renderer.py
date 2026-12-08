@@ -6,6 +6,7 @@ from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 import hashlib,hmac,json,math,os,re,threading,time,uuid
+from crystal_runtime_mandate import plan as plan_crystal_upscale
 ROOT=Path(__file__).resolve().parent
 MANIFEST=json.loads((ROOT/"omega-visual-manifest.json").read_bytes())
 IDS=set(MANIFEST["profiles"])
@@ -74,7 +75,8 @@ class Controller:
              "ttl_ms":ttl_ms,"action":action,"controls":recipe(pid) if action!="hold_native" else None,
              "source_locked":True,"reencode":False,"fixture":o["fixture"],"previous_ack_accepted":accepted,
              "previous_ack_result":outcome,"runtime_scope":"synthetic_fixture" if o["fixture"] else "owned_external_renderer",
-             "ott_internal_verified":False}
+             "ott_internal_verified":False,
+             "crystal_upscale_plan":plan_crystal_upscale(o["width"],o["height"],o["fps"],o["sample_age_ms"],pid,"synthetic_fixture" if o["fixture"] else "owned_external_renderer",o["playing"],o["hdr"])}
         self.sessions[sid]={"seq":seq,"profile":pid,"fixture":o["fixture"],"epoch":o["epoch"],"seen":now,"stable":stable,
             "failed":failed,"action":action,"command_id":command_id,"dropped":o["dropped"],"effect_draws":o["effect_draws"],"ttl_ms":ttl_ms}
         self.sessions.move_to_end(sid)
