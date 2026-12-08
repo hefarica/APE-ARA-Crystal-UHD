@@ -1,0 +1,105 @@
+{
+  "schema": "ape.normativa.raster-evidence/1",
+  "date": "2026-12-08",
+  "base_commit": "5308c458efa573ea924006aa0a55af39a36003cd",
+  "extends": {
+    "path": "docs/LAB-Normativa-9.5.1.json",
+    "sha256": "97b5ee91b0fa107acf9ae19e8a7e1edd543cc454fc5bd5e5a32d93303fee7cbb"
+  },
+  "sources": [
+    {
+      "name": "LAB Maestro - 12 perfiles, normativa 9.5.1 y raster.xlsx",
+      "sha256": "2789e2b0583cb289217f16ccd8ca53a39bf4a24ceec25dfacc16b523a355ded2",
+      "sheets": 15,
+      "scope": "Upscaling_12P!G4:G15; Normas_9.5.1; 12 raw graphs"
+    },
+    {
+      "name": "APE - Libro blanco de intervención y operación.docx",
+      "sha256": "0b3bb111d0ecbd989c856e1cc7c89a659a7db113639bce0830f72711846c69ab",
+      "scope": "SCOT window form, AURE receipt, buffer risk, Mermaid annex"
+    },
+    {
+      "name": "ape-libro-blanco(3).pdf",
+      "sha256": "d2bb4562ebfe25bed1e0707538c918d99c0c23c63b1be755aabfa4ffa79ec98e",
+      "pages": 14,
+      "scope": "pp. 6, 9-10, 13: SCOT window form, receipt freshness/drift and buffer"
+    }
+  ],
+  "profile_graph_sha256": {
+    "P0": "b74c2b521b2e0b046ad1479ede765f3276e691d954ccf2ee50777de1f7e9c767",
+    "P0.5": "b74c2b521b2e0b046ad1479ede765f3276e691d954ccf2ee50777de1f7e9c767",
+    "P1": "009288268e2a20e94c6223f6b60df655612f27bd0b27257d06015a3e27013f1d",
+    "P1.5": "1e1d8853ba7c59ac4db6b552a276d13cbc114fc9f0d5e1f6b09900c790027521",
+    "P2": "6802826a433c8cf5888d1bfce7d914a43013d4acd15c337f32d66275569f761a",
+    "P2.5": "1638e9743712244ce41051ec0377ef64fe940710c91eae6c038f690c98cbf962",
+    "P3": "368c4fb886cb29f30c009e98f01b1b7616acfe39daffb24c111e82914cffc0e4",
+    "P3.5": "ae1bcad366bd1f43f9c6eb59c552029c6cc91029dcd73673424907eb60fe7c6d",
+    "P4": "8882074d43bed9ee38827e6e77665ccd8de889f7bb77179c639ae7182d534e8d",
+    "P4.5": "fca1bea01ee5a48837feaf09d34fa164bd05c33ddb92548b1eabdb9d52c4d04b",
+    "P5": "bbc686662b548a9ce6e47082896c10bf8918c154d960ed240291d0a20a67051a",
+    "P5.5": "c1d7a15b86f51d10bc72dd1d78f7a153df9a49781b7013746914c507f6c77903"
+  },
+  "raster_requirement": "8K: 7680×4320 · 6K: 5760×3240 · 4K: 3840×2160 · 1440p: 2560×1440 · 1080p: 1920×1080. Por objetivo: recibo de la misma fuente/sesión y generación con algoritmo, PTS, búfer reconstruido completado y raster activo medido (sin contar relleno), trazado hasta el búfer presentado. HDMI aparte. Si no se demuestra ampliación estricta y continuidad, N/D: no aprobar.",
+  "matrix_cells": 60,
+  "default_state": "NOT_VERIFIED",
+  "scot": {
+    "pilot_windows": 3,
+    "seconds_each": 10,
+    "record_fields": [
+      "date",
+      "clock_domain",
+      "start_ns",
+      "end_ns",
+      "source_ref",
+      "generation",
+      "installation_ref",
+      "scot_ref",
+      "ara_ref",
+      "ara_seq",
+      "ott_session_ref",
+      "scot_state",
+      "scot_age_ms",
+      "frame_start",
+      "frame_end",
+      "analysis_p95_ms",
+      "video_layer_ref",
+      "hdmi_before",
+      "hdmi_after",
+      "hdmi_ara",
+      "temporal_overlap",
+      "identity_binding",
+      "invalid_reasons",
+      "verdict",
+      "next_action"
+    ]
+  },
+  "aure": {
+    "max_receipt_age_s": 300,
+    "required_services": [
+      "ape-ott-api",
+      "ape-grain-x",
+      "nginx"
+    ],
+    "required_https": [
+      "ape_api",
+      "grain"
+    ],
+    "require_master_binding": true,
+    "require_no_drift": true,
+    "require_content_id_match": true,
+    "require_exact_commit": true
+  },
+  "buffer": {
+    "fresh_publication_ms": 2000,
+    "fresh_callback_ms": 2000,
+    "min_osd_buffer_ms": 3000,
+    "min_throughput_ratio": 1.3,
+    "reject_falling_or_unobservable_reserve": true,
+    "no_additional_underruns": true
+  },
+  "implementation_scope": "offline acceptance and regression; does not grant access, modify runtime, install APK or authenticate physical evidence",
+  "notes": [
+    "Existing LAB, master, Canary, original normative JSON and runtime remain byte-identical.",
+    "Receipt gate checks documentary and numeric consistency only; independent measurement and authorization required."
+  ]
+}

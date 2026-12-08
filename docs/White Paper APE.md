@@ -501,3 +501,60 @@ A/B mismo fragmento autorizado, fuente/perfil, modo HDMI, panel, distancia, colo
 | Fuente privada observada | OttCompanionMonitor.kt, UnifiedUpdater.kt, OttOsdStatusProvider.kt, com.ape.aure/MainActivity.java, ScotService.java; conservar en estación autorizada. |
 
 **Cierre:** el objetivo no es entregar una puntuación, sino una cadena de ejecución demostrable que preserve la calidad y la estabilidad de OTT. La normativa y esta guía gobiernan cualquier intervención. No se acredita aquí nueva captura útil, nuevo filtro, instalación OTA ni homologación 13/13.
+
+## 13. Ampliación normativa v3.0 — raster y fichas de intervención
+
+Fuentes adicionales recibidas 08-dic-2026: Excel LAB Maestro - 12 perfiles, normativa 9.5.1 y raster.xlsx (15 hojas), APE - Libro blanco de intervención y operación.docx (ficha SCOT y Mermaid anexo), ape-libro-blanco(3).pdf (14 páginas; ficha p.6, recibo p.9–10, búfer p.13–14). Sus hashes se fijan en [LAB-Normativa-9.5.1-raster.json](LAB-Normativa-9.5.1-raster.json). Son una ampliación, no un reemplazo de la normativa ni del maestro. Las 12 cadenas extraídas coinciden con los hashes ya versionados. Las 60 celdas son criterios sin homologar.
+
+### 13.1 Raster: medir el contenido activo hasta presentación
+
+La columna G de Upscaling_12P exige que, por objetivo, exista recibo de la misma fuente/sesión/generación con algoritmo, PTS, búfer reconstruido completado y raster activo medido sin relleno, trazado hasta el búfer presentado; HDMI aparte. La ampliación debe ser estricta y sostenible. Si no se demuestra, N/D, nunca aprobar por un canvas de 4K/6K/8K.
+
+~~~mermaid
+flowchart LR
+  D["Decoder: geometría y SAR, PTS, frame"] --> R["Reconstrucción: algoritmo y comando"]
+  R --> G["GPU: completion, búfer, raster activo sin pad"]
+  G --> C["Compositor: linaje de búfer y presentación"]
+  C --> H["HDMI: modo independiente"]
+  A["ARA: fuente / sesión / generación"] --> R
+  G -. evidencia .-> V["Recibo de misma sesión"]
+  C -. PTS y evidencia .-> V
+  H -. modo .-> V
+  V --> Q{"Calidad A/B y continuidad"}
+  Q -->|No o N/D| N["hold_native"]
+  Q -->|Evidencia coherente| P["Revisión independiente y homologación"]
+~~~
+
+No confundir el rectángulo de contenido con el canvas que contiene barras negras ni el buffer de red con una textura GPU. Identificar decoder/source_px y SAR, target canvas, active_rect_px=[x,y,w,h], output_sar, dimensiones entregadas al compositor y modo HDMI. La prueba exige área activa dentro de canvas y ampliación de fuente sin recorte ni reducción de dimensiones; comprobar proporción teniendo en cuenta SAR (el verificador exige el área contain correspondiente al objetivo con un margen de alineación de dos píxeles para salida cuadrada). Para un escalado con PTS no modificado, trazar decoded_frame_ref -> reconstructed_buffer_ref -> presented_buffer_ref, relación padre/hijo, PTS coincidente, completion GPU y timestamps ordenados en dominio compatible. Otros casos como MEMC requieren una prueba específica de correspondencia de PTS y no se admiten automáticamente en este verificador. Una salida 4K puede proceder de una reconstrucción 6K/8K, pero la ventaja debe acreditarse después de remuestreo y no inferirse de HDMI. No certificar una sesión por otra.
+
+### 13.2 Ficha obligatoria SCOT (repetir para cada una de las tres ventanas piloto)
+
+| Campo | Registro |
+|---|---|
+| Fecha / ventana | Bogotá: ____; inicio/fin monotónicos: ____ / ____; dominio/unidades: ____ |
+| Identidad | Instalación, SCOT, ARA, seq, fuente y epoch, sesión OTT vigente: ____ |
+| Edad / estado | Edad ms: ____; state: ____; frames inicial/final: ____ / ____; FPS captura: ____; P95: ____ |
+| Capa | Referencia de vídeo: ____; vídeo útil / solo OSD / oscuro / desconocido |
+| HDMI | Antes: ____; después: ____; ARA: ____; cambio y momento: ____ |
+| Continuidad | Baseline, buffer, descartes, vaciados, freezes, replay: ____ |
+| Resultado | Solapamiento: sí/no/N/D; vínculo: sí/no/N/D; motivos: ____; acción: ____ |
+
+No registrar tokens ni títulos privados. Invalidar SCOT_STALE, SCOT_NO_NEW_FRAMES, SCOT_UI_ONLY, SCOT_VIDEO_LAYER_UNKNOWN, SCOT_DARK_OR_UNAVAILABLE, HDMI_MODE_CHANGED, HDMI_MODE_MISMATCH, SESSION_BINDING_MISSING, SESSION_EPOCH_CHANGED, CLOCK_DOMAIN_UNKNOWN, SCOT_BUDGET_FAIL o CONTINUITY_REGRESSION. Las etiquetas describen evidencia, no estados inventados del servidor. Si falta identidad o tiempo, anotar literalmente las categorías del SOP. Una ficha rellena por el operador no autentica por sí sola la medida.
+
+### 13.3 Recibo AURE y reserva de búfer
+
+El recibo debe cotejar commit esperado y recibido, content_id, vps.fresh y edad real 0..300 s, CONVERGED, server_files.drift y grain_files.drift arrays vacíos (ausencia no equivale a cero), maestro normalizado, servicios/HTTPS activos, artefactos y error nulo. Un recibo antiguo aunque fresh=true se invalida. Registrar prueba funcional aparte. No extrapolar vigencia de AURE a SCOT o ejecución. En el buffer, exigir reserva reproducible fresca, tendencia no descendente para admitir opcionales y margen >=1,3. No afirmar que tener red garantiza ausencia de vaciado; preservar señal y desactivar solo opcionales ante riesgo o N/D.
+
+### 13.4 Verificador offline (sin regresión del camino de reproducción)
+
+Se incorpora tools/audit/intervention_gate.py con CLI para recibos AURE, piloto SCOT y raster; el código define el esquema de intercambio propuesto para pruebas, no afirma que 692 ya publique todos los campos. El recibo debe prepararse desde mediciones reales redactadas; los hashes de referencias apuntan a evidencias conservadas en privado. Este mecanismo verifica coherencia estructural y umbrales, no autenticidad física; nunca autoriza actuation ni marca 13/13.
+
+~~~bash
+python tests/test-intervention-evidence.py
+python tools/audit/verify-all.py
+python tools/audit/intervention_gate.py aure <recibo-privado.json> --expected-commit <sha-main>
+python tools/audit/intervention_gate.py scot <tres-ventanas.json>
+python tools/audit/intervention_gate.py raster <recibo-raster.json>
+~~~
+
+Código de salida 0 significa STRUCTURE_CONSISTENT, 2 significa NOT_VERIFIED. No usar un archivo de prueba sintético como evidencia de producción. El verificador no hace red, ADB, captura, ni escritura a servicios y no se importa en server. Un cambio de código se admite solo tras regresión, revisión y prueba funcional correspondiente. Las tres fuentes nuevas y la normativa anterior quedan vinculadas por hash; no se modifica el runtime de vídeo ni se instala APK en esta intervención.
