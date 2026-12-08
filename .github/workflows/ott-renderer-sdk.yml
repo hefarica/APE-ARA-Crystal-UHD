@@ -1,0 +1,39 @@
+name: APE authorized host renderer SDK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab/ott-renderer-sdk/**'
+      - 'lab/renderer-actuator/app/src/main/java/com/ape/rea/**'
+      - 'lab/renderer-actuator/app/src/main/assets/shaders/**'
+      - '.github/workflows/ott-renderer-sdk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+      - name: Build and test host library
+        run: gradle -p lab/ott-renderer-sdk testReleaseUnitTest assembleRelease --console=plain
+      - name: Validate SDK manifest and canonical assets
+        run: |
+          python lab/ott-renderer-sdk/verify-aar.py lab/ott-renderer-sdk/build/outputs/aar/ape-ott-renderer-sdk-release.aar --receipt lab/ott-renderer-sdk/build/outputs/aar/build-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ape-ott-renderer-sdk-preview
+          path: lab/ott-renderer-sdk/build/outputs/aar/
+          if-no-files-found: error
+          retention-days: 14

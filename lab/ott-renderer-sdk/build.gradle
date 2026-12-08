@@ -1,0 +1,27 @@
+plugins { id 'com.android.library' version '8.3.2' }
+android {
+    namespace 'com.ape.rea.partner'
+    compileSdk 34
+    defaultConfig { minSdk 26; consumerProguardFiles 'consumer-rules.pro' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    sourceSets {
+        main {
+            java.srcDir '../renderer-actuator/app/src/main/java/com/ape/rea'
+            assets.srcDir "$buildDir/generated/rea-assets"
+        }
+    }
+}
+dependencies {
+    api 'androidx.media3:media3-common:1.3.1'
+    api 'androidx.media3:media3-effect:1.3.1'
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.22'
+    implementation 'androidx.annotation:annotation:1.6.0'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.register('syncReaAssets', Sync) {
+    from '../renderer-actuator/app/src/main/assets'
+    include 'shaders/rea_adaptive.glsl', 'shaders/rea_vertex.glsl'
+    into "$buildDir/generated/rea-assets"
+}
+tasks.named('preBuild') { dependsOn tasks.named('syncReaAssets') }
