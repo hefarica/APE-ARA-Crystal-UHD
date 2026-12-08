@@ -37,7 +37,7 @@ jobs:
           path: release-aure/
   reconcile:
     needs: verify
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.AURE_CI_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
