@@ -7,7 +7,16 @@ Nivel verificado: filtergraph (estructura + ejecutabilidad). Nivel on-device (AD
 """
 import json, re, subprocess, sys, os
 
-LAB = sys.argv[1] if len(sys.argv) > 1 else 'LAB Maestro Oficial - APE ARA Crystal UHD v9.4 FUSION OMEGA.json.txt'
+LAB = sys.argv[1] if len(sys.argv) > 1 else None
+if LAB is None:
+    # Default CI: el LAB v9.5.0 dentro de lab/ (nombre canonico del repo); fallback local.
+    import glob, os
+    cands = sorted(glob.glob('lab/LAB_Maestro_APE_ARA_Crystal_UHD_v9.5.0*.json')) + \
+            sorted(glob.glob('lab/*.json')) + \
+            sorted(glob.glob('LAB Maestro Oficial*.json*'))
+    if not cands:
+        sys.exit('FAIL: ningun LAB encontrado en lab/ ni en la raiz')
+    LAB = cands[0]
 ORDER = ['P0','P0.5','P1','P1.5','P2','P2.5','P3','P3.5','P4','P4.5','P5','P5.5']
 fails = []
 def check(name, cond, detail=''):
