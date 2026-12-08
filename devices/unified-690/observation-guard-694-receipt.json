@@ -1,0 +1,93 @@
+{
+  "schema": "ape.unified.observation-guard.build/1",
+  "date": "2026-12-08",
+  "base_commit": "d0eea147f2813f4f65a65388ecb86e7625fa74ad",
+  "base_installed": {
+    "version_code": 692,
+    "apk_sha256": "30f5cc2c4481ada7fa03bfe9c561a314dbaeab994a324381b0eeb6bd84666306",
+    "size": 68510210
+  },
+  "candidate": {
+    "version_code": 694,
+    "version_name": "4.0.2-unified-694-observation-guard",
+    "apk_sha256": "f43d5d0a1f929145e41ae512f0389e2e0d5f9178de381fbe7973d1633bd963ca",
+    "size": 68510214,
+    "signer_sha256": "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+    "package": "com.ape.crystalagent",
+    "min_sdk": 26,
+    "target_sdk": 34,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "debuggable": false,
+    "permissions_diff_count": 0,
+    "build_success": true,
+    "tests": 31,
+    "new_tests": 7,
+    "osd_owner_tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "installed": false,
+    "api_published": false
+  },
+  "recovery": {
+    "version_code": 695,
+    "source": "692 exact except version",
+    "compiled": false,
+    "installed": false
+  },
+  "native_diagnostic": {
+    "windows": [
+      {
+        "window": 1,
+        "host_elapsed_s": 11.922,
+        "new_presentations": 271,
+        "fps": 22.9202,
+        "p95_ms": 40.0002,
+        "max_gap_ms": 1040.0004,
+        "ring_gaps_possible": 1
+      },
+      {
+        "window": 2,
+        "host_elapsed_s": 10.516,
+        "new_presentations": 303,
+        "fps": 25.0,
+        "p95_ms": 40.0002,
+        "max_gap_ms": 60.0,
+        "ring_gaps_possible": 0
+      },
+      {
+        "window": 3,
+        "host_elapsed_s": 10.703,
+        "new_presentations": 289,
+        "fps": 25.0,
+        "p95_ms": 40.0002,
+        "max_gap_ms": 60.0,
+        "ring_gaps_possible": 0
+      }
+    ],
+    "total_new_presentations": 863,
+    "elapsed_host_s": 36.063,
+    "hdmi_px": [
+      3840,
+      2160
+    ],
+    "hdmi_hz": 50,
+    "possible_ring_gap": true,
+    "media_session_active": false,
+    "scot_pilot_certified": false,
+    "clock_binding_verified": false,
+    "source_binding_verified": false,
+    "live_edge_verified": false
+  },
+  "runtime_changed": false,
+  "visual_execution_verified": false,
+  "physical_rollback_tested": false,
+  "vps_revision_verified": false,
+  "promotion": "BLOCKED_PENDING_RECOVERY_AND_P0",
+  "reason": "MediaSession inactive, no verified OTT effect actuator; no new capture/identity pilot; no compiled forward recovery."
+}

@@ -558,3 +558,7 @@ python tools/audit/intervention_gate.py raster <recibo-raster.json>
 ~~~
 
 Código de salida 0 significa STRUCTURE_CONSISTENT, 2 significa NOT_VERIFIED. No usar un archivo de prueba sintético como evidencia de producción. El verificador no hace red, ADB, captura, ni escritura a servicios y no se importa en server. Un cambio de código se admite solo tras regresión, revisión y prueba funcional correspondiente. Las tres fuentes nuevas y la normativa anterior quedan vinculadas por hash; no se modifica el runtime de vídeo ni se instala APK en esta intervención.
+
+## 14. Ciclo 01: guard de observación, preservación y retorno
+
+[Registro completo, matriz, rutas y Mermaid](APE-Ciclo-01.md). 694 es una candidata de integridad observacional, no un actuador. Se verifica vigencia desde inicio de observación y se rechaza la respuesta anterior ante cambio de generación/epoch/estado o seq. No modificar el reproductor ni publicar 694 hasta validar recuperación 695 y efectuar el piloto autorizado. 692 permanece instalada. No se acredita nuevo VPS, OTA o actuación visual.
