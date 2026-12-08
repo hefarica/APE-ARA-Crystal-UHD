@@ -1,0 +1,34 @@
+flowchart TB
+  subgraph V["01 · Vídeo local — no pasa por el VPS"]
+    direction LR
+    F["Fuente autorizada"] --> OTT["OTT Navigator / decoder"] --> C["Compositor"] --> HDMI["HDMI / panel"]
+    OTT -.-> X["Actuador local: solo si está homologado"] -.-> C
+  end
+  subgraph T["02 · Telemetría — sin píxeles"]
+    direction LR
+    M["MediaSession: sesión y estado"] --> A["APE UNIFIED / ARA"]
+    S["SCOT: captura local consentida y métricas"] --> A
+    H["Modo HDMI e inventario AURE"] --> A
+    A -->|"HTTPS: observación y heartbeat"| API["API VPS"]
+    A --> O["LiveOSD: señales verificadas"]
+  end
+  subgraph D["03 · Órdenes y acuses"]
+    direction LR
+    P["LAB y planificador 9.5.1"] -->|"Plan o hold_native"| R["Agente local"]
+    R -->|"ACK de recepción: no es actuación"| P
+    R -. autorización y capacidad .-> E["Ejecución local verificada"]
+    E -. resultado, raster, PTS y continuidad .-> P
+  end
+  subgraph G["04 · Distribución de software"]
+    direction LR
+    B["Rama, pruebas, commit y push"] --> MAIN["Integración en main / CI"] --> VPS["Reconciliación VPS / recibo AURE"]
+    SIGN["APK firmada y preparada en privado"] --> GET["Manifiesto y APK por API autenticada"]
+    VPS --> GET
+    GET --> Q["Verificar hash, versión y certificado"] --> U["Actualización Android autorizada"] --> AURE["Verificación física e inventario AURE"]
+  end
+  OTT -. publica estado .-> M
+  C -. composición autorizada .-> S
+  HDMI -. modo observado .-> H
+  API --> P
+  E -. solo si existe integración OTT autorizada .-> X
+  AURE --> API

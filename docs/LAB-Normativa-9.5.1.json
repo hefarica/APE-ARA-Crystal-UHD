@@ -1,0 +1,569 @@
+{
+  "schema": "ape.normativa.integrated/1",
+  "date": "2026-12-08",
+  "base_commit": "d178cd4d06e5c282960ed9e6169cdf8f49d3fb5c",
+  "status": "mandatory_design_and_acceptance_reference_not_live_execution",
+  "source_files": [
+    {
+      "name": "LAB Maestro - 12 perfiles y normativa 9.5.1.xlsx",
+      "sha256": "cc57beb909ad119e8a5e47d64e8b7427b129903d0a086ca2e05eb849a08e0bd4",
+      "sheets": 15
+    },
+    {
+      "name": "ape-libro-blanco(2).pdf",
+      "sha256": "c226acceb36f2b086d3062d3cd81dec467c2877ac4dc4e7dc6c55de17555b393",
+      "pages": 13
+    },
+    {
+      "name": "ape-flujo-operativo.mmd",
+      "sha256": "459ce26d2e2196a41100e26311bd7804c05a8099f881314367aed88a4e32cd05"
+    },
+    {
+      "name": "ape-flujo-operativo (3).svg",
+      "sha256": "cf4542a2729ac2e37170d0ef9622a0afdf3c8461990f7a037a36e648cad5de14"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "P0",
+      "raw_graph_sha256": "b74c2b521b2e0b046ad1479ede765f3276e691d954ccf2ee50777de1f7e9c767",
+      "reference_threshold": "0.99,0.99,0.99,0.99",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P0.5",
+      "raw_graph_sha256": "b74c2b521b2e0b046ad1479ede765f3276e691d954ccf2ee50777de1f7e9c767",
+      "reference_threshold": "0.99,0.99,0.99,0.99",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P1",
+      "raw_graph_sha256": "009288268e2a20e94c6223f6b60df655612f27bd0b27257d06015a3e27013f1d",
+      "reference_threshold": "0.99,0.99,0.99,0.99",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P1.5",
+      "raw_graph_sha256": "1e1d8853ba7c59ac4db6b552a276d13cbc114fc9f0d5e1f6b09900c790027521",
+      "reference_threshold": "0.99,0.99,0.99,0.99",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P2",
+      "raw_graph_sha256": "6802826a433c8cf5888d1bfce7d914a43013d4acd15c337f32d66275569f761a",
+      "reference_threshold": "0.99,0.99,0.99,0.99",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P2.5",
+      "raw_graph_sha256": "1638e9743712244ce41051ec0377ef64fe940710c91eae6c038f690c98cbf962",
+      "reference_threshold": "0.99,0.99,0.99,0.99",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P3",
+      "raw_graph_sha256": "368c4fb886cb29f30c009e98f01b1b7616acfe39daffb24c111e82914cffc0e4",
+      "reference_threshold": "0.98,0.98,0.98,0.98",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P3.5",
+      "raw_graph_sha256": "ae1bcad366bd1f43f9c6eb59c552029c6cc91029dcd73673424907eb60fe7c6d",
+      "reference_threshold": "0.98,0.98,0.98,0.98",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P4",
+      "raw_graph_sha256": "8882074d43bed9ee38827e6e77665ccd8de889f7bb77179c639ae7182d534e8d",
+      "reference_threshold": "0.97,0.97,0.97,0.97",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P4.5",
+      "raw_graph_sha256": "fca1bea01ee5a48837feaf09d34fa164bd05c33ddb92548b1eabdb9d52c4d04b",
+      "reference_threshold": "0.97,0.97,0.97,0.97",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P5",
+      "raw_graph_sha256": "bbc686662b548a9ce6e47082896c10bf8918c154d960ed240291d0a20a67051a",
+      "reference_threshold": "0.95,0.95,0.95,0.95",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    },
+    {
+      "id": "P5.5",
+      "raw_graph_sha256": "c1d7a15b86f51d10bc72dd1d78f7a153df9a49781b7013746914c507f6c77903",
+      "reference_threshold": "0.95,0.95,0.95,0.95",
+      "stage_count": 7,
+      "historical_scope": "simulated_quality_not_measured"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "8K",
+      "canvas_px": [
+        7680,
+        4320
+      ],
+      "criterion": "Microtextura más natural y estable que el mejor candidato inferior viable; sin detalle inventado ni parpadeo. En panel 4K, la ventaja debe verse después del remuestreo."
+    },
+    {
+      "id": "6K",
+      "canvas_px": [
+        5760,
+        3240
+      ],
+      "criterion": "Mejor separación de piel, césped y bordes finos que la alternativa viable; sin halos ni pérdida durante paneos. La ventaja debe verse en el panel final."
+    },
+    {
+      "id": "4K",
+      "canvas_px": [
+        3840,
+        2160
+      ],
+      "criterion": "Marcadores y contornos más legibles a distancia habitual; mejores degradados sin sobreenfoque, halos ni bandas añadidas."
+    },
+    {
+      "id": "1440p",
+      "canvas_px": [
+        2560,
+        1440
+      ],
+      "criterion": "Menos bloques, ruido de compresión o bandas; la trama del césped y el movimiento conservan detalle, sin estelas añadidas."
+    },
+    {
+      "id": "1080p",
+      "canvas_px": [
+        1920,
+        1080
+      ],
+      "criterion": "Rostros, subtítulos y texto más claros que la fuente; sin piel plástica, contornos dobles ni bloques realzados."
+    }
+  ],
+  "matrix": [
+    {
+      "profile_id": "P0",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0.5",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0.5",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0.5",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0.5",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P0.5",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1.5",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1.5",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1.5",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1.5",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P1.5",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2.5",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2.5",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2.5",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2.5",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P2.5",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3.5",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3.5",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3.5",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3.5",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P3.5",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4.5",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4.5",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4.5",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4.5",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P4.5",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5.5",
+      "target": "8K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5.5",
+      "target": "6K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5.5",
+      "target": "4K",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5.5",
+      "target": "1440p",
+      "state": "NOT_VERIFIED"
+    },
+    {
+      "profile_id": "P5.5",
+      "target": "1080p",
+      "state": "NOT_VERIFIED"
+    }
+  ],
+  "routes": [
+    {
+      "max_short_side": 1080,
+      "targets": [
+        [
+          3840,
+          2160
+        ],
+        [
+          2560,
+          1440
+        ],
+        [
+          1920,
+          1080
+        ]
+      ]
+    },
+    {
+      "max_short_side": 1440,
+      "targets": [
+        [
+          5760,
+          3240
+        ],
+        [
+          3840,
+          2160
+        ]
+      ]
+    },
+    {
+      "max_short_side": 2160,
+      "targets": [
+        [
+          7680,
+          4320
+        ],
+        [
+          5760,
+          3240
+        ]
+      ]
+    }
+  ],
+  "above_2160": "evaluate_8k_only_if_strict_upscale",
+  "required": {
+    "synthetic_reconstruction_required": true,
+    "never_downscale_source": true,
+    "preserve_aspect": true,
+    "no_reencode": true,
+    "no_display_mode_change": true,
+    "max_additional_drops": 0,
+    "max_additional_freezes": 0,
+    "max_additional_underruns": 0,
+    "max_additional_interruptions": 0
+  },
+  "acceptance": {
+    "quality": {
+      "luma_overshoot_max_pct": 2,
+      "chroma_overshoot_max_pct": 2,
+      "contour_rms_max_px": 0.5,
+      "added_grain": 0,
+      "chroma_sharpen": 0,
+      "added_flicker": 0
+    },
+    "continuity": {
+      "source_fps_preserved": true,
+      "additional_drops": 0,
+      "additional_underruns": 0,
+      "integer_multiple_tolerance_hz": 0.02,
+      "min_throughput_ratio": 1.3,
+      "soak_seconds": 7200,
+      "min_zap_cycles": 20,
+      "max_post_zap_ms": 10000
+    },
+    "additional_segment_replays": 0
+  },
+  "scot": {
+    "pilot_windows": 3,
+    "window_seconds": 10,
+    "osd_state": 2,
+    "osd_age_max_ms": 500,
+    "server_age_strictly_less_ms": 60,
+    "server_min_capture_fps": 25,
+    "sample_age_max_ms": 2000,
+    "analysis_p95_max_ms": 30,
+    "min_frames_for_analysis_budget": 10,
+    "buffer_publication_and_callback_max_age_ms": 2000,
+    "osd_buffer_min_ms": 3000,
+    "invalid_reasons": [
+      "SCOT_STALE",
+      "SCOT_NO_NEW_FRAMES",
+      "SCOT_UI_ONLY",
+      "SCOT_VIDEO_LAYER_UNKNOWN",
+      "SCOT_DARK_OR_UNAVAILABLE",
+      "HDMI_MODE_CHANGED",
+      "HDMI_MODE_MISMATCH",
+      "SESSION_BINDING_MISSING",
+      "SESSION_EPOCH_CHANGED",
+      "CLOCK_DOMAIN_UNKNOWN",
+      "SCOT_BUDGET_FAIL",
+      "CONTINUITY_REGRESSION"
+    ],
+    "identity_required": true,
+    "no_pixels_uploaded": true,
+    "continuity_baseline_required": true
+  },
+  "notes": [
+    "Original inputs identified by hashes; public repo stores normalized normative extract, not private attachments or media.",
+    "All 60 matrix cells are acceptance requirements, not results. Only eligible strict upscales are evaluated; remaining candidates may be not applicable.",
+    "Reference graph bytes remain preserved; normalize supported FFmpeg syntax at compile time only. No change to runtime actuation or protected content."
+  ]
+}
