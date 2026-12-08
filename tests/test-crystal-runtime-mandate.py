@@ -1,7 +1,7 @@
 import hashlib,json,pathlib,sys,unittest,tempfile
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"server"))
-from crystal_runtime_mandate import plan,POLICY,estimate_bytes
+from crystal_runtime_mandate import plan,POLICY,estimate_bytes,hud_preview
 from ara_feedback import Feedback
 from omega_renderer import Controller
 import uuid
@@ -59,6 +59,38 @@ class RuntimeMandate(unittest.TestCase):
             reply=fb.ingest(q)
             r=reply["effective_policy"]["crystal_upscale_plan"]
             self.assertEqual(r["state"],"SOURCE_UNKNOWN")
+            self.assertEqual(reply["action"],"hold_native")
+            self.assertLess(len(json.dumps(reply)),32768)
+    def test_hud_preview_not_decoded_source(self):
+        from source_intelligence import describe
+        q={"sample_age_ms":20,"ott_hud_age_ms":15,"ott_hud_epoch":1,"ott_hud_height":2160,
+           "ott_hud_nominal_fps":50,"ott_hud_interlaced":0,"display_hz":50}
+        r=hud_preview(describe(q),True)
+        self.assertEqual(r["state"],"CONDITIONAL_CANDIDATES")
+        self.assertEqual(r["ordered_canvas_candidates"],[[7680,4320],[5760,3240]])
+        self.assertFalse(r["decoded_geometry_verified"])
+        self.assertFalse(r["profile_assigned"])
+        self.assertFalse(r["apply_authorized"])
+        self.assertIsNone(r["active_target"])
+        q["ott_hud_age_ms"]=3000
+        self.assertEqual(hud_preview(describe(q),True)["state"],"HUD_UNAVAILABLE")
+        q["ott_hud_age_ms"]=0;q["ott_hud_interlaced"]=1
+        self.assertEqual(hud_preview(describe(q),True)["state"],"INTERLACED_OR_UNKNOWN")
+        q["ott_hud_interlaced"]=0
+        self.assertEqual(hud_preview(describe(q),False)["state"],"HUD_UNAVAILABLE")
+    def test_ara_hud_never_promoted_to_geometry(self):
+        index=json.loads((ROOT/"server/APE-Fusion-Premium-OTT-API.json").read_bytes())["_meta"]["ott_navigator_api"]["runtime_contract"]["profile_index"]
+        with tempfile.TemporaryDirectory() as d:
+            fb=Feedback(index,pathlib.Path(d)/"receipt.json")
+            q={"session_id":str(uuid.uuid4()),"seq":1,"phase":"native","profile_id":None,"ack":None,
+               "observations":{"playing":True,"fixture":False,"sample_age_ms":0,"display_width":3840,"display_height":2160,"display_hz":50,
+                "ott_hud_epoch":1,"ott_hud_height":2160,"ott_hud_nominal_fps":50,"ott_hud_interlaced":0,"ott_hud_age_ms":10}}
+            reply=fb.ingest(q)
+            r=reply["effective_policy"]["crystal_upscale_plan"]
+            self.assertEqual(r["state"],"SOURCE_UNKNOWN")
+            self.assertIsNone(r["source_px"])
+            self.assertEqual(r["hud_preview"]["ordered_canvas_candidates"],[[7680,4320],[5760,3240]])
+            self.assertIsNone(r["active_target"])
             self.assertEqual(reply["action"],"hold_native")
             self.assertLess(len(json.dumps(reply)),32768)
     def test_omega_response_separate_scope(self):

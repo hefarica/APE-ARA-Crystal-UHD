@@ -29,6 +29,28 @@ def geometry(w,h,cw,ch):
 def estimate_bytes(w,h,ow,oh,bpp=4):
     return math.ceil((w*h+2*ow*oh)*bpp*1.125)+16*1024*1024
 
+def hud_preview(source_intelligence,playing):
+    """Fresh OTT label can guide conditional planning, never certify source or pixels."""
+    out={"schema":"ape.crystal.upscale.hud-preview/1",
+         "scope":"conditional_ott_hud_not_decoded_geometry",
+         "state":"HUD_UNAVAILABLE","source_height_label":None,
+         "nominal_fps_label":None,"ordered_canvas_candidates":[],
+         "decoded_geometry_verified":False,"profile_assigned":False,
+         "active_target":None,"apply_authorized":False}
+    if not playing or not isinstance(source_intelligence,dict):return out
+    hud=source_intelligence.get("hud")
+    if not isinstance(hud,dict) or hud.get("scope")!="ott_visible_hud_label_not_decoder_measurement":return out
+    h=hud.get("height_label")
+    if type(h) is not int or not 100<=h<=4320 or not finite(hud.get("age_ms"),0,3000):return out
+    if hud.get("interlaced_label") is not False:
+        out["state"]="INTERLACED_OR_UNKNOWN";return out
+    out["source_height_label"]=h
+    if finite(hud.get("nominal_fps_label"),1,240):out["nominal_fps_label"]=hud["nominal_fps_label"]
+    targets=next((x["targets"] for x in POLICY["source_height_routes"] if h<=x["max_short_side"]),[[7680,4320]])
+    out["ordered_canvas_candidates"]=[list(px) for px in targets if px[1]>h]
+    out["state"]="CONDITIONAL_CANDIDATES" if out["ordered_canvas_candidates"] else "NO_LARGER_LABEL_TARGET"
+    return out
+
 def plan(w,h,fps,age,profile,scope,playing=False,hdr=None):
     if scope not in ("ott_companion_observation","owned_external_renderer","synthetic_fixture"):
         raise ValueError("scope")

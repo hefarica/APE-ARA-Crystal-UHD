@@ -8,7 +8,7 @@ from rea_native_plan import evaluate_rea
 from scot_observation import FIELDS as SCOT_FIELDS,summarize as summarize_scot
 from crystal_fidelity import load as load_fidelity,resolve as resolve_fidelity
 from live_acceptance import evaluate as evaluate_live_acceptance
-from crystal_runtime_mandate import plan as plan_crystal_upscale
+from crystal_runtime_mandate import plan as plan_crystal_upscale, hud_preview as preview_crystal_hud
 from equivalent_uhd import resolve as resolve_equivalent_uhd
 from adaptive_quality import detect as detect_adaptive_quality
 from adaptive_observer import issue as issue_observer, receipt as observer_receipt
@@ -135,6 +135,8 @@ class Feedback:
   effective['adaptive_quality']['observer_control']=observer_command
   effective['adaptive_quality']['observer_receipt']=observer_receipt(o,ack,old,now)
   effective['source_intelligence']=describe_source(o,self.index,self.fidelity)
+  if effective['control_scope']=='ott_companion_observation':
+   effective['crystal_upscale_plan']['hud_preview']=preview_crystal_hud(effective['source_intelligence'],o.get('playing') is True)
   effective['neural']=neural_advice(o,effective['source_intelligence'])
   effective['native_perceptual_4k']=native_perceptual_advice(o,effective['source_intelligence'],effective['codec_policy'])
   self.counts['samples']+=1;self.counts['fixture_samples' if o.get('fixture') is True else 'live_samples']+=1;self.counts['directives']+=1
