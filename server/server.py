@@ -10,6 +10,7 @@ from ara_feedback import Feedback
 from codec_hardware import plan_variants
 from release_bridge import handle as unified_release
 from omega_renderer import Controller as OmegaController
+from aure_api import API as AureAPI
 from urllib.parse import urlsplit
 
 os.umask(0o077)
@@ -53,6 +54,14 @@ if OMEGA_TOKEN and (not re.fullmatch(r'[A-Za-z0-9_-]{32,128}',OMEGA_TOKEN) or OM
     raise SystemExit('Invalid or reused OMEGA credential')
 OMEGA_LOCK=threading.Lock()
 OMEGA=OmegaController(allow_live=os.environ.get('APE_OMEGA_ALLOW_LIVE')=='1')
+AURE_TOKEN_FILE=Path(os.environ.get('APE_AURE_TOKEN_FILE','/etc/ape-ott-aure-device.token'))
+AURE_TOKEN=os.environ.get('APE_AURE_TOKEN','')
+if not AURE_TOKEN:
+    try:AURE_TOKEN=AURE_TOKEN_FILE.read_text().strip()
+    except FileNotFoundError:AURE_TOKEN=''
+if AURE_TOKEN and (not re.fullmatch(r'[A-Za-z0-9_-]{32,128}',AURE_TOKEN) or AURE_TOKEN in (W,R,A,ARA_TOKEN,OMEGA_TOKEN)):
+    raise SystemExit('Invalid or reused AURE credential')
+AURE=AureAPI(ROOT,AURE_TOKEN,os.environ.get('APE_AURE_KEYS_FILE','/etc/ape-ott-aure-keys.json'))
 
 
 WRITE_LOCK=threading.Lock()
@@ -93,6 +102,8 @@ class Handler(BaseHTTPRequestHandler):
         return u.path[len('/ape/ott/'):].split('/')
     def auth(self,p,expected):return len(p)>=2 and hmac.compare_digest(p[1].encode(),expected.encode())
     def do_POST(self):
+        if self.path in ('/ape/ott/aure-reconcile','/ape/ott/aure-heartbeat'):
+            return AURE.post(self,self.path.rsplit('/',1)[1])
         if self.path=='/ape/ott/omega-renderer':
             if not OMEGA_TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+OMEGA_TOKEN):
                 return self.reply(404,b'Not found')
@@ -104,7 +115,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 body=self.rfile.read(n)
                 if len(body)!=n:return self.reply(400,b'Incomplete observation')
-                with OMEGA_LOCK:result=OMEGA.handle(json.loads(body))
+                sample=json.loads(body)
+                with OMEGA_LOCK:result=OMEGA.handle(sample)
+                AURE.registry.record('omega',sample['session'],result,sample['observation'])
                 print('OMEGA_RECEIPT '+json.dumps({k:result[k] for k in
                     ('session','seq','profile','action','previous_ack_accepted','previous_ack_result','fixture','runtime_scope')},
                     separators=(',',':')),flush=True)
@@ -121,7 +134,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 body=self.rfile.read(n)
                 if len(body)!=n:return self.reply(400,b'Incomplete observation')
-                with ARA_LOCK:result=ARA.ingest(json.loads(body))
+                sample=json.loads(body)
+                with ARA_LOCK:result=ARA.ingest(sample)
+                AURE.registry.record('ara',sample['session_id'],result,sample['observations'])
                 return self.json(200,result)
             except RuntimeError:return self.reply(409,b'Stale observation')
             except (ValueError,TypeError,RecursionError,TimeoutError):return self.reply(400,b'Invalid observation')
@@ -162,6 +177,7 @@ class Handler(BaseHTTPRequestHandler):
                 if len(body)!=n:return self.reply(400,b'Incomplete telemetry')
                 sample=json.loads(body)
                 with LIVE_LOCK: result=GOVERNOR.ingest(sample)
+                AURE.registry.record('runtime',sample['session_id'],result,{})
                 return self.json(200,result)
             except RuntimeError:return self.reply(409,b'Stale sample')
             except (ValueError,TypeError,RecursionError,TimeoutError):return self.reply(400,b'Invalid telemetry')
@@ -204,6 +220,7 @@ class Handler(BaseHTTPRequestHandler):
             if stage is not None:shutil.rmtree(stage,ignore_errors=True)
             if pointer_tmp is not None:pointer_tmp.unlink(missing_ok=True)
             # A committed but unpublished version remains recoverable; never delete it automatically.
+        AURE.legacy('backup')
         self.reply(200,b'OK')
     def do_GET(self):
         # Public, minimal readiness only: no account, backup, profile or session data.
@@ -211,10 +228,13 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/ape/ott/osd-health':
             return self.json(200,{'schema':'ape.ott.osd.health/1','ready':True,'playback_verified':False})
         p=self.parts()
+        if AURE.get(self,p):return
         if unified_release(self,p,ROOT,ARA_TOKEN):return
         if len(p) not in (2,3) or not self.auth(p,R):return self.reply(404,b'Not found')
         try:
-            if len(p)==2 and p[0]=='config':return self.reply(200,RAW,'application/json; charset=utf-8')
+            if len(p)==2 and p[0]=='config':
+                AURE.legacy('config')
+                return self.reply(200,RAW,'application/json; charset=utf-8')
             if len(p)==2 and p[0]=='visual-config':
                 from neural_registry import visual_config
                 return self.json(200,visual_config(hashlib.sha256(RAW).hexdigest(),INTEGRATION['runtime_contract']['profile_index']))
@@ -231,6 +251,7 @@ class Handler(BaseHTTPRequestHandler):
             if v is None or not ID.fullmatch(v) or not (VERS/v/'backup.nav').is_file():return self.reply(404,b'No native backup available')
             body=(VERS/v/'backup.nav').read_bytes(); info=meta(v)
             if len(body)!=info['size_bytes'] or not hmac.compare_digest(hashlib.sha256(body).hexdigest(),info['sha256']):return self.reply(500,b'Integrity failure; restore refused')
+            AURE.legacy('restore')
             return self.reply(200,body,'text/plain; charset=utf-8')
         except (OSError,ValueError,KeyError):return self.reply(500,b'Storage or integrity failure')
 

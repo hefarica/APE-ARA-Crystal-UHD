@@ -1,0 +1,8 @@
+[Unit]
+Description=APE AURE reconciliation and connectivity health
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ape-aure-ci --timer
+TimeoutStartSec=420

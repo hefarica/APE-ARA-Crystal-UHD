@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+ <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+ <queries>
+  <package android:name="com.ape.crystalagent"/><package android:name="com.ape.liveosd"/>
+  <package android:name="com.ape.rendererlab"/><package android:name="com.ape.aure"/>
+  <package android:name="studio.scillarium.ottnavigator"/><package android:name="org.videolan.vlc"/>
+  <package android:name="is.xyz.mpv"/><package android:name="org.xbmc.kodi"/><package android:name="ar.tvplayer.tv"/>
+ </queries>
+ <application android:label="APE AURE" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
+  <activity android:name=".MainActivity" android:exported="true">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <service android:name=".ConnectivityService" android:exported="false" android:foregroundServiceType="dataSync"/>
+  <provider android:name=".VerifiedApkProvider" android:authorities="com.ape.aure.updates" android:exported="false" android:grantUriPermissions="true">
+  </provider>
+ </application>
+</manifest>

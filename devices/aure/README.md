@@ -1,0 +1,18 @@
+# APE AURE 1.1 — Connectivity and reconciliation
+
+The separate signed Android application monitors authorized APE-owned devices and packages. It uses a user-visible foreground service, authenticated HTTPS heartbeats approximately every 5 seconds after a successful receipt (backoff on failure), and refreshes full local APK hashes every 60 seconds or on explicit request. It records device installation UUID, hardware/model, Android API/ABI, network type and validation, HDMI mode, available RAM, thermal state, previous measured HTTPS RTT, installed APK SHA-256, signing certificate and version. No provider URLs, credentials, video or screenshots are reported. Device identity and measurements are device-reported, not hardware attestation.
+
+The topology distinguishes ONLINE (<=20s), STALE (<=90s) and OFFLINE, actual server health, installed components, and unbound authenticated legacy ARA/OMEGA/runtime sessions. An installed APK is not proof of playback or optical quality. Old ARA/SCOT providers explicitly allow only the corresponding companion; AURE does not bypass those boundaries. Legacy sessions have no reliable device UUID, so the dashboard does not join them by IP address or falsely assign them to a registered device.
+
+API routes:
+- POST /ape/ott/aure-reconcile: validated inventory, differential plan, fixed coalesced request marker.
+- POST /ape/ott/aure-heartbeat: device telemetry, sequence-bound receipt and topology.
+- GET /ape/ott/aure-topology: authorized registry and VPS status.
+- GET /ape/ott/aure-manifest: desired APK metadata and integrity receipt.
+- GET /ape/ott/aure-apk/{unified,osd,omega,aure}: privately hosted exact signed artifact, checked before transfer.
+
+Dedicated AURE owner credential has full dashboard scope; optional per-installation token digests map to device IDs in /etc/ape-ott-aure-keys.json. Do not reuse the legacy URL tokens. Credentials are entered privately and encrypted in Android Keystore. Debug bootstrap is for explicitly authorized ADB testing, not unattended production enrollment. Android installation still requires authorization and package/signature checks. OMEGA remains opt-in preview; third-party players are never replaced.
+
+GitHub main is authoritative. config/APE-System-Policy.json pins the four signed APKs; the CI workflow derives the complete file manifest from a Git archive. The VPS reconciliation checks managed API and GRAIN-X files against that exact tree, validates the private master using the preexisting normalized binding, verifies private APK hashes and service readiness, and inventories runtime dependencies. API files are replaced only on drift with backup/rollback. GRAIN-X uses its existing restricted installer only when its managed tree differs. Existing native backup/config/restore semantics are preserved. A successful authenticated native backup/config/restore or nonconverged AURE inventory coalesces a local queue marker; the VPS timer processes it. GitHub Actions independently reconciles on official main push, manual trigger and scheduled checks. No privileged command is constructed from a device request. A direct per-request GitHub workflow dispatch is not configured; it would require an additional narrowly scoped GitHub App credential.
+
+The current test APK is built with the existing official signing certificate in the authorized local Android environment. Source and hashes are public; binary distribution remains private. Signed artifacts for future changes must be built and staged out of band before a new pinned manifest can converge. This is not an assertion that all players expose a processing actuator or that their audiovisual outputs are identical.

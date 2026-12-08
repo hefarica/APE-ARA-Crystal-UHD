@@ -1,0 +1,83 @@
+{
+  "schema": "ape.aure.policy/1",
+  "revision": "2026-12-08.1",
+  "goal": {
+    "source_locked": true,
+    "reencode": false,
+    "profiles": 12,
+    "reference_stages": 84,
+    "exact_optical_equivalence_claimed": false,
+    "adapters": [
+      "ott",
+      "vlc",
+      "mpv",
+      "kodi",
+      "tivimate",
+      "generic"
+    ],
+    "policy": "native continuity first; capability-aware, measured actuation only"
+  },
+  "packages": {
+    "unified": {
+      "package": "com.ape.crystalagent",
+      "version_code": 689,
+      "version_name": "3.13.2-grain-x-689",
+      "sha256": "ee6e922647a765d43ff6cbc1efe92268efa07189c51875cfb22358bfcf961bf6",
+      "size": 48800852,
+      "signer_sha256": "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+      "min_sdk": 26,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "channel": "stable",
+      "publication": "pinned"
+    },
+    "osd": {
+      "package": "com.ape.liveosd",
+      "version_code": 8,
+      "version_name": "2.6-live-capacity",
+      "sha256": "651d0159d196d5ad87f2ba3ed477b88150a6277851b0278fb5a16cea7b885589",
+      "size": 33250,
+      "signer_sha256": "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+      "min_sdk": 26,
+      "abis": [],
+      "channel": "stable",
+      "publication": "pinned"
+    },
+    "omega": {
+      "package": "com.ape.rendererlab",
+      "version_code": 5,
+      "version_name": "2.3-omega",
+      "sha256": "e43e9b2ab131cb601f4366fccab7e6244e410bbe5c493530fa777d540b11a60c",
+      "size": 24698281,
+      "signer_sha256": "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+      "min_sdk": 26,
+      "abis": [],
+      "channel": "preview",
+      "publication": "pinned"
+    },
+    "aure": {
+      "package": "com.ape.aure",
+      "version_code": 2,
+      "version_name": "1.1-connectivity",
+      "sha256": "0128266b01071b64c38c2af1d22423b770a0c7ec2d85fcfa962573fe0558e265",
+      "size": 38742,
+      "signer_sha256": "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+      "min_sdk": 23,
+      "abis": [],
+      "channel": "stable",
+      "publication": "pinned"
+    }
+  },
+  "ownership": {
+    "scope": "APE-owned components only",
+    "third_party_players": "inventory only; update via vendor",
+    "binary_distribution": "private authenticated VPS",
+    "apk_builds": "pinned verified artifacts; AURE test/debug build",
+    "identity": "random installation UUID, device-reported; not hardware attestation",
+    "unbound_legacy_sessions": "never infer binding from IP"
+  }
+}

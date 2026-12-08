@@ -1,0 +1,64 @@
+name: APE universal reconciliation and connectivity
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: ape-aure-reconciliation
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate manifest and reconciliation invariants
+        run: |
+          set -euo pipefail
+          PYTHONPATH=server python tests/test-aure.py
+          python tools/audit/verify-all.py
+          bash -n tools/aure/vps-launcher.sh
+          mkdir -p "$RUNNER_TEMP/aure-tree" release-aure
+          git archive "$GITHUB_SHA" | tar -xf - -C "$RUNNER_TEMP/aure-tree"
+          python tools/aure/build_manifest.py "$RUNNER_TEMP/aure-tree" "$GITHUB_SHA" release-aure/APE-System-Manifest.json
+          (cd release-aure && sha256sum APE-System-Manifest.json > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ape-system-manifest
+          path: release-aure/
+  reconcile:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AURE_DEPLOY_KEY: ${{ secrets.AURE_DEPLOY_KEY }}
+      AURE_VPS_HOST: ${{ secrets.AURE_VPS_HOST }}
+      AURE_KNOWN_HOSTS: ${{ secrets.AURE_KNOWN_HOSTS }}
+    steps:
+      - name: Reconcile trusted main on the existing APE VPS
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = hefarica/APE-ARA-Crystal-UHD
+          test -n "$AURE_DEPLOY_KEY" && test -n "$AURE_VPS_HOST" && test -n "$AURE_KNOWN_HOSTS"
+          install -d -m 0700 ~/.ssh
+          printf '%s\n' "$AURE_DEPLOY_KEY" > ~/.ssh/aure
+          printf '%s\n' "$AURE_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 0600 ~/.ssh/aure
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes -i ~/.ssh/aure "root@$AURE_VPS_HOST" "reconcile-aure $GITHUB_SHA" | tee aure-vps-receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ape-vps-reconciliation-receipt
+          path: aure-vps-receipt.json
+          if-no-files-found: ignore

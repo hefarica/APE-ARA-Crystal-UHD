@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'com.ape.aure'
+ compileSdk 34
+ defaultConfig { applicationId 'com.ape.aure'; minSdk 23; targetSdk 34; versionCode 2; versionName '1.1-connectivity' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
