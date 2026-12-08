@@ -1,0 +1,106 @@
+{
+  "schema": "ape.unified.integration.source/1",
+  "base_apk_sha256": "ee6e922647a765d43ff6cbc1efe92268efa07189c51875cfb22358bfcf961bf6",
+  "base_version_code": 689,
+  "candidate_version_code": 690,
+  "fixture_sha256": "b1e8cea5a00ed6354a6f6454ccb6fee1f9cc8e2e4fc038603182f849b0be4c8d",
+  "media3": "1.3.1",
+  "changed_files": {
+    "app/build.gradle.kts": {
+      "base_normalized_sha256": "301fd0fe2e6b69c0e4148b265008ffa7be7d8373f54a083ae85683e6dbffeb8e",
+      "result_sha256": "4726888eeccf35231ad037aceb1497b3602ee4a88e3b72932bcbe35afba920a0"
+    },
+    "app/src/main/AndroidManifest.xml": {
+      "base_normalized_sha256": "1523acaba71f675d5670f1584afcd0003fada8111bc8f07e7cf7385e265d4418",
+      "result_sha256": "e0e52444c57d74780b97819ccfe13ab5b22d959c7a36f0c9d5cdde7310abb26f"
+    },
+    "app/src/main/java/com/ape/aure/VerifiedApkProvider.java": {
+      "base_normalized_sha256": "a515ce398c65c0ea6de48d5552389cd9ecd537ce99785516c7c15854c63c44ac",
+      "result_sha256": "94dfa6c55f0c66db019be584b70a880a1c44853205e177b0a4cae784a2e050da"
+    },
+    "app/src/main/java/com/ape/aure/AureTransport.java": {
+      "base_normalized_sha256": "9ebb41a8ee94865a44f70b17222f85dbb2b2cbebff4d97b4ed7be5dc324fe37d",
+      "result_sha256": "e2a45f96de3145b96f61cc25968c52eb321292ca84a7840370ee4d3d7d41fe68"
+    },
+    "app/src/main/java/com/ape/aure/MainActivity.java": {
+      "base_normalized_sha256": "48cc9241925f7ff8111874e7f4ad8d805281a21e7d44f0f19fd955f5bcf7cb69",
+      "result_sha256": "5fb2d6ac725d565d0d2ab39b1e43eabaf40081c871103f2501935eb4aa6ba6f9"
+    },
+    "app/src/main/java/com/ape/aure/TopologyView.java": {
+      "base_normalized_sha256": "be5d14f7a8407b2cf45f539d9caea610023bba70a559fd9c2c03c3e1bb6ad43d",
+      "result_sha256": "7cb31ea75c4fef67d22245bf67fc21ad98df02c3e49baa9526322d8bf2638e26"
+    },
+    "app/src/main/java/com/ape/rendererlab/OmegaActivity.java": {
+      "base_normalized_sha256": "6157f1b98e687f4c8fb256a341f2404224151e76b587e0b7cb26fe6c29d07ec7",
+      "result_sha256": "b71388aec1bb1d2d9ff79b803a26aadb45f20443c62bc131fd3e22eed9eb3feb"
+    },
+    "app/src/main/java/com/ape/rendererlab/OmegaConfigActivity.java": {
+      "base_normalized_sha256": "250956324b07a56f9b38da288c17d37a49e0f22e238a527da068d221597681d9",
+      "result_sha256": "c3239cde3bbaefe3e7fd85d4fa6d6ec1d36cd4b97a5bba1b0de492e6657c33ae"
+    },
+    "app/src/main/java/com/ape/crystalagent/OttCompanionActivity.kt": {
+      "base_normalized_sha256": "bf658c1eb762b2acea246e119193c656f034fc45070aaa2d6385169c58a3e15c",
+      "result_sha256": "445bd4cd470e584533a4db388a227994545c16f7d4e2baa0d897baa7bcdd58fc"
+    },
+    "app/src/main/java/com/ape/crystalagent/OttCompanionMonitor.kt": {
+      "base_normalized_sha256": "fafe1340bee3a77f9292ce2870ba8c1eddc036cea78681d2c57283d07b987346",
+      "result_sha256": "ae817d07b5a802a021758d38c7b44bdfe50841aa8592d4f4b3ea20eacc6d9e84"
+    },
+    "app/src/main/java/com/ape/liveosd/ScotStatus.java": {
+      "base_normalized_sha256": "1aeb093b9588431cbd732d90d66aec91a7bf3e3c976c53df417f7d4765acd623",
+      "result_sha256": "8f991408f841901a424c6c0ee0e2269354d4542372769bc9b5dc432d48af59d1"
+    },
+    "app/src/main/java/com/ape/crystalagent/ScotObservationBridge.kt": {
+      "base_normalized_sha256": "9902597cb197c9e4a1de0d7f9f4a23a00df8a2d50e8eda2c009a78400825cedf",
+      "result_sha256": "98f347f94d6f5bd7c3ff96c411438e193dcf38afd0b2db6bfafbbfa4b1687721"
+    },
+    "app/src/main/java/com/ape/liveosd/ScotCompatibility.java": {
+      "base_normalized_sha256": "6b7a3d6236cefe62934ffcca4c29e51749a359cb6cd9f0b84040b703f47b9588",
+      "result_sha256": "d93cbb4f5ad3cb6c0932fb091418f1f0ad18c9ebbacd630233566d3bad1df955"
+    },
+    "app/src/main/java/com/ape/liveosd/MainActivity.java": {
+      "base_normalized_sha256": "7abc5836861024f7e44369d8c48899a0941ee30b363deb4c790206ec3dc2b374",
+      "result_sha256": "519489e174ae4aede47e516753d06372f4e4c33c89ba46b33b6071931853a3db"
+    },
+    "shim/build.gradle.kts": {
+      "base_normalized_sha256": "36481d4ebfa6ad1ec90c0df7c9451a5970860453e001c795271553ea0ffc8b92",
+      "result_sha256": "cbcc5fcb9ad05c5e91a48c798989abba4c78cfa51c0ca3f060a516d559937073"
+    },
+    "app/src/main/java/com/ape/crystalagent/GrainXReadback.kt": {
+      "base_normalized_sha256": "56c601fe6e97cfd57ecec593ac2c170d908470d5ebd9086a5f09e33d781a44b5",
+      "result_sha256": "e270594392684bf2475034209690b2f8f657a6c61afa588b388941a3d7477938"
+    },
+    "app/src/main/java/com/ape/aure/ConnectivityService.java": {
+      "base_normalized_sha256": "89e54dcde330364abe57aece29cfc454bf4fbfb474f37ea8ff7dddd2fd6de515",
+      "result_sha256": "7041702506209545876c638734dd4f23e0eabd5edbfd8ccbac403dc20d7eb69a"
+    }
+  },
+  "added_files": {
+    "app/src/main/java/com/ape/aure/AureTransport.java": "9ebb41a8ee94865a44f70b17222f85dbb2b2cbebff4d97b4ed7be5dc324fe37d",
+    "app/src/main/java/com/ape/aure/ConnectivityService.java": "89e54dcde330364abe57aece29cfc454bf4fbfb474f37ea8ff7dddd2fd6de515",
+    "app/src/main/java/com/ape/aure/MainActivity.java": "48cc9241925f7ff8111874e7f4ad8d805281a21e7d44f0f19fd955f5bcf7cb69",
+    "app/src/main/java/com/ape/aure/TopologyView.java": "be5d14f7a8407b2cf45f539d9caea610023bba70a559fd9c2c03c3e1bb6ad43d",
+    "app/src/main/java/com/ape/aure/VerifiedApkProvider.java": "a515ce398c65c0ea6de48d5552389cd9ecd537ce99785516c7c15854c63c44ac",
+    "app/src/main/java/com/ape/rendererlab/OmegaActivity.java": "6157f1b98e687f4c8fb256a341f2404224151e76b587e0b7cb26fe6c29d07ec7",
+    "app/src/main/java/com/ape/rendererlab/OmegaConfigActivity.java": "250956324b07a56f9b38da288c17d37a49e0f22e238a527da068d221597681d9",
+    "app/src/main/java/com/ape/rendererlab/ProbeActivity.java": "ada0cdc6adcfbb93f9601caaea1f2b33cbde03875ca6e3e633fec4c5aca3fe21",
+    "app/src/main/res/layout/omega_player.xml": "d23f698b0f4243e0d8abc333dde600df44d587ad5c3470d508bb4ac6dde93d12",
+    "app/src/main/assets/synthetic.mp4": "b1e8cea5a00ed6354a6f6454ccb6fee1f9cc8e2e4fc038603182f849b0be4c8d",
+    "shim/src/main/kotlin/dev/venice/ottshim/AbrPolicy.kt": "e3e146a4f74f75ed3bdcc68bbce1e213761cc05e094c22fc97742a95324d9569",
+    "shim/src/main/kotlin/dev/venice/ottshim/ApiCrystalBridge.kt": "5a16755ee869605bbb6b3b7bb9cb18d7c77e4eb858f999aa1bd9bfc0939a515c",
+    "shim/src/main/kotlin/dev/venice/ottshim/CanaryWire.kt": "cf806e95155c52797c5dfcf24bf4d29c335efbd0f9e4bc922d5b9b5c70178bfa",
+    "shim/src/main/kotlin/dev/venice/ottshim/Log.kt": "1a45e62239d2ae89130a59031c7bee390f2061a54ca4de1319b12188959b481c",
+    "shim/src/main/kotlin/dev/venice/ottshim/LoopbackProxy.kt": "b51e0a9bf57c3a3950b603ebcb2ca3737870db20edb1176a1817c1915c0138f6",
+    "shim/src/main/kotlin/dev/venice/ottshim/MainActivity.kt": "3871de45fa1e51c9c2a7fbd5ec817450a9cd888704c10f3fa9f7507195d648c1",
+    "shim/src/main/kotlin/dev/venice/ottshim/ProxyService.kt": "a9ee3e7882df3a1a6abdf4ed8bce999286fa3bda10e18ec5a1319b50ca06a1f8",
+    "shim/src/main/kotlin/dev/venice/ottshim/QoeContractTap.kt": "cf839fab347dfa0b7bbfb7877c4618f64f66cb89a80a657d249ddbf35e1da4e8",
+    "shim/src/main/kotlin/dev/venice/ottshim/QoeEngine.kt": "adfc6ed737f91842afb92241d85add2cc5d90217779815487d8e92e39b00df12",
+    "shim/src/main/kotlin/dev/venice/ottshim/QoeSources.kt": "0f3db9535378b1e003b3290c0668d270a25fe31e4c46b0046f2683066b9d3dc5",
+    "shim/src/main/kotlin/dev/venice/ottshim/Rewriter.kt": "de2365fbefb014b395a6a295e546626769d07feb050f4bdeae857f1aa0781d17",
+    "shim/src/main/kotlin/dev/venice/ottshim/SegmentMeter.kt": "d884753332f37d90a923ca410a48e6e744c3618e5fa31d8b5a56cbef9f94e2dd",
+    "shim/src/main/kotlin/dev/venice/ottshim/SessionTap.kt": "1ec0fc2b11317a1179d097d40e129ea1880676d119bbf26c2636f346b6743f9c",
+    "shim/src/main/kotlin/dev/venice/ottshim/ShimOttTap.kt": "abe00ae817a4d0ae188beb7f749321fd36793bcc210034e4d4f055fad6f06620",
+    "shim/src/main/kotlin/dev/venice/ottshim/TokenBucket.kt": "2317db07f516308ae25f32ff1280f282fd8da7cedc03b22a42d14b222255474b"
+  },
+  "no_private_source_published": true
+}

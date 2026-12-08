@@ -102,11 +102,12 @@ class Handler(BaseHTTPRequestHandler):
         return u.path[len('/ape/ott/'):].split('/')
     def auth(self,p,expected):return len(p)>=2 and hmac.compare_digest(p[1].encode(),expected.encode())
     def do_POST(self):
+        if self.path=='/ape/ott/aure-pair':return AURE.pair(self)
         if self.path in ('/ape/ott/aure-reconcile','/ape/ott/aure-heartbeat'):
             return AURE.post(self,self.path.rsplit('/',1)[1])
         if self.path=='/ape/ott/omega-renderer':
-            if not OMEGA_TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),'Bearer '+OMEGA_TOKEN):
-                return self.reply(404,b'Not found')
+            try:device_scope=AURE.device_scope(self,OMEGA_TOKEN)
+            except PermissionError:return self.reply(404,b'Not found')
             if self.headers.get('Transfer-Encoding'):return self.reply(400,b'Content-Length required')
             try:n=int(self.headers.get('Content-Length',''))
             except ValueError:return self.reply(411,b'Content-Length required')
@@ -116,16 +117,21 @@ class Handler(BaseHTTPRequestHandler):
                 body=self.rfile.read(n)
                 if len(body)!=n:return self.reply(400,b'Incomplete observation')
                 sample=json.loads(body)
-                with OMEGA_LOCK:result=OMEGA.handle(sample)
-                AURE.registry.record('omega',sample['session'],result,sample['observation'])
+                with OMEGA_LOCK:
+                    AURE.identity.claim('omega',sample['session'],device_scope)
+                    result=OMEGA.handle(sample)
+                AURE.registry.record('omega',sample['session'],result,sample['observation'],device_scope)
+                if device_scope:result['device_binding']={'device_id':device_scope,'session':sample['session'],'method':'installation_credential'}
                 print('OMEGA_RECEIPT '+json.dumps({k:result[k] for k in
                     ('session','seq','profile','action','previous_ack_accepted','previous_ack_result','fixture','runtime_scope')},
                     separators=(',',':')),flush=True)
                 return self.json(200,result)
+            except PermissionError:return self.reply(403,b'Session scope')
+            except (OSError,RuntimeError):return self.reply(503,b'Binding unavailable')
             except (ValueError,TypeError,KeyError,OverflowError,RecursionError):return self.reply(400,b'Invalid observation')
         if self.path=='/ape/ott/ara-feedback':
-            expected='Bearer '+ARA_TOKEN
-            if not ARA_TOKEN or not hmac.compare_digest(self.headers.get('Authorization',''),expected):return self.reply(404,b'Not found')
+            try:device_scope=AURE.device_scope(self,ARA_TOKEN)
+            except PermissionError:return self.reply(404,b'Not found')
             if self.headers.get('Transfer-Encoding'):return self.reply(400,b'Content-Length required')
             try:n=int(self.headers.get('Content-Length',''))
             except ValueError:return self.reply(411,b'Content-Length required')
@@ -135,9 +141,16 @@ class Handler(BaseHTTPRequestHandler):
                 body=self.rfile.read(n)
                 if len(body)!=n:return self.reply(400,b'Incomplete observation')
                 sample=json.loads(body)
-                with ARA_LOCK:result=ARA.ingest(sample)
-                AURE.registry.record('ara',sample['session_id'],result,sample['observations'])
+                scot=self.headers.get('X-APE-SCOT-Session','')
+                if scot and (not device_scope or not re.fullmatch(r'[a-f0-9]{32}',scot) or not isinstance(sample.get('observations'),dict) or sample['observations'].get('fixture') is not False or type(sample['observations'].get('scot_state')) is not int or not 1<=sample['observations']['scot_state']<=6):return self.reply(400,b'Invalid SCOT binding')
+                with ARA_LOCK:
+                    AURE.identity.claim('ara',sample['session_id'],device_scope)
+                    if scot:AURE.identity.claim('scot',scot,device_scope)
+                    result=ARA.ingest(sample)
+                AURE.registry.record('ara',sample['session_id'],result,sample['observations'],device_scope,scot or None)
+                if device_scope:result['device_binding']={'device_id':device_scope,'session':sample['session_id'],'scot_session':scot or None,'method':'installation_credential'}
                 return self.json(200,result)
+            except PermissionError:return self.reply(403,b'Session scope')
             except RuntimeError:return self.reply(409,b'Stale observation')
             except (ValueError,TypeError,RecursionError,TimeoutError):return self.reply(400,b'Invalid observation')
             except OSError:return self.reply(503,b'Telemetry persistence unavailable')
@@ -228,6 +241,21 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/ape/ott/osd-health':
             return self.json(200,{'schema':'ape.ott.osd.health/1','ready':True,'playback_verified':False})
         p=self.parts()
+        if p==['aure-grain-config']:
+            scope=AURE.scope(self)
+            if not scope or scope=='owner' or self.headers.get('X-APE-Device-ID')!=scope or not ARA_TOKEN:return self.reply(404,b'Not found')
+            # Fixed local read-only bridge. Never return the shared legacy credential.
+            import http.client
+            c=http.client.HTTPConnection('127.0.0.1',8778,timeout=3)
+            try:
+                c.request('GET','/ape/ott/grain/config',headers={'Authorization':'Bearer '+ARA_TOKEN,'Accept':'application/json'})
+                res=c.getresponse();raw=res.read(65537)
+                if res.status!=200 or len(raw)>65536:return self.reply(503,b'GRAIN unavailable')
+                doc=json.loads(raw)
+                if doc.get('schema')!='ape.grain.profiles/1' or doc.get('profile_count')!=12 or set(doc.get('profiles',{}))!=set(DOC['profiles']):return self.reply(503,b'GRAIN invalid')
+                return self.json(200,doc)
+            except (OSError,ValueError,TypeError,http.client.HTTPException):return self.reply(503,b'GRAIN unavailable')
+            finally:c.close()
         if AURE.get(self,p):return
         if unified_release(self,p,ROOT,ARA_TOKEN):return
         if len(p) not in (2,3) or not self.auth(p,R):return self.reply(404,b'Not found')

@@ -17,6 +17,9 @@ def policy(p):
     if p["schema"]!="ape.aure.policy/1" or set(p["packages"])!=set(IDS):raise ValueError("policy")
     for k,t in p["packages"].items():
         if t["package"]!=IDS[k] or not issha(t["sha256"]) or not issha(t["signer_sha256"]) or not integer(t["version_code"],1,2100000000) or not integer(t["min_sdk"],21,100) or not integer(t["size"],1,104857600) or not isinstance(t["abis"],list) or not set(t["abis"])<=ABIS or t["publication"]!="pinned" or t["channel"] not in ("stable","preview"):raise ValueError("artifact")
+    if "integration" in p:
+        i=p["integration"]
+        if not isinstance(i,dict) or i.get("package")!=IDS["unified"] or i.get("components")!=["ara","scot","omega","aure"] or i.get("version_code")!=p["packages"]["unified"]["version_code"] or i.get("sha256")!=p["packages"]["unified"]["sha256"]:raise ValueError("integration binding")
     return p
 def inventory(q):
     if not isinstance(q,dict) or set(q)!={"schema","device_id","sdk","abis","players","packages","include_preview"} or q["schema"]!="ape.aure.inventory/1":raise ValueError("schema")
@@ -45,9 +48,13 @@ def decide(t,a,sdk,abis,preview):
     return "UPDATE" if a["version_code"]<t["version_code"] else "REPAIR"
 def plan(m,q,available):
     inventory(q);p=policy(m["policy"]);rows=[]
+    i=p.get("integration");u=q["packages"]["unified"]
+    integrated=bool(i and decide(p["packages"]["unified"],u,q["sdk"],q["abis"],True)=="NOOP")
     for k,t in p["packages"].items():
         a=q["packages"][k];action=decide(t,a,q["sdk"],q["abis"],q["include_preview"])
+        if i and k!="unified":
+            action=("LEGACY_REDUNDANT" if a["state"]=="installed" else "EMBEDDED") if integrated else ("NOOP" if action=="NOOP" else "SUPERSEDED_BY_UNIFIED")
         if action in ("INSTALL","UPDATE","REPAIR") and not available.get(k,False):action="BLOCKED_ARTIFACT"
         rows.append({"id":k,"desired":t,"observed":a,"action":action})
     adapters=[{"id":k,"mode":"explicit_external_candidate" if k=="ott" else "native_or_supported_adapter","actuation_verified":False} for k in q["players"]] or [{"id":"generic","mode":"native_only","actuation_verified":False}]
-    return {"schema":"ape.aure.plan/1","commit":m["commit"],"content_id":m["content_id"],"packages":rows,"adapters":adapters,"goal":p["goal"],"requires_android_consent":True,"no_downgrade":True,"device_report_is_not_attestation":True}
+    return {"schema":"ape.aure.plan/1","integrated_apk_verified":integrated,"commit":m["commit"],"content_id":m["content_id"],"packages":rows,"adapters":adapters,"goal":p["goal"],"requires_android_consent":True,"no_downgrade":True,"device_report_is_not_attestation":True}

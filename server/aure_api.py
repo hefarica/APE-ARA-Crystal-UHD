@@ -3,6 +3,7 @@ import hashlib,hmac,json,os,re,stat,threading,time
 from pathlib import Path
 from aure_core import IDS,plan,policy,inventory,sha
 from aure_monitor import Registry,validate,read_json
+from aure_identity import Identity,HEX
 LOCK=threading.RLock();DOWNLOAD=threading.BoundedSemaphore(1)
 def desired(root):
     m=read_json(Path(root)/"aure-manifest.json",{})
@@ -25,18 +26,38 @@ def enqueue(root):
     except OSError:return "QUEUE_UNAVAILABLE"
 class API:
     def __init__(self,root,owner_token,keys_file):
-        self.root=Path(root);self.owner=owner_token;self.keys_file=Path(keys_file);self.registry=Registry(root)
+        self.root=Path(root);self.owner=owner_token;self.keys_file=Path(keys_file);self.registry=Registry(root);self.identity=Identity(root)
     def scope(self,h):
         a=h.headers.get("Authorization","")
         if not a.startswith("Bearer "):return None
         t=a[7:]
         if not re.fullmatch("[A-Za-z0-9_-]{32,128}",t):return None
         if self.owner and hmac.compare_digest(t,self.owner):return "owner"
+        linked=self.identity.lookup(t)
+        if linked:return linked
         keys=read_json(self.keys_file,{})
         if not isinstance(keys,dict):return None
         v=keys.get(sha(t.encode()))
         if isinstance(v,str) and re.fullmatch("[a-f0-9]{32}",v):return v
         return None
+    def device_scope(self,h,legacy):
+        auth=h.headers.get("Authorization","")
+        if legacy and hmac.compare_digest(auth,"Bearer "+legacy):return None
+        scope=self.scope(h)
+        if scope and scope!="owner" and h.headers.get("X-APE-Device-ID")==scope:return scope
+        raise PermissionError("telemetry credential")
+    def pair(self,h):
+        if h.headers.get("Transfer-Encoding"):return h.reply(400,b"Content-Length required")
+        try:
+            n=int(h.headers.get("Content-Length","0"))
+            if not 0<n<=1024 or h.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":return h.reply(400,b"Enrollment request")
+            b=h.rfile.read(n);q=json.loads(b)
+            if len(b)!=n or not isinstance(q,dict) or set(q)!={"ticket"}:raise ValueError("enrollment")
+            return h.json(200,self.identity.pair(q["ticket"]))
+        except PermissionError:return h.reply(404,b"Not found")
+        except RuntimeError:return h.reply(429,b"Enrollment unavailable")
+        except (ValueError,TypeError,KeyError,RecursionError):return h.reply(400,b"Invalid enrollment")
+        except OSError:return h.reply(503,b"Enrollment unavailable")
     def snapshot(self,scope):
         m=desired(self.root);r=receipt(self.root,m)
         out=self.registry.snapshot(scope,r);out.update(commit=m["commit"],content_id=m["content_id"])
@@ -86,7 +107,7 @@ class API:
                 # Monitoring does not continuously enqueue privileged deploys.
                 self.registry.beat(q,scope,out["packages"])
                 return h.json(200,{"schema":"ape.aure.heartbeat.receipt/1","seq":q["seq"],"device_id":q["device_id"],"topology":self.snapshot(scope)})
-            out["workflow_request"]="NOOP" if r.get("state")=="CONVERGED" and all(x["action"] in ("NOOP","OPT_IN_PREVIEW","BLOCKED_SDK","BLOCKED_ABI") for x in out["packages"]) else enqueue(self.root)
+            out["workflow_request"]="NOOP" if r.get("state")=="CONVERGED" and all(x["action"] in ("NOOP","OPT_IN_PREVIEW","BLOCKED_SDK","BLOCKED_ABI","EMBEDDED","LEGACY_REDUNDANT","SUPERSEDED_BY_UNIFIED") for x in out["packages"]) else enqueue(self.root)
             return h.json(200,out)
         except PermissionError:return h.reply(403,b"Device scope")
         except (ValueError,TypeError,KeyError,RecursionError,OverflowError):return h.reply(400,b"Invalid inventory")

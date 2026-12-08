@@ -58,15 +58,19 @@ class Registry:
             while len(self.devices)>MAX_DEVICES:self.devices.popitem(last=False)
             if not old or now-self.last_write>=10:
                 atomic(self.path,self.devices);self.last_write=now
-    def record(self,kind,sid,result,obs):
+    def record(self,kind,sid,result,obs,device_id=None,scot_session=None):
         if kind not in ("ara","omega","runtime"):return
         with LOCK:
             now=self.clock();tag=sha((kind+":"+sid).encode())[:16];k=kind+":"+tag
-            row={"kind":kind,"session_ref":tag,"seen":now,"fixture":bool(result.get("fixture",False)),"action":result.get("action",""),"device_binding":"unverified"}
+            row={"kind":kind,"session_ref":tag,"seen":now,"fixture":bool(result.get("fixture",False)),"action":result.get("action",""),"device_binding":"installation_credential" if device_id else "unverified","device_id":device_id}
             if kind=="ara":
                 e=result.get("effective_policy",{});row.update(scot_state=e.get("scot_observation",{}).get("state","unknown"),playing=obs.get("playing"),profile=result.get("profile_id",None),ack=result.get("seq"),applied_verified=False)
             if kind=="omega":row.update(profile=result.get("profile"),applied_verified=result.get("previous_ack_accepted") is True,draws=obs.get("effect_draws"),dropped=obs.get("dropped"))
             self.sessions[k]=row;self.sessions.move_to_end(k)
+            if kind=="ara" and device_id and scot_session:
+                stag=sha(("scot:"+scot_session).encode())[:16]
+                self.sessions["scot:"+stag]={"kind":"scot","session_ref":stag,"seen":now,"device_id":device_id,"device_binding":"installation_credential","ara_session_ref":tag,"fixture":False,"scot_state":obs.get("scot_state"),"scot_age_ms":obs.get("scot_age_ms"),"frames":obs.get("scot_frames"),"fps":obs.get("scot_fps"),"applied_verified":False}
+                self.sessions.move_to_end("scot:"+stag)
             for k in list(self.sessions):
                 if now-self.sessions[k]["seen"]>180:self.sessions.pop(k,None)
             while len(self.sessions)>128:self.sessions.popitem(last=False)
@@ -80,12 +84,14 @@ class Registry:
                 if scope!="owner" and scope!=k:continue
                 age=max(0,now-v["seen"])
                 row={a:b for a,b in v.items() if a!="session"}
-                row.update(age_s=round(age,1),state="ONLINE" if age<=DEVICE_TTL else "STALE" if age<=OFFLINE_TTL else "OFFLINE");rows.append(row)
+                row.update(age_s=round(age,1),state="ONLINE" if age<=DEVICE_TTL else "STALE" if age<=OFFLINE_TTL else "OFFLINE")
+                row["bound_sessions"]=[dict(v,age_s=round(max(0,now-v["seen"]),1),state="ONLINE" if now-v["seen"]<=15 else "STALE" if now-v["seen"]<=90 else "OFFLINE") for v in self.sessions.values() if v.get("device_id")==k and now-v["seen"]<=180]
+                rows.append(row)
             rows.sort(key=lambda x:(x["state"]!="ONLINE",-x["seen"]))
             sessions=[]
             # Legacy tokens do not identify a specific device; never link by IP or infer a binding.
             if scope=="owner":
                 for v in self.sessions.values():
                     age=max(0,now-v["seen"])
-                    if age<=180:sessions.append(dict(v,age_s=round(age,1),state="ONLINE" if age<=15 else "STALE" if age<=90 else "OFFLINE"))
+                    if age<=180 and not v.get("device_id"):sessions.append(dict(v,age_s=round(age,1),state="ONLINE" if age<=15 else "STALE" if age<=90 else "OFFLINE"))
             return {"schema":"ape.aure.topology/1","generated_at_unix":now,"devices":rows,"counts":{"online":sum(x["state"]=="ONLINE" for x in rows),"stale":sum(x["state"]=="STALE" for x in rows),"offline":sum(x["state"]=="OFFLINE" for x in rows)},"unbound_sessions":sessions,"legacy_requests":dict(self.legacy) if scope=="owner" else {},"services":service_receipt,"heartbeat_ttl_s":DEVICE_TTL,"exact_ott_actuation_verified":False,"scope":scope if scope=="owner" else "device"}

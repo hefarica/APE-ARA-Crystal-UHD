@@ -28,14 +28,15 @@ jobs:
           PYTHONPATH=server python tests/test-omega-renderer.py
           python tests/test-unified-release.py
           PYTHONPATH=server python tests/test-aure.py
+          PYTHONPATH=server python tests/test-aure-identity.py
           bash -n install/install-linux.sh
           python -m py_compile 'devices/unified-689/Update Unified 689 Grain X.py' 'devices/unified-689/Update Live Capacity.py'
           python -m json.tool 'devices/unified-689/Build evidence.json' > /dev/null
       - name: Stage narrow API update
         run: |
           mkdir -p release
-          cp server/aure_core.py server/aure_api.py server/aure_monitor.py server/omega_renderer.py server/omega-visual-manifest.json server/release_bridge.py server/native_perceptual.py server/Neural-6k-*.json server/Neural-native-4k-*.json server/device_codec_inventory.py server/Device-Codec-Caps-MiTV-AFMU1.json server/codec_hardware.py server/crystal_realtime.py server/server.py server/source_intelligence.py server/neural_registry.py server/Neural-Tiled-Lab.json server/Neural-Hybrid-Lab.json server/Crystal-UHD-Visual-API.json server/ara_feedback.py server/live_acceptance.py server/equivalent_uhd.py server/adaptive_quality.py server/adaptive_observer.py config/Adaptive-Quality-Policy.json config/Live-Acceptance-Policy.json config/Crystal-UHD-Equivalent-Policy.json release/
-          (cd release && sha256sum aure_core.py aure_api.py aure_monitor.py omega_renderer.py omega-visual-manifest.json release_bridge.py native_perceptual.py Neural-6k-*.json Neural-native-4k-*.json device_codec_inventory.py Device-Codec-Caps-MiTV-AFMU1.json codec_hardware.py crystal_realtime.py server.py source_intelligence.py neural_registry.py Neural-Tiled-Lab.json Neural-Hybrid-Lab.json Crystal-UHD-Visual-API.json ara_feedback.py live_acceptance.py equivalent_uhd.py adaptive_quality.py adaptive_observer.py Adaptive-Quality-Policy.json Live-Acceptance-Policy.json Crystal-UHD-Equivalent-Policy.json > SHA256SUMS)
+          cp server/aure_core.py server/aure_api.py server/aure_monitor.py server/aure_identity.py server/omega_renderer.py server/omega-visual-manifest.json server/release_bridge.py server/native_perceptual.py server/Neural-6k-*.json server/Neural-native-4k-*.json server/device_codec_inventory.py server/Device-Codec-Caps-MiTV-AFMU1.json server/codec_hardware.py server/crystal_realtime.py server/server.py server/source_intelligence.py server/neural_registry.py server/Neural-Tiled-Lab.json server/Neural-Hybrid-Lab.json server/Crystal-UHD-Visual-API.json server/ara_feedback.py server/live_acceptance.py server/equivalent_uhd.py server/adaptive_quality.py server/adaptive_observer.py config/Adaptive-Quality-Policy.json config/Live-Acceptance-Policy.json config/Crystal-UHD-Equivalent-Policy.json release/
+          (cd release && sha256sum aure_core.py aure_api.py aure_monitor.py aure_identity.py omega_renderer.py omega-visual-manifest.json release_bridge.py native_perceptual.py Neural-6k-*.json Neural-native-4k-*.json device_codec_inventory.py Device-Codec-Caps-MiTV-AFMU1.json codec_hardware.py crystal_realtime.py server.py source_intelligence.py neural_registry.py Neural-Tiled-Lab.json Neural-Hybrid-Lab.json Crystal-UHD-Visual-API.json ara_feedback.py live_acceptance.py equivalent_uhd.py adaptive_quality.py adaptive_observer.py Adaptive-Quality-Policy.json Live-Acceptance-Policy.json Crystal-UHD-Equivalent-Policy.json > SHA256SUMS)
           printf '%s\n' "$GITHUB_SHA" > release/COMMIT
       - uses: actions/upload-artifact@v4
         with:
