@@ -1,0 +1,146 @@
+{
+  "scope": "physical_xiaomi_direct_https",
+  "apk": "1.1-connectivity",
+  "device_model": "MiTV-AFMU1",
+  "samples": [
+    {
+      "seq": 1,
+      "state": "ONLINE",
+      "age_s": 3.0,
+      "rtt_ms": null,
+      "ram_mib": 626,
+      "thermal": 0,
+      "network": "wifi",
+      "display": [
+        3840,
+        2160,
+        59.940059661865234
+      ],
+      "packages": {
+        "aure": "NOOP",
+        "omega": "NOOP",
+        "osd": "NOOP",
+        "unified": "NOOP"
+      },
+      "vps": "CONVERGED"
+    },
+    {
+      "seq": 2,
+      "state": "ONLINE",
+      "age_s": 3.1,
+      "rtt_ms": 166,
+      "ram_mib": 635,
+      "thermal": 0,
+      "network": "wifi",
+      "display": [
+        3840,
+        2160,
+        59.940059661865234
+      ],
+      "packages": {
+        "aure": "NOOP",
+        "omega": "NOOP",
+        "osd": "NOOP",
+        "unified": "NOOP"
+      },
+      "vps": "CONVERGED"
+    },
+    {
+      "seq": 3,
+      "state": "ONLINE",
+      "age_s": 3.2,
+      "rtt_ms": 186,
+      "ram_mib": 635,
+      "thermal": 0,
+      "network": "wifi",
+      "display": [
+        3840,
+        2160,
+        59.940059661865234
+      ],
+      "packages": {
+        "aure": "NOOP",
+        "omega": "NOOP",
+        "osd": "NOOP",
+        "unified": "NOOP"
+      },
+      "vps": "CONVERGED"
+    },
+    {
+      "seq": 4,
+      "state": "ONLINE",
+      "age_s": 3.2,
+      "rtt_ms": 191,
+      "ram_mib": 647,
+      "thermal": 0,
+      "network": "wifi",
+      "display": [
+        3840,
+        2160,
+        59.940059661865234
+      ],
+      "packages": {
+        "aure": "NOOP",
+        "omega": "NOOP",
+        "osd": "NOOP",
+        "unified": "NOOP"
+      },
+      "vps": "CONVERGED"
+    },
+    {
+      "seq": 5,
+      "state": "ONLINE",
+      "age_s": 3.0,
+      "rtt_ms": 147,
+      "ram_mib": 652,
+      "thermal": 0,
+      "network": "wifi",
+      "display": [
+        3840,
+        2160,
+        59.940059661865234
+      ],
+      "packages": {
+        "aure": "NOOP",
+        "omega": "NOOP",
+        "osd": "NOOP",
+        "unified": "NOOP"
+      },
+      "vps": "CONVERGED"
+    }
+  ],
+  "background_heartbeat_advanced": true,
+  "ott_foreground": false,
+  "all_packages_noop": true,
+  "service_status": "CONVERGED",
+  "unbound_sessions": [
+    {
+      "kind": "ara",
+      "state": "ONLINE",
+      "fixture": false,
+      "applied_verified": false
+    }
+  ],
+  "idempotence": {
+    "vps_noop": true,
+    "service_pids_unchanged": true,
+    "actual_device_noop": true
+  },
+  "synthetic_outdated_plan": {
+    "action": "UPDATE",
+    "queue_first": "QUEUED",
+    "queue_second": "COALESCED"
+  },
+  "real_expiry": {
+    "state": "STALE",
+    "age_s": 23.8,
+    "seq": 24
+  },
+  "real_recovery": {
+    "state": "ONLINE",
+    "age_s": 2.8,
+    "seq": 1,
+    "same_device": true
+  },
+  "final_monitor_online": true
+}

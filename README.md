@@ -36,3 +36,7 @@ Measured on Xiaomi MiTV-AFMU1 on 2026-12-07:
 - OMEGA 2.3 explicit Android ACTION_VIEW of a controlled HTTP synthetic video: 16 commands, one accepted execution acknowledgment, eight acknowledged draws, zero drops in the acknowledged window. Sustained external execution, an actual OTT handoff, IPTV provider playback, exact DNR/MEMC equivalence and optical quality remain unverified.
 
 See [renderer lab](lab/renderer-actuator/README.md) and the versioned JSON receipts. The production OMEGA API was deployed as a narrow update on the existing authorized VPS; the standalone installer remains independent. Merging this repository does not reinstall the 689 device package or replay the GRAIN-X production deployment.
+
+## AURE connectivity control
+
+The independently signed AURE Android application monitors authenticated device connectivity, installed APK hashes, and managed VPS health. See [AURE documentation](devices/aure/README.md) and [physical Xiaomi acceptance evidence](devices/aure/live-connectivity-receipt.json). GitHub validates the desired-state manifest; the authorized VPS timer reconciles official main. Legacy player sessions remain unbound unless explicitly identified.
