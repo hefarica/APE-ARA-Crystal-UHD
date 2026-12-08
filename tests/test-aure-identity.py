@@ -42,6 +42,13 @@ class Binding(unittest.TestCase):
    v=r.snapshot("a"*32,{})["devices"][0]["bound_sessions"]
    self.assertEqual({x["kind"] for x in v},{"ara","scot"});self.assertEqual(next(x for x in v if x["kind"]=="scot")["ara_session_ref"],next(x for x in v if x["kind"]=="ara")["session_ref"])
    self.assertEqual(r.snapshot("b"*32,{})["devices"],[])
+ def test_candidate_only_recognizes_exact_installed(self):
+  p=copy.deepcopy(P);t=copy.deepcopy(p["packages"]["unified"]);t.update(version_code=t["version_code"]+1,sha256="9"*64,channel="preview");p["integration_candidate"]={"target":t,"components":["ara","scot","omega","aure"],"rollout":"recognize_exact_installed_only"}
+  m={"commit":"a"*40,"content_id":"b"*64,"policy":p};q=inv(p);a={k:True for k in p["packages"]};a["unified_candidate"]=True
+  self.assertFalse(plan(m,q,a)["integrated_candidate_selected"])
+  q["packages"]["unified"].update(version_code=t["version_code"],sha256=t["sha256"])
+  x=plan(m,q,a);self.assertTrue(x["integrated_candidate_selected"]);self.assertEqual({v["id"]:v["action"] for v in x["packages"]},{"unified":"NOOP","aure":"LEGACY_REDUNDANT","osd":"LEGACY_REDUNDANT","omega":"LEGACY_REDUNDANT"})
+  a["unified_candidate"]=False;self.assertFalse(plan(m,q,a)["integrated_candidate_selected"])
  def test_integrated_plan(self):
   p=copy.deepcopy(P);t=p["packages"]["unified"];p["integration"]={"package":t["package"],"components":["ara","scot","omega","aure"],"version_code":t["version_code"],"sha256":t["sha256"]}
   m={"commit":"a"*40,"content_id":"b"*64,"policy":p};q=inv(p)

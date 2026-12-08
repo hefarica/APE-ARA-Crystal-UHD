@@ -1,6 +1,6 @@
 {
   "schema": "ape.aure.policy/1",
-  "revision": "2026-12-08.1",
+  "revision": "2026-12-08.2",
   "goal": {
     "source_locked": true,
     "reencode": false,
@@ -79,5 +79,31 @@
     "apk_builds": "pinned verified artifacts; AURE test/debug build",
     "identity": "random installation UUID, device-reported; not hardware attestation",
     "unbound_legacy_sessions": "never infer binding from IP"
+  },
+  "integration_candidate": {
+    "target": {
+      "package": "com.ape.crystalagent",
+      "version_code": 690,
+      "version_name": "4.0.0-unified-690",
+      "sha256": "b025ee44fe95977cd33da61f688246c80f7ee46ae3ab53961cb43ad42c1e566f",
+      "size": 68510198,
+      "signer_sha256": "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+      "min_sdk": 26,
+      "abis": [
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86",
+        "x86_64"
+      ],
+      "channel": "preview",
+      "publication": "pinned"
+    },
+    "components": [
+      "ara",
+      "scot",
+      "omega",
+      "aure"
+    ],
+    "rollout": "recognize_exact_installed_only"
   }
 }

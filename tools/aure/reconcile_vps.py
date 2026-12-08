@@ -75,7 +75,10 @@ def apply_server(bundle,m,changed,gid):
 def artifacts(m):
     out={};folder=DATA/"aure-artifacts"
     if folder.is_symlink():raise RuntimeError("artifact directory symlink")
-    for k,v in m["policy"]["packages"].items():
+    targets=dict(m["policy"]["packages"])
+    candidate=m["policy"].get("integration_candidate")
+    if candidate:targets["unified_candidate"]=candidate["target"]
+    for k,v in targets.items():
         p=folder/(v["sha256"]+".apk")
         try:out[k]=p.stat().st_size==v["size"] and matches(p,v["sha256"])
         except OSError:out[k]=False
