@@ -96,16 +96,19 @@ class _LegacyRuntime:
 
 # Backward-compatible extension: legacy clients continue to receive their original fields.
 from continuity import signals, decision
+from live_continuity import validate as validate_live_segments, evaluate as evaluate_live_segments
 
 class Runtime(_LegacyRuntime):
     def ingest(self, sample):
         if not isinstance(sample,dict):
             raise ValueError('Expected telemetry object')
         sig=signals(sample.get('signals'))
-        raw={k:v for k,v in sample.items() if k!='signals'}
+        segment_observation=validate_live_segments(sample.get('live_segments'))
+        raw={k:v for k,v in sample.items() if k not in ('signals','live_segments')}
         sid=raw.get('session_id')
         old=self.states.get(sid) if isinstance(sid,str) else None
         prev=old.get('continuity_state') if old and old['gen']==raw.get('generation') and self.clock()-old['seen']<=self.policy['ttl_s'] else None
+        prior_segment=old.get('live_segment_state') if old and self.clock()-old['seen']<=self.policy['ttl_s'] else None
         result=super().ingest(raw)
         policy=self.profiles[result['profile_id']].get('continuity_policy')
         if policy is not None:
@@ -113,4 +116,13 @@ class Runtime(_LegacyRuntime):
             result['continuity']=advice
             self.states[result['session_id']]['continuity_state']=state
             # Preserve legacy flags for old clients. The new advice is consumed only by compatible adapters.
+        guard,checkpoint=evaluate_live_segments(segment_observation,prior_segment,self.clock(),result.get('continuity',{}).get('protection_active',True))
+        result['live_segments']=guard
+        self.states[result['session_id']]['live_segment_state']=checkpoint
+        if guard['defer_optional_effects']:
+            result['defer_optional_postprocessing']=True
+            result['pause_speculative_prefetch']=True
+            if 'continuity' in result:
+                result['continuity']['defer_optional_effects']=True
+                result['continuity']['pause_optional_prefetch']=True
         return result
