@@ -21,10 +21,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Execute all 19 original test modules
+      - name: Execute every official server test module
         run: |
           set -o pipefail
           python3 tools/audit/verify-all.py | tee full-audit.log
+          (cd lab/renderer-actuator && python3 test_receipt_gate.py) 2>&1 | tee -a full-audit.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
