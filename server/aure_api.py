@@ -107,7 +107,7 @@ class API:
                 # Monitoring does not continuously enqueue privileged deploys.
                 self.registry.beat(q,scope,out["packages"])
                 return h.json(200,{"schema":"ape.aure.heartbeat.receipt/1","seq":q["seq"],"device_id":q["device_id"],"topology":self.snapshot(scope)})
-            out["workflow_request"]="NOOP" if r.get("state")=="CONVERGED" and all(x["action"] in ("NOOP","OPT_IN_PREVIEW","BLOCKED_SDK","BLOCKED_ABI","EMBEDDED","LEGACY_REDUNDANT","SUPERSEDED_BY_UNIFIED") for x in out["packages"]) else enqueue(self.root)
+            out["workflow_request"]="NOOP" if r.get("state")=="CONVERGED" and all(x["action"] in ("NOOP","NOOP_LOCAL_ADB","OPT_IN_PREVIEW","BLOCKED_SDK","BLOCKED_ABI","EMBEDDED","LEGACY_REDUNDANT","SUPERSEDED_BY_UNIFIED") for x in out["packages"]) else enqueue(self.root)
             return h.json(200,out)
         except PermissionError:return h.reply(403,b"Device scope")
         except (ValueError,TypeError,KeyError,RecursionError,OverflowError):return h.reply(400,b"Invalid inventory")

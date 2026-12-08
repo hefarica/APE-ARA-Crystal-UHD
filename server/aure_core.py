@@ -13,6 +13,21 @@ def digest(p):
     return h.hexdigest()
 def issha(x):return isinstance(x,str) and bool(re.fullmatch("[0-9a-f]{64}",x))
 def integer(v,a,b):return type(v) is int and a<=v<=b
+def local_adb_target(p):
+    """A pinned local ADB build is recognition-only; never a server artifact."""
+    entry=p.get("local_adb_candidate")
+    if entry is None:return None
+    if not isinstance(entry,dict) or set(entry)!={"target","rollout","evidence_commit"} or entry["rollout"]!="match_exact_installed_no_delivery" or not isinstance(entry["evidence_commit"],str) or not re.fullmatch("[a-f0-9]{40}",entry["evidence_commit"]):raise ValueError("local adb binding")
+    t=entry["target"];stable=p["packages"]["unified"]
+    required={"package","version_code","version_name","sha256","size","signer_sha256","min_sdk","abis","channel","publication"}
+    if not isinstance(t,dict) or set(t)!=required:raise ValueError("local adb fields")
+    if t["package"]!=IDS["unified"] or t["signer_sha256"]!=stable["signer_sha256"] or t["channel"]!="preview" or t["publication"]!="local_adb_only":raise ValueError("local adb distribution")
+    if not integer(t["version_code"],stable["version_code"]+1,2100000000) or not issha(t["sha256"]) or not integer(t["size"],1,104857600) or not integer(t["min_sdk"],21,100):raise ValueError("local adb artifact")
+    if not isinstance(t["version_name"],str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}",t["version_name"]):raise ValueError("local adb version")
+    if not isinstance(t["abis"],list) or not t["abis"] or not all(isinstance(v,str) and v in ABIS for v in t["abis"]):raise ValueError("local adb abi")
+    prior=p.get("integration_candidate")
+    if prior and t["version_code"]<=prior["target"]["version_code"]:raise ValueError("local adb candidate version")
+    return t
 def policy(p):
     if p["schema"]!="ape.aure.policy/1" or set(p["packages"])!=set(IDS):raise ValueError("policy")
     targets=dict(p["packages"])
@@ -27,6 +42,7 @@ def policy(p):
     if "integration" in p:
         i=p["integration"]
         if not isinstance(i,dict) or i.get("package")!=IDS["unified"] or i.get("components")!=["ara","scot","omega","aure"] or i.get("version_code")!=p["packages"]["unified"]["version_code"] or i.get("sha256")!=p["packages"]["unified"]["sha256"]:raise ValueError("integration binding")
+    local_adb_target(p)
     return p
 def inventory(q):
     if not isinstance(q,dict) or set(q)!={"schema","device_id","sdk","abis","players","packages","include_preview"} or q["schema"]!="ape.aure.inventory/1":raise ValueError("schema")
@@ -60,11 +76,19 @@ def plan(m,q,available):
     if candidate and available.get("unified_candidate",False) and decide(candidate["target"],u,q["sdk"],q["abis"],True)=="NOOP":
         targets["unified"]=candidate["target"];i=candidate;selected_candidate=True
     integrated=bool(i and decide(targets["unified"],u,q["sdk"],q["abis"],True)=="NOOP")
+    local=local_adb_target(p)
+    local_match=bool(not integrated and local is not None and decide(local,u,q["sdk"],q["abis"],True)=="NOOP")
+    if local_match:
+        # Exact device-reported installed identity only. Do not mark the APK
+        # as server-artifact verified, redistribute it, or retire legacy SCOT.
+        targets["unified"]=local
+        i=None
     for k,t in targets.items():
         a=q["packages"][k];action=decide(t,a,q["sdk"],q["abis"],q["include_preview"])
         if i and k!="unified":
             action=("LEGACY_REDUNDANT" if a["state"]=="installed" else "EMBEDDED") if integrated else ("NOOP" if action=="NOOP" else "SUPERSEDED_BY_UNIFIED")
+        if k=="unified" and local_match:action="NOOP_LOCAL_ADB"
         if action in ("INSTALL","UPDATE","REPAIR") and not available.get(k,False):action="BLOCKED_ARTIFACT"
         rows.append({"id":k,"desired":t,"observed":a,"action":action})
     adapters=[{"id":k,"mode":"explicit_external_candidate" if k=="ott" else "native_or_supported_adapter","actuation_verified":False} for k in q["players"]] or [{"id":"generic","mode":"native_only","actuation_verified":False}]
-    return {"schema":"ape.aure.plan/1","integrated_apk_verified":integrated,"integrated_candidate_selected":selected_candidate,"commit":m["commit"],"content_id":m["content_id"],"packages":rows,"adapters":adapters,"goal":p["goal"],"requires_android_consent":True,"no_downgrade":True,"device_report_is_not_attestation":True}
+    return {"schema":"ape.aure.plan/1","integrated_apk_verified":integrated,"integrated_candidate_selected":selected_candidate,"local_adb_exact_match":local_match,"local_adb_is_device_report_not_vps_artifact_attestation":True,"commit":m["commit"],"content_id":m["content_id"],"packages":rows,"adapters":adapters,"goal":p["goal"],"requires_android_consent":True,"no_downgrade":True,"device_report_is_not_attestation":True}

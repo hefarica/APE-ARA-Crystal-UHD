@@ -1,0 +1,48 @@
+{
+  "schema": "ape.unified.osd-owner.physical-acceptance/1",
+  "date": "2026-12-08",
+  "device_model": "MiTV-AFMU1",
+  "apk_version": 692,
+  "apk_sha256": "30f5cc2c4481ada7fa03bfe9c561a314dbaeab994a324381b0eeb6bd84666306",
+  "update_method": "adb install -r",
+  "installed_digest_matches": true,
+  "same_uid": true,
+  "notification_listeners_preserved": true,
+  "accessibility_preserved": true,
+  "tests": [
+    {
+      "scenario": "OTT first channel entry after upgrade",
+      "start": "12:12:01.749",
+      "detail_to_banner_ms": 10003,
+      "hide_ms": 20003,
+      "window_opens": 1,
+      "max_simultaneous_osd": 1,
+      "screen_capture_inspected": true
+    },
+    {
+      "scenario": "OTT cold restart and first channel",
+      "start": "12:12:58.905",
+      "detail_to_banner_ms": 10004,
+      "hide_ms": 20001,
+      "window_opens": 1,
+      "max_simultaneous_osd": 1,
+      "screen_capture_saved": true
+    }
+  ],
+  "owner": "standalone LiveOSD listener while registered; integrated suppresses its own HUD",
+  "aure_monitor_online": true,
+  "ara_api_http": 200,
+  "vps_observed_revision": "3d09d7cb87df364e69583d7b7587e31c24846284",
+  "vps_observed_state": "CONVERGED",
+  "vps_registration": "local ADB recognition only; no OTA; no assertion of server-side APK presence",
+  "forward_recovery": {
+    "version_code": 693,
+    "base_version": 690,
+    "sha256": "ef506eb4668ec2691712c033dc8ef0f2952677b7eb051c0ae97ec46399f84e12",
+    "signer_matches": true,
+    "android_tests": 15,
+    "failures": 0,
+    "installed": false
+  },
+  "video_processing_certified": false
+}
