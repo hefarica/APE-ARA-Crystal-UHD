@@ -1,42 +1,90 @@
-# APE + ARA + Crystal UHD + SCOT
-Private reproducible snapshot of the APE OTT API and Crystal UHD reference policy. Twelve original profiles, Canary Visual SSOT v1.2, five spatial presets and fifteen reference HEVC tiers (thirteen supplied, two added). The reference codec cascade is descriptive, never a codec relabel or forced transcode.
- 
-## Status
-The VPS API and ARA telemetry work; the original OTT player remains independent. The original ARA/SCOT companion acknowledges observation, not live shader application. The separately owned OMEGA 2.3 renderer implements and acknowledges bounded REA spatial GPU processing; it does not inject shaders into OTT Navigator. No pixels are uploaded. The protected/unavailable video plane is not bypassed. The Crystal UHD reference selector is advisory, not a certified live renderer. The Android source is pinned in devices/source-lock.json; a separate client build, signing, authorized provisioning and device verification are required. OTT Navigator is not bundled. JIT, old PHP endpoints and provider-specific infrastructure are dependencies of the original environment, not reproduced by this standalone bridge installer.
- 
-## Deploy
-Windows: extract/clone the repository and run Install-APE.bat. To install on an authorized remote Linux host instead, run Install-APE.bat user@host (or an SSH alias). A Linux systemd host (or WSL with systemd enabled) and Python 3.10+ are required. The installer uses a separate service and port 8875, generates fresh local secrets and never replaces an existing APE service. On Linux use sudo bash install/install-linux.sh. The listener is loopback only; use an authorized HTTPS reverse proxy or secure tunnel to make it reachable by devices. Do not expose raw HTTP or commit secrets. Configure the ARA agent with its dedicated bearer token out of band.
- 
-## API contract
-- GET /ape/ott/osd-health
-- GET /ape/ott/config/<read-token> (12-profile master, API configuration, not OTT native backup)
-- GET /ape/ott/profiles/<read-token>
-- GET /ape/ott/visual-config/<read-token> (Crystal UHD visual reference JSON)
-- GET /ape/ott/ara-summary/<read-token>
-- POST /ape/ott/ara-feedback (dedicated ARA bearer token, JSON observations)
-- POST /ape/ott/omega-renderer (separate OMEGA bearer token, bounded commands and correlated execution receipts)
-- POST /ape/ott/visual-plan/<agent-token> (advisory)
-- GET /ape/ott/restore/<read-token> (only real native backup if one has been registered)
- 
-The API computes reference parameters on fresh observations; 10 s is a post-zap objective, not verified zap detection. Reject dark flat or invalid samples; retain native HDR, protected, unknown and UHD sources. Keep source timestamps and real codec metadata. Confirming a transport receipt is not confirmation of image processing. See config/Crystal-UHD-Visual-API.json for the experimental visual contract and the original master under server/.
+# APE · ARA · Crystal UHD · SCOT · AURE · OMEGA
 
-The corrected 720p60 tier is L120. The 360p30/60 reference levels are L63/L90. No tier is selectable until actual source and device capabilities are independently verified. The offline noise and color proposals are candidates, not certified live processing. Historical Canary files are unchanged.
+**Proyecto oficial de mejora visual adaptativa para OTT Navigator en Xiaomi Stick 4K**
+**Memoria consolidada:** 8 de diciembre de 2026 · Rama oficial main · Base técnica auditada 29fbe94dd7bf2362476e6f20cad81d788beefb24
 
-See docs/Architecture.md for installation boundaries. The pinned ARA Android source can be fetched separately using devices/Fetch-ARA-Source.ps1 with a new destination; it is not installed or rebuilt automatically.
+## Leer antes de actuar
 
-## OMEGA 2.3 — renderer and API
+| Documento | Función |
+|---|---|
+| [SSOT.md](SSOT.md) | Fuente única de verdad operativa: mandato, arquitectura, 12 perfiles, 13 señales, historial, hashes, evidencias, pendientes y auditoría |
+| [SOP.md](SOP.md) | Procedimiento obligatorio desde diagnóstico hasta build, despliegue, prueba física, recuperación y actualización de memoria |
+| [README.md](README.md) | Entrada al proyecto, estado y rutas de trabajo |
 
-The original master, GRAIN-X, historical Canary recipes and 12 profile IDs are preserved. The separate OMEGA visual manifest records all 84 image-engine stages from the operator's v9.4.2 specification without importing provider credentials or changing the original master. Reference FFmpeg chains ran on a reduced synthetic fixture; that is not a hardware benchmark for the full 4K/6K graph.
+Cada intervención debe comenzar leyendo estos documentos, comprobar Git y la versión realmente desplegada, reutilizar el desarrollo existente y terminar actualizando el SSOT. No confiar únicamente en recuerdos del chat. El maestro y los contratos versionados siguen siendo la fuente de verdad de los valores de código.
 
-The independent Android renderer uses Media3/MediaCodec and the recovered REA shader. The VPS sends session-bound commands over HTTPS; the renderer reports shader draws, visible numeric samples and decoder-drop deltas. Native playback is the fallback. A dedicated credential is required; external-mode authorization defaults off on a fresh installation.
+## Propósito
 
-Measured on Xiaomi MiTV-AFMU1 on 2026-12-07:
-- OMEGA 2.1 loopback: 24 commands, 20 accepted execution acknowledgments, 496 acknowledged shader draws, zero acknowledged decoder drops.
-- OMEGA 2.2 direct VPS HTTPS: 23 commands, 19 accepted acknowledgments, 417 acknowledged draws, zero acknowledged decoder drops.
-- OMEGA 2.3 explicit Android ACTION_VIEW of a controlled HTTP synthetic video: 16 commands, one accepted execution acknowledgment, eight acknowledged draws, zero drops in the acknowledged window. Sustained external execution, an actual OTT handoff, IPTV provider playback, exact DNR/MEMC equivalence and optical quality remain unverified.
+El VPS es el cerebro de APE. La API HTTPS/JSON comunica decisiones y telemetría; la APK APE UNIFIED es el agente local; el Xiaomi ejecuta tratamientos visuales compatibles, conjuntamente con OTT Navigator, que permanece como reproductor. MediaSession sincroniza los eventos que OTT publica; SCOT aporta observaciones numéricas cuando la captura es útil; la verificación física acredita presentación y actuación.
 
-See [renderer lab](lab/renderer-actuator/README.md) and the versioned JSON receipts. The production OMEGA API was deployed as a narrow update on the existing authorized VPS; the standalone installer remains independent. Merging this repository does not reinstall the 689 device package or replay the GRAIN-X production deployment.
+Crystal UHD es el sistema propio de APE, no la tecnología de Samsung. Busca máxima nitidez natural, reducción de ruido/arenosidad, blur, judder, banding y artefactos, reconstrucción sintética y preservación de color, detalle y movimiento. La señal del proveedor no se recomprime ni se degrada para forzar un efecto. Objetivo: 13/13 señales del OSD verificadas con continuidad en vivo, sin cortes, congelamientos ni repeticiones adicionales atribuibles a APE. No confundir porcentaje con uso de CPU/GPU ni prometer cero fallos externos.
 
-## AURE connectivity control
+    VPS / LAB maestro <---- HTTPS API JSON ----> APK APE UNIFIED
+                                                       |
+                                     OTT Navigator / MediaSession / SCOT
+                                                       |
+                                     Actuador local compatible (pendiente)
+                                                       |
+                                                Imagen y HDMI
 
-The independently signed AURE Android application monitors authenticated device connectivity, installed APK hashes, and managed VPS health. See [AURE documentation](devices/aure/README.md) and [physical Xiaomi acceptance evidence](devices/aure/live-connectivity-receipt.json). GitHub validates the desired-state manifest; the authorized VPS timer reconciles official main. Legacy player sessions remain unbound unless explicitly identified.
+La interfaz de actuación en la ruta de vídeo no está verificada para OTT. Tener GPU, permiso de captura o API no acredita esa ejecución. No sustituir OTT ni eludir superficies protegidas. El SDK host y OMEGA son recursos propios de desarrollo, no soluciones homologadas para reproducción interna de OTT. No depender de correos ni solicitar código fuente de terceros como tarea operativa.
+
+## Estado verificable
+
+| Área | Estado al corte |
+|---|---|
+| API y catálogo | Operativos, 12 perfiles disponibles; salud no prueba filtros |
+| VPS planificador 9.5.1 | Observado en respuesta privada desde 7233260 |
+| APK UNIFIED | 692 instalada in-place; firma/hash preservados; 693 recuperación sin instalar |
+| OSD | Exclusión de doble panel comprobada físicamente |
+| AURE | Heartbeats, hashes y reconciliación; 692 reconocida localmente, sin OTA |
+| SCOT | Consentimiento y ruta legacy firmada recuperados; state 5 en últimas muestras, captura útil pendiente |
+| MediaSession | Puede estar inactiva o tener buffer vencido aunque exista presentación física; resolver observación |
+| Live-edge / antirreplay | Control de decisión implementado; adaptador y prueba real de segmentos pendientes |
+| Planificador Crystal | LAB 9.5.0 conectado mediante 9.5.1; HUD condicional; sin autorización de escalado efectivo OTT |
+| OMEGA / REA | Ejecución espacial medida en material propio, no cadena completa ni integración OTT |
+| SDK host | AAR compilado, 4 pruebas, CI aprobado; no instalado en OTT |
+| GRAIN-X video, AISR, Crystal/MPEG, cadencia de efecto | Sin recibos de ejecución OTT; cuatro campos de 692 siguen false |
+| 13/13 | Objetivo pendiente. Operador reporta 8/13; falta desglose contemporáneo verificado |
+
+Última comprobación de esta consolidación: 15:54:55–15:54:59 Bogotá, Xiaomi MiTV-AFMU1, Android 14/API 34, S905X5M; OTT 1.7.6.1, PlayerActivity, HTTP 200, hold_native, backoff_invalid_capture, SCOT captura ~50 FPS pero state 5. GRAIN-X listo, filtros OTT no verificados. No se certifica la última revisión VPS únicamente por CI. Consulte SSOT para cronología exacta, pruebas y decisiones.
+
+## Fuente oficial y módulos
+
+- [Maestro 12 perfiles](server/APE-Fusion-Premium-OTT-API.json) y [Canary v1.2](server/Canary-Visual-SSOT-v1.2.json) (conservar [original](server/Canary-Visual-SSOT.json) y [v1.1](server/Canary-Visual-SSOT-v1.1.json)). Quince tiers HEVC de referencia, cinco presets espaciales; 720p60 L120, 360p30/60 L63/L90. Referencias, no codec fabricado ni calidad certificada.
+- [LAB 9.5.0](lab/LAB_Maestro_APE_ARA_Crystal_UHD_v9.5.0_OMEGA_CRYSTAL_UPSCALE.json), [84 etapas del manifiesto](server/omega-visual-manifest.json), [política de escalera](server/crystal-upscale-runtime.json), [motor de selección](server/crystal_runtime_mandate.py). No copiar las cadenas como si fueran un actuador de OTT.
+- [GRAIN-X](grain-x/docs/GRAIN_DOCTRINE.md), sus contratos, Lua, generador, API y auditoría histórica [migración oficial](docs/GRAIN-X%20Official%20Audit.md). INC-001 aprobado en su ámbito, configuración recibida no es aplicación.
+- [Arquitectura histórica](docs/Architecture.md), [continuidad live](docs/LIVE_SEGMENT_CONTINUITY.md), [arbitraje OSD](docs/UNIFIED_OSD_OWNER.md), [Live Acceptance](config/Live-Acceptance-Policy.json).
+- [Source lock histórico](devices/source-lock.json), [UNIFIED 690](devices/unified-690/README.md), [evidencia 692](devices/unified-690/osd-owner-692-live-acceptance.json), [AURE](devices/aure/README.md), [política de identidad](config/APE-System-Policy.json).
+- [OMEGA renderer lab](lab/renderer-actuator/README.md), [SDK REA host](lab/ott-renderer-sdk/README.md), [evidencia compilación SDK](lab/ott-renderer-sdk/build-evidence-local.json). Las pruebas propias, offline y simuladas no se trasladan al OSD de OTT. Neural V6/ESPCN y referencias de codec son laboratorio sin certificación live.
+- [Auditor oficial](tools/audit/verify-all.py), [API workflow](.github/workflows/api-release.yml), [reconciliación](.github/workflows/ape-universal-reconciliation.yml), [SDK workflow](.github/workflows/ott-renderer-sdk.yml).
+
+El repo histórico IPTV_Navigator_PRO_v5.4_MAX_AGGRESSION es referencia para REA y fuentes fijadas, no objetivo de despliegue actual ni fuente de APK 692 automáticamente equivalente. Las fuentes privadas exactas, llaves de firma, catálogo del proveedor, OTT APK, backup nativo y tokens no se publican en Git.
+
+## Flujo de trabajo
+
+1. Leer SSOT/SOP; identificar el siguiente bloqueo real, empezando por captura útil y observación de la reproducción.
+2. Auditar fuente, estado de dispositivo, API, revisiones, muestras y métricas con alcance autorizado. Preservar continuidad y código previo.
+3. Implementar en copia aislada; probar contrato, etapa, casos de fallo y recuperación. Exigir evidencia de la misma sesión.
+4. Commit + push al repo correcto. CI/CD del VPS con comprobación efectiva de revisión. APK con hash y firma original, ADB install -r al Xiaomi autorizado, recuperación verificada de versión superior. No desinstalar ni sobrescribir trabajo ajeno.
+5. Homologar calidad, cadencia, continuidad, live-edge/no-replay y OSD, según SOP. Registrar resultados y actualizar memoria.
+
+## Pruebas y despliegue
+
+    git status --short
+    git rev-parse HEAD
+    python tools/audit/verify-all.py
+
+La auditoría del 08-dic recorrió 275/275 archivos del árbol anterior a esta documentación, validó 77 JSON y 78 Python, y aprobó 27/27 módulos: 209 pruebas ejecutadas sin fallos y 6 omitidas (215 contabilizadas). No significa cobertura semántica de cada rama histórica ni 100% visual. El auditor usa baseline histórico fijado; no cambiar el original para satisfacer tests. Para pruebas del SDK, consultar su README; la compilación AAR no instala un renderer.
+
+**Producción existente:** usar reconciliador autorizado y CI/CD, no sustituir JIT, PHP, GRAIN-X ni otros servicios. AURE debe acreditar la revisión/hashes efectivos. Los jobs de verificación pueden pasar aun si se omite despliegue. APK 692 es candidato local ADB reconocido mediante NOOP_LOCAL_ADB; 689 continúa como stable fijado y 693 es recuperación histórica, no versión a instalar de manera ordinaria.
+
+**Instalación independiente:** Install-APE.bat en Windows (WSL Ubuntu con systemd), Install-APE.bat user@host o alias SSH para host remoto autorizado; Linux con sudo bash install/install-linux.sh. Python 3.10+ y systemd. El servicio separado escucha loopback 127.0.0.1:8875; usar HTTPS mediante proxy/túnel autorizado. No reemplaza despliegue preexistente ni instala OTT/ARA. Proveer credenciales por canal privado.
+
+## Contrato API
+
+Rutas bajo /ape/ott; consultar server/server.py, aure_api.py y grain-x/server/api.js. GET osd-health y grain/health para salud. GET config, profiles, visual-config, status y ara-summary con token de lectura; POST ara-feedback con bearer ARA, POST omega-renderer con credencial separada, POST visual-plan y codec-plan con token de agente, runtime para lectura de telemetría reciente. POST backup y GET restore operan sobre respaldo nativo real, no sobre efectos. No compartir valores de token, rutas de canales, claves o media. Una confirmación de transporte o un archivo JSON no es ejecución de imagen.
+
+## Regla de cierre
+
+Solo se declara terminado cuando la evidencia vincula las 13 señales, la misma fuente y sesión, óptica y procesamiento real, sin regresión de continuidad bajo el protocolo de aceptación. Mientras la captura sea inválida o el actuador no exista, mantener protección y documentar el bloqueo, no aumentar el contador artificialmente. El SSOT guarda el avance y el SOP exige actualizarlo tras cada intervención.
