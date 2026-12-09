@@ -1,0 +1,139 @@
+--- a/opt/ape-pulse/ape-module-watchdog.sh
++++ b/opt/ape-pulse/ape-module-watchdog.sh
+@@ -46,8 +46,14 @@
+ STATE_DIR="${APE_STATE_DIR:-/var/lib/ape}"
+ STATE="$STATE_DIR/module-watchdog.json"
+ LOG_TAG="ape-watchdog"
+-DRY=0
+-[ "${1:-}" = "--dry-run" ] && DRY=1
++DRY=0; JSON_OUT=0
++# [r3-watchdog 2026-12-09] flags combinables: permite --dry-run --json (tests y recibos)
++for arg in "$@"; do
++  case "$arg" in
++    --dry-run) DRY=1 ;;
++    --json) JSON_OUT=1 ;;
++  esac
++done
+ 
+ mkdir -p "$STATE_DIR" 2>/dev/null || true
+ 
+@@ -121,17 +127,32 @@
+   fi
+ fi
+ 
+-# ── 4. CANARY ────────────────────────────────────────────────────────────────
+-# Un 302/301 es EXITO (redirige al upstream). Un 5xx o un cuerpo con
+-# "Call to undefined function" es FALLO: el endpoint existe pero esta roto.
+-r=$(probe "$BASE/prisma/api/canary-resolve.php?u=http%3A%2F%2Fline.tivi-ott.net%2Flive%2F3JHFTC%2FU56BDP%2F27.m3u8")
+-code=${r%%|*}
+-if [ "$code" = "200" ] || [ "$code" = "301" ] || [ "$code" = "302" ]; then
+-  add_row "canary" "ok" "$r"
+-elif [ "$code" = "404" ]; then
+-  add_row "canary" "fail" "$r (endpoint ausente)"
+-else
+-  add_row "canary" "fail" "$r"
++# ── 4. CANARY (superficie del resolver/gate, viva) ───────────────────────────
++# [r3-watchdog 2026-12-09] `canary-resolve.php` se retiro el 2026-11-04 (quedan 4 .bak):
++# probarlo daba 404 -> 1319 de los 1580 404 del dia y VERDICT=DEGRADADO eterno
++# (medido en r1/t22: 1331/1331 ejecuciones, 0 OK en el journal). Ese falso
++# positivo es peor que no vigilar: entrena a ignorar el panel.
++# El canary util hoy son dos endpoints que SI existen y no dependen del proveedor:
++#   - /resolve.php                    : debe existir y ejecutar. Un 400 significa
++#                                       "vivo pero pide parametros"; 404 = borrado
++#                                       (el sintoma de 2026-11-04), 5xx = roto.
++#   - /prisma/api/ape-gate-status.php : 200 JSON (superficie de estado del gate).
++cv_res=$(probe "$BASE/resolve.php")
++cv_res_code=${cv_res%%|*}
++cv_gate=$(probe "$BASE/prisma/api/ape-gate-status.php")
++cv_gate_code=${cv_gate%%|*}
++canary_ok=1
++case "$cv_res_code" in
++  2??|3??|400|405|411|422) : ;;
++  *) canary_ok=0 ;;
++esac
++[ "$cv_gate_code" = "200" ] || canary_ok=0
++if [ "$canary_ok" = 1 ]; then
++  add_row "canary" "ok" "resolve.php=$cv_res gate-status=$cv_gate"
++elif [ "$cv_res_code" = "404" ] || [ "$cv_gate_code" = "404" ]; then
++  add_row "canary" "fail" "resolve=$cv_res gate=$cv_gate (endpoint ausente)"
++else
++  add_row "canary" "fail" "resolve=$cv_res gate=$cv_gate"
+ fi
+ 
+ # ── 5. PULSE (un canal real, con UA de player) ────────────────────────────────
+@@ -176,24 +197,50 @@
+ # (ape-cablear-auto la reescribio) y el sistema entero la daba por buena: el .stamp
+ # comparaba el ORIGEN, que no habia cambiado. El vigilante tampoco la miraba.
+ # Comprobar el fichero servido es lo unico que detecta una corrupcion del RESULTADO.
+-LIGHT="${APE_LIGHT_FILE:-/var/www/html/lists/APE_LISTA_1794100720046_CABLEADA_LIGHT.m3u8}"
+-if [ -f "$LIGHT" ]; then
+-  l_ch=$(grep -c '^#EXTINF'      "$LIGHT" 2>/dev/null); l_ch=${l_ch:-0}
+-  l_tag=$(grep -c '^#EXTSHIMOTT:' "$LIGHT" 2>/dev/null); l_tag=${l_tag:-0}
+-# [FIX 2026-11-15] Solo cuentan las APE DEL CUERPO. La cabecera lleva las 9 plantillas
+-# de perfil (#EXT-X-APE-PROFILE-TEMPLATE) + el indice, que son LEGITIMAS y son justo lo
+-# que devuelve a cada canal sus 1.040 lineas. Contarlas como 'metadata por canal' era
+-# marcar en rojo la mejora. Medido: cabecera 10 APE, cuerpo 0.
+-l_ape=$(awk '/^#EXTINF/{f=1} f && /^#EXT-X-APE-' "$LIGHT" 2>/dev/null | wc -l); l_ape=${l_ape:-0}
+-  l_sz=$(stat -c%s "$LIGHT" 2>/dev/null || echo 0)
+-  l_age=$(( $(date +%s) - $(stat -c%Y "$LIGHT" 2>/dev/null || date +%s) ))
+-  if [ "$l_ch" -gt 0 ] && [ "$l_tag" -eq "$l_ch" ] && [ "$l_ape" -eq 0 ]; then
+-    add_row "proyeccion" "ok" "${l_sz}B · ${l_ch} canales · ${l_tag} tags · ${l_age}s"
++# ── 6b. PROYECCION OTT: tags + 4 cabeceras (una sola fuente con el gate) ────
++# POR QUE EXISTE, y es el mismo defecto de clase que arregle en el timer ese mismo dia.
++# Medido 2026-11-15 05:59: la proyeccion paso a 171.893.544 B con CERO tags
++# (ape-cablear-auto la reescribio) y el sistema entero la daba por buena: el .stamp
++# comparaba el ORIGEN, que no habia cambiado. El vigilante tampoco la miraba.
++# Comprobar el fichero servido es lo unico que detecta una corrupcion del RESULTADO.
++# [r3-watchdog 2026-12-09] La ruta con epoch (APE_LISTA_1794100720046_...) ya no se produce:
++# el productor escribe ape_jit_latest_CABLEADA_LIGHT.m3u8. El invariante completo
++# (tags + GOVERNANCE/ENGINE/LAB-METADATA/PROFILE-TEMPLATE) vive en
++# /opt/ape-pulse/gate_projection.py (una sola fuente, con tests); aqui se delega y,
++# si el modulo no esta, se aplica el mismo criterio inline.
++GATE_PROJ="${APE_GATE_PROJECTION:-/opt/ape-pulse/gate_projection.py}"
++if [ -r "$GATE_PROJ" ] && command -v python3 >/dev/null 2>&1; then
++  if [ -n "${APE_LIGHT_FILE:-}" ]; then GARG=(--file "$APE_LIGHT_FILE"); else GARG=(--dir "${APE_LISTS_DIR:-/var/www/html/lists}"); fi
++  pj=$(python3 "$GATE_PROJ" "${GARG[@]}" --max-age-s "${APE_PROJECTION_MAX_AGE_S:-21600}" --json 2>/dev/null); prc=$?
++  pd=$(printf '%s' "$pj" | python3 -c 'import json,sys
++try:
++  d=json.load(sys.stdin); print(d.get("summary") or d.get("reason") or d.get("status","N/D"))
++except Exception: print("N/D")' 2>/dev/null)
++  case "$prc" in
++    0) add_row "proyeccion" "ok" "$pd" ;;
++    *) add_row "proyeccion" "fail" "$pd" ;;
++  esac
++else
++  LIGHT="${APE_LIGHT_FILE:-$(ls -1t "${APE_LISTS_DIR:-/var/www/html/lists}"/*_CABLEADA_LIGHT.m3u8 2>/dev/null | head -1)}"
++  if [ -f "${LIGHT:-}" ]; then
++    l_ch=$(grep -c '^#EXTINF'      "$LIGHT" 2>/dev/null); l_ch=${l_ch:-0}
++    l_tag=$(grep -c '^#EXTSHIMOTT:' "$LIGHT" 2>/dev/null); l_tag=${l_tag:-0}
++    l_ape=$(awk '/^#EXTINF/{f=1} f && /^#EXT-X-APE-/' "$LIGHT" 2>/dev/null | wc -l); l_ape=${l_ape:-0}
++    l_gov=$(grep -c '^#EXT-X-APE-GOVERNANCE:' "$LIGHT" 2>/dev/null); l_gov=${l_gov:-0}
++    l_eng=$(grep -c '^#EXT-X-APE-ENGINE:' "$LIGHT" 2>/dev/null); l_eng=${l_eng:-0}
++    l_lab=$(grep -c '^#EXT-X-APE-LAB-METADATA:' "$LIGHT" 2>/dev/null); l_lab=${l_lab:-0}
++    l_tpl=$(grep -c '^#EXT-X-APE-PROFILE-TEMPLATE:' "$LIGHT" 2>/dev/null); l_tpl=${l_tpl:-0}
++    l_sz=$(stat -c%s "$LIGHT" 2>/dev/null || echo 0)
++    l_age=$(( $(date +%s) - $(stat -c%Y "$LIGHT" 2>/dev/null || date +%s) ))
++    if [ "$l_ch" -gt 0 ] && [ "$l_tag" -eq "$l_ch" ] && [ "$l_ape" -eq 0 ] \
++       && [ "$l_gov" -eq 1 ] && [ "$l_eng" -eq 1 ] && [ "$l_lab" -ge 1 ] && [ "$l_tpl" -ge 1 ]; then
++      add_row "proyeccion" "ok" "${l_sz}B · ${l_ch} canales · ${l_tag} tags · 0 APE · gov/eng/lab/tpl ok · ${l_age}s"
++    else
++      add_row "proyeccion" "fail" "${l_sz}B · canales=${l_ch} tags=${l_tag} ape=${l_ape} gov=${l_gov} eng=${l_eng} lab=${l_lab} tpl=${l_tpl} (se espera 1 tag/canal, 0 APE y las 4 cabeceras) · ${l_age}s"
++    fi
+   else
+-    add_row "proyeccion" "fail" "${l_sz}B · canales=${l_ch} tags=${l_tag} ape=${l_ape} (se espera 1 tag/canal y 0 APE) · ${l_age}s"
++    add_row "proyeccion" "fail" "no existe proyeccion *_CABLEADA_LIGHT.m3u8 en ${APE_LISTS_DIR:-/var/www/html/lists}"
+   fi
+-else
+-  add_row "proyeccion" "fail" "no existe $LIGHT"
+ fi
+ 
+ # ── 7. ESTADO ────────────────────────────────────────────────────────────────
+@@ -206,7 +253,7 @@
+   printf '%s\n' "$json" > "$STATE.tmp" 2>/dev/null && mv -f "$STATE.tmp" "$STATE" 2>/dev/null || true
+ fi
+ 
+-if [ "${1:-}" = "--json" ]; then
++if [ "$JSON_OUT" -eq 1 ]; then
+   printf '%s\n' "$json"
+ else
+   echo "[$LOG_TAG] VERDICT=$status fallos=$fails"

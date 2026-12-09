@@ -1,0 +1,36 @@
+--- a/opt/ape-pulse/gate_ape_crystal_flow.sh
++++ b/opt/ape-pulse/gate_ape_crystal_flow.sh
+@@ -93,14 +93,25 @@
+ else bad "lista-cableada" "http=$code"; fi
+ rm -f /tmp/_gl.$$
+ 
+-# ── [4] canary (302 es EXITO: redirige al upstream) ──────────────────────────
+-CAN="$BASE/prisma/api/canary-resolve.php?u=http%3A%2F%2Fline.tivi-ott.net%2Flive%2F3JHFTC%2FU56BDP%2F27.m3u8"
+-r=$(probe "$CAN"); c=${r%%|*}
+-case "$c" in
+-  200|301|302) ok "canary" "$r" ;;
+-  404) bad "canary" "$r (endpoint ausente: el sintoma del 2026-11-14)" ;;
+-  500) bad "canary" "$r (crash PHP: el sintoma del backup incompleto)" ;;
+-  *)   bad "canary" "$r" ;;
++# ── [4] canary (superficie del resolver/gate, viva) ──────────────────────────
++# [r3-gate4 2026-12-09] `canary-resolve.php` se retiro el 2026-11-04: el gate tambien
++# lo probaba y daba 404. Se miden los dos endpoints vivos y se exige que existan:
++#   /resolve.php                    -> 2xx/3xx/400/405/411/422 (vivo; 404 = borrado)
++#   /prisma/api/ape-gate-status.php -> 200
++r4res=$(probe "$BASE/resolve.php"); c4res=${r4res%%|*}
++r4gate=$(probe "$BASE/prisma/api/ape-gate-status.php"); c4gate=${r4gate%%|*}
++case "$c4res" in
++  2??|3??|400|405|411|422) if [ "$c4gate" = "200" ]; then
++        ok "canary" "resolve.php=$r4res gate-status=$r4gate"
++      else
++        bad "canary" "gate-status=$r4gate (se espera 200) · resolve=$r4res"
++      fi ;;
++  404) bad "canary" "$r4res (resolve.php ausente: el sintoma del 2026-11-04)" ;;
++  *)   if [ "$c4gate" = "200" ]; then
++        bad "canary" "resolve.php=$r4res (se espera 2xx/3xx/400)"
++      else
++        bad "canary" "resolve.php=$r4res gate-status=$r4gate"
++      fi ;;
+ esac
+ 
+ # ── [5] pulse de un canal real ───────────────────────────────────────────────
