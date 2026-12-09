@@ -59,6 +59,11 @@ Reglas:
   sin correspondencia medida, el hecho queda `N/D` (`matched_by: null`) en vez de atribuir
   el delta al device equivocado. Se activará cuando el productor escriba el id AURE o el
   device reporte su nombre, y entonces `matched_by: device_name` con prueba.
+- **Hecho crudo vs atribución.** `facts.platform.policy.last_device_setting` publica el último
+  delta **global** con su `target_device_id` legacy, pero **no lo atribuye** a nuestro device;
+  la atribución sólo existe en la vista (`doc["platform"].policy.device_delta` + `matched_by`)
+  y, sin correspondencia medida, es `null`. Así la decisión de no atar no oculta el hecho:
+  evita atribuirlo.
 - **Unidades declaradas.** `meta.json` y `.reconciled` publican `at` en **milisegundos**
   (coincide con `mtimeMs`): se normaliza a segundos en `at` y el crudo queda en `at_raw`.
 - **SQLite bajo `ProtectSystem=strict` (medido).** Con `/` en solo lectura, `mode=ro`
@@ -76,8 +81,8 @@ Recibo medido el 2026-12-09 20:5x UTC (solo lectura, sin desplegar nada):
 | `resolve.php` desplegado | 8.728 B, `sha256 3369874f…` = `vps/production_mirror/resolve.php` (el APE 2.0 **sí** está desplegado; `docs/RESOLVE-APE.md` §7 se corrigió el mismo día con la medida y el `31e13a03…` de 42.620 B queda como copia de rollback) |
 | `ape-pulse-wrap.js` | 1.650 B, `sha256 dcee5d48…` |
 | `ape-jit` | release `20261209204158-7xky` (symlink) y, minutos después, `20261209210658-4jve`: 26.525 canales, `.reconciled` **alineado** (el JIT publica cada pocos minutos: por eso se mide, no se recuerda) |
-| `devstate` | `N/D` (`no_file_for_ip`): hay `ape_dev_ip/firestick-cali` → `181.63.176.21`, pero no `ape_devstate_181.63.176.21.json`; el device no está ruteando por `/omega/open` |
-| `policy_deltas` | 27.61x filas; último `device-setting` id 27613 (`pq-profile-sync`, `firestick-cali`, prioridad 80): 28 settings, **13 aplicables** (levers VPP) y 15 descartados por el allowlist; 2 vigentes |
+| `devstate` | En producción `N/D` (`no_files`: el unit no pasa `--device-name`). Medición manual con el puente nombre→IP: `N/D` (`no_file_for_ip`) — hay `ape_dev_ip/firestick-cali` → `181.63.176.21`, pero no `ape_devstate_181.63.176.21.json`; el device no está ruteando por `/omega/open` |
+| `policy_deltas` | 27.61x filas; último `device-setting` **global** (no atribuido) id 27613 (`pq-profile-sync`, `firestick-cali`, prioridad 80): 28 settings, **13 aplicables** (levers VPP) y 15 descartados por el allowlist; 2 vigentes |
 | `APE_4K_BRIDGE_ENABLED` | `effective: true` (`www.conf:509`, `raw "1"`), `brain_process_env: null`: el cerebro **no** consume ese flag |
 
 ### 2.2 `session.error` — el error de MediaSession como hecho (t6)
