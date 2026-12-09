@@ -2,7 +2,7 @@
 
 **Estado:** doctrina de ingeniería. Esta directiva integra el mapa de repos por dominio, la asignación de agentes, los límites, las licencias y el orden de ejecución en **un solo documento normativo**. No sustituye `AGENTS.md` (prohibición de listas y contrato de la maestra): lo complementa para todo lo que implique leer, portar o medir filtros, códecs, manifiestos y VPP.
 
-**Versión:** v1.1 — 2026-12-09. Changelog en §10. La v1.1 añade el protocolo recursivo sin bloqueo (§16) y convierte la puerta óptica en condición de cierre.
+**Versión:** v1.2 — 2026-12-09. Changelog en §10. La v1.1 añade el protocolo recursivo sin bloqueo (§16) y la puerta óptica como condición de cierre; la v1.2 corrige la escalera D2 con la semántica medida de `video-filter` (A1).
 
 ## 0. Propósito y dos preguntas abiertas
 
@@ -111,6 +111,7 @@ Forks abandonados de `tv_grab_*`; firmware con blobs (gigas sin código legible)
 |---|---|---|
 | v1.0 | 2026-12-09 | Mapa de 15 bloques, asignación A1–A8, licencias, prohibiciones y orden inicial (bloques 2 y 9). |
 | **v1.1** | **2026-12-09** | Añade §16 (protocolo recursivo sin bloqueo), topes de recursión por agente, certificación de la puerta óptica por A7, arranque de A5/A1 en paralelo y G4d en `GATES.md`. |
+| **v1.2** | **2026-12-09** | §16.2 D2 corregida con A1/t8: las cadenas `=` son grafo libavfilter (no VLC), VLC 3.0.21 solo acepta `video-filter` global y la opción por ítem se ignora en silencio; el motor de OTT (A5/t7) decide si la ruta de etiqueta está viva. |
 
 ## §16 — Protocolo recursivo sin bloqueo
 
@@ -135,15 +136,26 @@ Cada dominio tiene su escalera escrita. Se baja de una en una, sin saltos.
 
 **D2 · Ejecución de filtros**
 
+> Evidencia medida (A1/t8, sonda `probe_a1_video_filter.py`, PASS 30/30 + 8/8):
+> las cadenas `nlmeans=…`, `hqdn3d=…`, `bwdif=…` son **grafo libavfilter** (FFmpeg), no cadena
+> VLC. VLC 3.0.21 solo conoce la opción **`video-filter`** (`avfilter` no existe; `postproc`
+> es un módulo, no una opción) y **ignora en silencio** `:video-filter=`/`#EXTVLCOPT` por
+> ítem (tipo `MODULE_LIST` + `b_safe=false`): solo la opción **global** (CLI/args libVLC/vlcrc)
+> llega al vout. Dialectos distintos: FFmpeg `filtro=opt=val:filtro2`; VLC `filtro{opt=val}:filtro2`.
+> Un nombre desconocido en VLC solo registra `Failed to add filter` y **no** tumba el zap.
+
 | Peldaño | Sonda | Si falla |
 |---|---|---|
-| 1. ¿OTT pasa la opción a libVLC? | `logcat` filtrado por `vlc`, `video-filter`, `avfilter` al abrir canal con `codec=vlc` | Bajar |
-| 2. ¿VLC acepta la cadena aislado? | mismo VLC del APK con el mismo `:video-filter`, archivo local | Bajar |
-| 3. ¿Acepta otro nombre de opción? | `:video-filter=`, `:avfilter`, `:postproc` | Bajar |
-| 4. ¿La cadena se reduce a lo que sí entra? | recortar filtro a filtro hasta que uno funcione | Bajar |
+| 1. ¿Qué motor usa OTT y qué hace con la etiqueta? | parser estático de OTT 1.7.6.1 (A5/t7): libVLC vs Media3/ExoPlayer; aplica, mapea o descarta `#EXTVLCOPT` | Si no es libVLC, 2–4 no aplican: pasar a 5 y registrarlo |
+| 2. ¿La opción llega al vout? | VLC 3.0.21: por ítem **no**; solo global. Comprobar si OTT pasa la opción global (args libVLC/vlcrc), no `#EXTVLCOPT` | Bajar |
+| 3. ¿La cadena es del dialecto del motor? | A1: `=` ⇒ libavfilter; VLC exige `nombre{opt=val}`. Traducir a módulos reales del build (VLC: `hqdn3d`, `deinterlace`, `postproc`; FFmpeg: `nlmeans`, `hqdn3d`, `bwdif`) | Bajar |
+| 4. ¿La cadena se reduce a lo que el build sí tiene? | recortar módulo a módulo; VLC no tiene `nlmeans`/`bwdif`; `postproc` es GPL (`libpostproc`) | Bajar |
 | 5. Reproductor propio como externo | Media3 + `setVideoEffects` con el mismo efecto | Bajar |
 | 6. Overlay + shader sobre captura | MediaProjection + `setTrustedOverlay` | Bajar |
 | 7. Nativo + VPP | `hold_native` con la cadena en el maestro | Fin: deuda declarada |
+
+**Regla de dialecto:** nunca emitir `filtro=opt=val` esperando VLC ni `filtro{opt=val}` esperando
+FFmpeg; son gramáticas distintas. Un peldaño no se declara aplicado sin puerta óptica (§16.5).
 
 **D3 · Semántica de fallo del bus**
 
