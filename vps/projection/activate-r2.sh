@@ -168,7 +168,21 @@ except Exception: print("")' 2>/dev/null)
 fi
 [ -n "$FILE" ] || die 2 "sin proyección *_CABLEADA_LIGHT.m3u8 (--file/APE_PLAYLIST_FILE)"
 [ -r "$FILE" ] || die 2 "proyección ilegible: $FILE"
+# [t31] mapeo URL -> fichero: si se pasa --url, su fichero DEBE ser el artefacto que
+# se va a tocar; si no, la cabecera se quedaria en otra copia (bug de la F3 de A0).
+if [ -n "$URL" ]; then
+  URL_NAME="${URL%%\?*}"; URL_NAME="${URL_NAME##*/}"
+  case "$URL_NAME" in
+    ''|*/*) die 2 "URL sin nombre de fichero: $URL" ;;
+  esac
+  URL_FILE="${APE_LISTS_DIR:-/var/www/lists}/$URL_NAME"
+  if [ "$(readlink -f "$URL_FILE" 2>/dev/null)" != "$(readlink -f "$FILE")" ]; then
+    die 2 "la URL no corresponde al artefacto: $URL -> $URL_FILE != $FILE"
+  fi
+  log "F2 mapeo URL OK: $URL -> $FILE"
+fi
 GATE_BEFORE=$(python3 "$GATE_TOOL" --file "$FILE" --json 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("status","N/D"))' 2>/dev/null || echo N/D)
+KIND=$(python3 "$GATE_TOOL" --file "$FILE" --json 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("kind","UNKNOWN"))' 2>/dev/null || echo UNKNOWN)
 PLAYLIST_SHA=$(sha256sum "$FILE" | awk '{print $1}')
 BACKUP_DIR="/var/backups/ape-projection-$TS"
 mkdir -p "$BACKUP_DIR" || die 2 "no se pudo crear backup $BACKUP_DIR"
@@ -193,15 +207,30 @@ log "═══ F5 VERIFICACIÓN ═══"
 GATE_AFTER=$(python3 "$GATE_TOOL" --file "$FILE" --json 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("status","N/D"))' 2>/dev/null || echo N/D)
 [ "$GATE_AFTER" = "PASS" ] || { FAILED="F5"; die 4 "gate [11] no PASS: $GATE_AFTER"; }
 if [ -n "$URL" ]; then
-  HDR=$(curl -sS -o /dev/null -D - --max-time 10 "$URL" 2>/dev/null || true)
-  for h in PROFILE-TEMPLATE LAB-METADATA GOVERNANCE ENGINE; do
-    printf '%s' "$HDR" | grep -qi "X-APE-$h:" || { FAILED="F5"; die 4 "cabecera X-APE-$h ausente en $URL"; }
+  # [t31] Las 4 "cabeceras" son LINEAS del m3u8 (#EXT-X-APE-...), no cabeceras HTTP:
+  # nginx no emite X-APE-{PROFILE-TEMPLATE,LAB-METADATA,GOVERNANCE,ENGINE} (medido).
+  # Se exige lo que el artefacto tiene por contrato: gov/eng/lab siempre; tpl solo
+  # en PLACEHOLDER (en LIGHT es N/D declarado: el proyector no verifica).
+  BODY=$(curl -sS --max-time 20 "$URL" 2>/dev/null || true)
+  [ -n "$BODY" ] || { FAILED="F5"; die 4 "cuerpo vacio en $URL"; }
+  REQ=3; OKN=0
+  for tag in GOVERNANCE ENGINE LAB-METADATA; do
+    printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-$tag:" && OKN=$((OKN+1)) \
+      || { FAILED="F5"; die 4 "linea #EXT-X-APE-$tag ausente en $URL"; }
   done
+  if [ "$KIND" = "PLACEHOLDER" ]; then
+    REQ=4
+    printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-PROFILE-TEMPLATE:" && OKN=$((OKN+1)) \
+      || { FAILED="F5"; die 4 "linea #EXT-X-APE-PROFILE-TEMPLATE ausente en $URL (placeholder)"; }
+  elif [ "$KIND" = "LIGHT" ]; then
+    log "F5 tpl=N/D declarado para LIGHT (ape-profile-project.js no verifica; t31)"
+  fi
   LAT_START=$(date +%s%3N)
   curl -sS -o /dev/null --max-time 15 "$URL" 2>/dev/null || { FAILED="F5"; die 4 "smoke HTTP falló: $URL"; }
   LAT_END=$(date +%s%3N)
   LATENCY_MS=$((LAT_END - LAT_START))
-  HEADERS="4/4"
+  HEADERS="$OKN/$REQ"
+  log "F5 OK gate=PASS lineas=$HEADERS kind=$KIND latency_ms=$LATENCY_MS"
   log "F5 OK gate=PASS cabeceras=4/4 latency_ms=$LATENCY_MS"
 else
   HEADERS="N/D(sin --url)"

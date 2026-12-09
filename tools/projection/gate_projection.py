@@ -1,19 +1,29 @@
 #!/usr/bin/env python3
-"""Gate [11] de la proyeccion OTT — invariante completo en una sola fuente.
+"""Gate [11] de la proyeccion OTT — invariante completo POR TIPO DE ARTEFACTO.
 
-El gate [11] historico (`gate_ape_crystal_flow.sh:171-193`) contaba canales, tags
-`#EXTSHIMOTT` y APE del cuerpo, pero (medido en r1/t22):
+Historia medida (r1/t22, r2, t31):
+  - El gate [11] historico apuntaba a un nombre con epoch que el pipeline dejo de
+    producir, hacia `skip` y no miraba cabeceras (r1-C2/B4).
+  - r2 lo amplio a las 4 cabeceras, pero exigio `PROFILE-TEMPLATE >= 1` a TODO
+    artefacto. t31 midio que el productor de plantillas
+    (`ape-profile-project.js`) **no verifica** sobre la LIGHT de ninguno de los dos
+    pipelines (`reconstruccion_no_coincide`, exit 5): exigir tpl a la LIGHT es
+    pedir un artefacto que hoy no existe verificado (seria metadata inventada).
 
-  - apuntaba a un nombre con epoch (`APE_LISTA_1794100720046_...`) que el pipeline
-    dejo de producir (`ape-list-light.sh:83` escribe `ape_jit_latest_CABLEADA_LIGHT.m3u8`),
-    asi que hacia `skip` y no protegia nada (r1-C2); y
-  - no miraba las 4 cabeceras que `ape-list-light.service` inyecta via
-    `ape-light-sync-image-module.sh` (GOVERNANCE, ENGINE, LAB-METADATA,
-    PROFILE-TEMPLATE): la proyeccion servida hoy tiene **0** (r1-B4/C3).
+Contrato por tipo:
+  - LIGHT (`*_CABLEADA_LIGHT.m3u8`, la que sirve `/lists/`): 1 tag/canal, 0 APE en
+    el cuerpo, GOVERNANCE==1, ENGINE==1, LAB-METADATA>=1, `.stamp` y frescura.
+    `PROFILE-TEMPLATE` = **N/D declarado** (no aplica; el proyector no verifica).
+    Un SKIP no hace fallar.
+  - PLACEHOLDER (`*_PLACEHOLDER*.m3u8` o el destino de `streamlink.m3u8`): todo lo
+    anterior **mas** `PROFILE-TEMPLATE >= 1` y `PROFILE-INDEX == 1` (es el artefacto
+    que produce y verifica `list-publish.php`).
 
-Este modulo es ese chequeo unico, con tests (`tests/test-projection-gate.py`).
-Lo usan el gate legacy (via `vps/projection/patches/0001-gate-11-projection.patch`)
-y el post-paso `vps/projection/ape-light-post.sh`. No escribe nada: solo lee.
+Resolucion: explicita > `APE_SERVED_FILE`/`APE_LIGHT_FILE` > `streamlink.m3u8` >
+`ape_jit_latest_CABLEADA_LIGHT.m3u8` > la `*_CABLEADA_LIGHT.m3u8` mas reciente.
+(El orden "mas reciente" fue el bug de t31: eligio una copia que no era la URL servida.)
+
+Solo lee. Lo usan el gate legacy (via parche), el post-paso y el envoltorio A0.
 """
 from __future__ import annotations
 
@@ -22,13 +32,15 @@ import hashlib
 import json
 import os
 import pathlib
-import re
 import sys
 import time
 
 SCHEMA = "ape.projection.gate/1"
 SUFFIX = "_CABLEADA_LIGHT.m3u8"
+PLACEHOLDER_TOKEN = "_PLACEHOLDER"
+STREAM_LINK = "streamlink.m3u8"
 DEFAULT_DIRS = ("/var/www/lists", "/var/www/html/lists")  # html/lists -> lists (symlink)
+SERVED_NAME = "ape_jit_latest_CABLEADA_LIGHT.m3u8"
 DEFAULT_MAX_AGE_S = 6 * 3600
 
 HEADER_TAGS = {
@@ -37,13 +49,30 @@ HEADER_TAGS = {
     "lab_metadata": "#EXT-X-APE-LAB-METADATA:",
     "profile_template": "#EXT-X-APE-PROFILE-TEMPLATE:",
 }
-OBSERVED_TAGS = {"profile_index": "#EXT-X-APE-PROFILE-INDEX:"}
+INDEX_TAG = "#EXT-X-APE-PROFILE-INDEX:"
+
+LIGHT, PLACEHOLDER, UNKNOWN = "LIGHT", "PLACEHOLDER", "UNKNOWN"
+
+
+def artifact_kind(path) -> str:
+    """Tipo de artefacto por nombre (o por el destino si es el enlace servido)."""
+    name = pathlib.Path(path).name
+    if name == STREAM_LINK:
+        try:
+            name = pathlib.Path(path).resolve().name
+        except OSError:
+            pass
+    if PLACEHOLDER_TOKEN in name:
+        return PLACEHOLDER
+    if name.endswith(SUFFIX):
+        return LIGHT
+    return UNKNOWN
 
 
 def candidate_files(directory) -> list:
     try:
         rows = [p for p in pathlib.Path(directory).iterdir()
-                if p.name.endswith(SUFFIX) and p.is_file() and not p.is_symlink()]
+                if p.name.endswith(SUFFIX) and p.is_file()]
     except OSError:
         return []
     try:
@@ -52,13 +81,23 @@ def candidate_files(directory) -> list:
         return []
 
 
+def served_candidates(directory=None) -> list:
+    """Orden de PRODUCCION (no "el mas nuevo"), que fue el bug de t31."""
+    dirs = [directory] if directory else DEFAULT_DIRS
+    return [pathlib.Path(folder) / name
+            for folder in dirs for name in (STREAM_LINK, SERVED_NAME)]
+
+
 def resolve(directory=None, explicit=None):
-    """Devuelve la proyeccion actual: explicita > $APE_LIGHT_FILE > mas reciente."""
+    """Explicita > env > streamlink > LIGHT servida estable > mas reciente."""
     if explicit:
         return pathlib.Path(explicit)
-    env = os.environ.get("APE_LIGHT_FILE", "")
+    env = os.environ.get("APE_SERVED_FILE") or os.environ.get("APE_LIGHT_FILE", "")
     if env:
         return pathlib.Path(env)
+    for candidate in served_candidates(directory):
+        if candidate.exists():
+            return candidate
     for folder in ([directory] if directory else DEFAULT_DIRS):
         rows = candidate_files(folder)
         if rows:
@@ -68,11 +107,11 @@ def resolve(directory=None, explicit=None):
 
 def measure(path) -> dict:
     """Un solo pase: cuenta tags, cabeceras, APE del cuerpo y hashea el fichero."""
-    raw = pathlib.Path(path).read_bytes()
+    path = pathlib.Path(path)
+    raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    channels = shimott = ape_body = 0
+    channels = shimott = ape_body = index = 0
     headers = {name: 0 for name in HEADER_TAGS}
-    observed = {name: 0 for name in OBSERVED_TAGS}
     seen_body = False
     for line in raw.splitlines():
         if line.startswith(b"#EXTINF"):
@@ -91,14 +130,14 @@ def measure(path) -> dict:
                     headers[name] += 1
                     break
             else:
-                for name, tag in OBSERVED_TAGS.items():
-                    if line.startswith(tag.encode()):
-                        observed[name] += 1
-                        break
-    stat = pathlib.Path(path).stat()
+                if line.startswith(INDEX_TAG.encode()):
+                    index += 1
+    stat = path.stat()
     stamp = pathlib.Path(str(path) + ".stamp")
     return {
         "file": str(path),
+        "resolved": str(path.resolve()) if path.is_symlink() else str(path),
+        "kind": artifact_kind(path),
         "size": len(raw),
         "mtime_unix": int(stat.st_mtime),
         "sha256": digest,
@@ -106,7 +145,7 @@ def measure(path) -> dict:
         "shimott": shimott,
         "ape_body": ape_body,
         "headers": headers,
-        "observed": observed,
+        "index": index,
         "stamp": {"path": str(stamp), "exists": stamp.is_file(),
                   "size": stamp.stat().st_size if stamp.is_file() else 0,
                   "mtime_unix": int(stamp.stat().st_mtime) if stamp.is_file() else None},
@@ -117,11 +156,13 @@ def evaluate(m: dict, *, now=None, max_age_s: int = DEFAULT_MAX_AGE_S,
              require_stamp: bool = True) -> dict:
     now = int(time.time() if now is None else now)
     age = max(0, now - int(m["mtime_unix"]))
+    kind = m["kind"]
     checks = []
 
-    def check(name, ok, detail):
-        checks.append({"name": name, "status": "PASS" if ok else "FAIL", "detail": detail})
-        return ok
+    def check(name, ok, detail, status=None):
+        state = status if status else ("PASS" if ok else "FAIL")
+        checks.append({"name": name, "status": state, "detail": detail})
+        return state != "FAIL"
 
     ok = True
     ok &= check("canales", m["channels"] > 0, f"{m['channels']} #EXTINF")
@@ -130,47 +171,56 @@ def evaluate(m: dict, *, now=None, max_age_s: int = DEFAULT_MAX_AGE_S,
     ok &= check("ape-cuerpo", m["ape_body"] == 0, f"{m['ape_body']} APE tras el primer #EXTINF")
     ok &= check("governance", m["headers"]["governance"] == 1,
                 f"{m['headers']['governance']} #EXT-X-APE-GOVERNANCE")
-    ok &= check("engine", m["headers"]["engine"] == 1, f"{m['headers']['engine']} #EXT-X-APE-ENGINE")
+    ok &= check("engine", m["headers"]["engine"] == 1,
+                f"{m['headers']['engine']} #EXT-X-APE-ENGINE")
     ok &= check("lab-metadata", m["headers"]["lab_metadata"] >= 1,
                 f"{m['headers']['lab_metadata']} #EXT-X-APE-LAB-METADATA")
-    ok &= check("profile-template", m["headers"]["profile_template"] >= 1,
-                f"{m['headers']['profile_template']} #EXT-X-APE-PROFILE-TEMPLATE")
+    if kind == PLACEHOLDER:
+        ok &= check("profile-template", m["headers"]["profile_template"] >= 1,
+                    f"{m['headers']['profile_template']} #EXT-X-APE-PROFILE-TEMPLATE (placeholder)")
+        ok &= check("profile-index", m["index"] == 1,
+                    f"{m['index']} #EXT-X-APE-PROFILE-INDEX (placeholder)")
+    elif kind == LIGHT:
+        check("profile-template", True,
+              "N/D: no aplica a la LIGHT; ape-profile-project.js no verifica "
+              "(reconstruccion_no_coincide, exit 5) - medido en t31",
+              status="SKIP")
+        check("profile-index", True, "N/D: no aplica a la LIGHT", status="SKIP")
+    else:
+        check("profile-template", True, "N/D: artefacto de tipo desconocido", status="SKIP")
     if require_stamp:
-        # El .stamp lo escribe el productor (ape-list-light.sh) con el tamano+mtime del
-        # ORIGEN. No hay invariante de orden: el inyector reescribe la proyeccion
-        # DESPUES del sello, asi que mtime(fichero) > mtime(stamp) es normal. Lo que se
-        # exige es que exista y no este vacio (prueba de que el productor corrio).
         stamp = m["stamp"]
         ok &= check("stamp", bool(stamp["exists"]) and stamp["size"] > 0,
                     f"{'existe' if stamp['exists'] else 'ausente'} "
                     f"{stamp['size']}B (stamp={stamp['mtime_unix']}, fichero={m['mtime_unix']})")
     ok &= check("frescura", age <= max_age_s, f"{age}s (max {max_age_s}s)")
     status = "PASS" if ok else "FAIL"
-    summary = (f"{m['size']}B · {m['channels']} canales · {m['shimott']} tags · "
+    summary = (f"[{kind}] {m['size']}B · {m['channels']} canales · {m['shimott']} tags · "
                f"{m['ape_body']} APE · gov={m['headers']['governance']} "
                f"eng={m['headers']['engine']} lab={m['headers']['lab_metadata']} "
-               f"tpl={m['headers']['profile_template']} · {age}s")
-    return {"schema": SCHEMA, "file": m["file"], "size": m["size"],
-            "mtime_unix": m["mtime_unix"], "sha256": m["sha256"],
+               f"tpl={m['headers']['profile_template']}"
+               f"{'(N/D)' if kind != PLACEHOLDER else ''} · {age}s")
+    return {"schema": SCHEMA, "file": m["file"], "resolved": m["resolved"], "kind": kind,
+            "size": m["size"], "mtime_unix": m["mtime_unix"], "sha256": m["sha256"],
             "channels": m["channels"], "shimott": m["shimott"], "ape_body": m["ape_body"],
-            "headers": m["headers"], "observed": m["observed"], "stamp": m["stamp"],
+            "headers": m["headers"], "index": m["index"], "stamp": m["stamp"],
             "age_s": age, "max_age_s": max_age_s, "status": status,
             "summary": summary, "checks": checks}
 
 
 def nodata(reason: str, *, searched=None) -> dict:
-    return {"schema": SCHEMA, "file": None, "status": "N/D", "reason": reason,
-            "searched": [str(p) for p in (searched or [])], "checks": [],
-            "summary": f"N/D: {reason}"}
+    return {"schema": SCHEMA, "file": None, "kind": UNKNOWN, "status": "N/D",
+            "reason": reason, "searched": [str(p) for p in (searched or [])],
+            "checks": [], "summary": f"N/D: {reason}"}
 
 
 def run(*, file=None, directory=None, now=None, max_age_s=DEFAULT_MAX_AGE_S,
         require_stamp=True) -> dict:
     path = resolve(directory, file)
     if path is None:
-        return nodata("no hay proyeccion *_CABLEADA_LIGHT.m3u8",
+        return nodata("no hay artefacto servido ni *_CABLEADA_LIGHT.m3u8",
                       searched=[directory] if directory else DEFAULT_DIRS)
-    if not path.is_file():
+    if not path.exists():
         return nodata(f"no existe {path}", searched=[path.parent])
     try:
         return evaluate(measure(path), now=now, max_age_s=max_age_s,
@@ -189,7 +239,7 @@ def main(argv=None) -> int:
     except (AttributeError, OSError):  # pragma: no cover - platform dependent
         pass
     parser = argparse.ArgumentParser(description="Gate [11] de la proyeccion OTT")
-    parser.add_argument("--file", default=None, help="proyeccion explicita")
+    parser.add_argument("--file", default=None, help="artefacto explicito")
     parser.add_argument("--dir", default=None, help="directorio de proyecciones")
     parser.add_argument("--max-age-s", type=int, default=DEFAULT_MAX_AGE_S)
     parser.add_argument("--allow-missing-stamp", action="store_true")
@@ -210,4 +260,3 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

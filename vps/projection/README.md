@@ -97,3 +97,52 @@ el gate nuevo da **FAIL** por las 4 cabeceras (antes: `skip`), y tras el post
 No toca el generador, las listas de proveedor, `ape-jit`, OTT ni el device; no
 hace deploy (A0 promueve por commit/push/CI/CD); no arranca servicios salvo el
 `--activate` explicito.
+
+---
+
+## 8 · t31 · Activación A0: plantillas, fichero servido y cabeceras reales
+
+La activación envuelta de r2 falló en F3 y el rollback la revirtió. Diagnóstico
+medido y corrección en esta rama (base `r2/activation`):
+
+**1) El post elegía la copia equivocada.** `resolve()` cogía «la
+`*_CABLEADA_LIGHT.m3u8` más reciente», que a las 23:00 era
+`APE_LISTA_…_XTREAM_CABLEADA_LIGHT.m3u8` (12,4 MB, otra copia) mientras la URL
+servida `/lists/ape_jit_latest_CABLEADA_LIGHT.m3u8` apunta a
+`ape_jit_latest_CABLEADA_LIGHT.m3u8` (21,1 MB). Ahora se resuelve **el fichero
+servido**: `$1` → `APE_SERVED_FILE`/`APE_LIGHT_FILE` → `APE_SERVED_URL`
+(`/lists/<n>` → `<LISTS>/<n>`) → `streamlink.m3u8` → LIGHT servida estable →
+solo entonces la más reciente. El envoltorio además **falla si la `--url` no
+corresponde al fichero** que va a tocar.
+
+**2) Las plantillas no se pueden exigir a la LIGHT (medido).** El productor real
+es `node /opt/ape-pulse/ape-profile-project.js light <light> <ph> --origin <src> --gz`
+(el mismo que usa `list-publish.php` paso 4). Ejecutado en t31 sobre la LIGHT de
+los dos pipelines: **`"verificado": false`, `"error": "reconstruccion_no_coincide"`,
+exit 5** (y `formas: 1`, `tpl: 1`). Su propia doctrina es no declarar nada si la
+reconstrucción no es byte-exacta, así que inyectar sus plantillas sería publicar
+metadata no verificada. Consecuencia: el contrato es **por tipo de artefacto**
+  - **LIGHT**: tags + 0 APE en cuerpo + `GOVERNANCE==1` + `ENGINE==1` +
+    `LAB-METADATA>=1`; `PROFILE-TEMPLATE` = **N/D declarado** (SKIP, no falla).
+  - **PLACEHOLDER** (`*_PLACEHOLDER*` o el destino de `streamlink.m3u8`): además
+    `PROFILE-TEMPLATE>=1` y `PROFILE-INDEX==1` (es el artefacto que
+    `list-publish.php` produce **y verifica**).
+  Si se quiere la URL con plantillas hay que servir el PLACEHOLDER de
+  `list-publish.php` (o arreglar el proyector para que verifique); no se finge.
+
+**3) Las «4 cabeceras» son líneas del m3u8, no cabeceras HTTP.** nginx no emite
+`X-APE-{PROFILE-TEMPLATE,LAB-METADATA,GOVERNANCE,ENGINE}` (medido: `add_header`
+solo existe para `X-APE-Mode/Meta-Mode/List-Source/Jit-Source/…`). F5 pasa a
+descargar el cuerpo de `--url` y exigir las líneas del contrato del artefacto
+(3/3 en LIGHT, 4/4 en PLACEHOLDER), no cabeceras inexistentes.
+
+**4) Enlaces servidos.** Si el artefacto servido es `streamlink.m3u8`, el post
+resuelve el **destino** antes de inyectar: el inyector hace `mv` y sustituiría el
+enlace por un fichero. El recibo declara `served_link`.
+
+**Pruebas (sin VPS):** `tests/test-projection-gate.py` 19 (LIGHT vs PLACEHOLDER,
+resolución servida, hash del espejo del inyector) y `tests/test-projection-served.py`
+5 con el **inyector real** contra un JIT de fixture: `--check` no escribe; apply
+añade gov/eng/lab y declara `tpl=N/D`; segunda pasada idempotente; placeholder sin
+plantillas falla; `streamlink` se resuelve a su destino y el enlace sobrevive;
+`APE_SERVED_URL` mapea al fichero correcto.

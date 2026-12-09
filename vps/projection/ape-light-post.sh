@@ -1,34 +1,27 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════════
-# ape-light-post.sh — post-paso de la proyeccion OTT (r2, 2026-12-09)
+# ape-light-post.sh — post-paso de la proyeccion OTT (r2 · corregido en t31)
 #
-# POR QUE EXISTE (medido en r1/t22, B4/C3)
-#   `ape-list-light.service` pasaba a `ape-light-sync-image-module.sh` un nombre
-#   con epoch hardcodeado (`APE_LISTA_1794100720046_CABLEADA_LIGHT.m3u8`) que el
-#   productor dejo de escribir (`ape-list-light.sh:83` produce
-#   `ape_jit_latest_CABLEADA_LIGHT.m3u8`). El post-paso moria con
-#   `FATAL[2] no hay lista LIGHT legible` cada 5 min, la unidad quedaba en
-#   `failed` y la proyeccion servida se quedaba SIN las 4 cabeceras
-#   (GOVERNANCE, ENGINE, LAB-METADATA, PROFILE-TEMPLATE).
+# QUE CAMBIA EN t31 (activacion A0 fallida en F3)
+#   1) El objetivo ya NO es "la *_CABLEADA_LIGHT.m3u8 mas reciente": se resuelve el
+#      FICHERO SERVIDO (mapeo URL -> fichero): $1 > APE_SERVED_FILE/APE_LIGHT_FILE >
+#      APE_SERVED_URL (/lists/<n> -> <LISTS>/<n>) > streamlink.m3u8 >
+#      ape_jit_latest_CABLEADA_LIGHT.m3u8 > la mas reciente. El bug era elegir una
+#      copia con otra fecha que la URL publica.
+#   2) NO se ejecuta el proyector de plantillas: `ape-profile-project.js` mide
+#      `reconstruccion_no_coincide` (exit 5) sobre la LIGHT de los dos pipelines
+#      (medido en t31) y su propia doctrina es no declarar nada. Inyectar sus
+#      plantillas seria publicar metadata no verificada. `tpl` queda N/D declarado
+#      para la LIGHT; el PLACEHOLDER de `list-publish.php` si exige plantillas.
+#   3) El inyector legacy (ape-light-sync-image-module.sh) se sigue usando TAL CUAL,
+#      con la ruta explicita; el criterio del gate es el del artefacto.
 #
-# QUE HACE
-#   1) resuelve la proyeccion ACTUAL (arg > APE_LIGHT_FILE > la mas reciente
-#      `*_CABLEADA_LIGHT.m3u8` del directorio; nunca un nombre con epoch fijo);
-#   2) en modo apply, llama al inyector legacy con ESA ruta explicita;
-#   3) VERIFICA con `gate_projection.py` (tags + 4 cabeceras + frescura) y
-#      devuelve su codigo: la unidad falla si la proyeccion no queda completa;
-#   4) deja recibo atomico en /var/lib/ape/projection-post.json.
+# MODOS
+#   ape-light-post.sh [--check] [ruta]
+#     --check  resuelve y verifica (NO inyecta, NO escribe recibo)
+#     apply    inyecta gov/eng/lab si faltan, verifica y deja recibo atomico
 #
-# MODO --check: no inyecta y NO escribe recibo; solo resuelve y verifica.
-#
-# USO
-#   ape-light-post.sh [--check] [ruta_proyeccion]
-#   APE_LISTS_DIR (def /var/www/lists) · APE_LIGHT_FILE · APE_SYNC_SCRIPT
-#   APE_GATE_PROJECTION (def /opt/ape-pulse/gate_projection.py)
-#   APE_POST_RECEIPT (def /var/lib/ape/projection-post.json)
-#
-# EXIT: 0 PASS · 1 la proyeccion no cumple el invariante · 2 sin proyeccion /
-#       inyector ausente o fallido.
+# EXIT: 0 PASS · 1 el artefacto no cumple su contrato · 2 sin artefacto / inyector
 # ═══════════════════════════════════════════════════════════════════════════════
 set -uo pipefail
 
@@ -40,7 +33,8 @@ LOG="${APE_POST_LOG:-/var/log/ape-light-post.log}"
 
 MODE=apply
 if [ "${1:-}" = "--check" ]; then MODE=check; shift; fi
-TARGET="${1:-${APE_LIGHT_FILE:-}}"
+TARGET="${1:-${APE_SERVED_FILE:-${APE_LIGHT_FILE:-}}}"
+RESOLVED_FROM="arg"
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" | tee -a "$LOG" >&2; }
 die() { local code="$1"; shift; log "FATAL[$code] $*"; exit "$code"; }
@@ -48,52 +42,75 @@ die() { local code="$1"; shift; log "FATAL[$code] $*"; exit "$code"; }
 [ -r "$GATE" ] || die 2 "no existe el gate $GATE"
 command -v python3 >/dev/null 2>&1 || die 2 "python3 no disponible"
 
-# ── 1. resolver la proyeccion actual (el gate es la unica fuente de la regla) ──
+# ── 1. mapeo URL servida -> fichero, sin adivinar ────────────────────────────
+if [ -z "$TARGET" ] && [ -n "${APE_SERVED_URL:-}" ]; then
+  name="${APE_SERVED_URL%%\?*}"; name="${name##*/}"
+  case "$name" in
+    ''|*/*) die 2 "APE_SERVED_URL no tiene nombre de fichero: $APE_SERVED_URL" ;;
+  esac
+  TARGET="$LISTS/$name"; RESOLVED_FROM="APE_SERVED_URL"
+fi
 if [ -z "$TARGET" ]; then
   TARGET=$(APE_LISTS_DIR="$LISTS" python3 "$GATE" --dir "$LISTS" --json 2>/dev/null \
     | python3 -c 'import json,sys
 try: print(json.load(sys.stdin).get("file") or "")
 except Exception: print("")' 2>/dev/null)
+  RESOLVED_FROM="gate(resolve)"
 fi
-[ -n "$TARGET" ] || die 2 "sin proyeccion *_CABLEADA_LIGHT.m3u8 en $LISTS"
-[ -r "$TARGET" ] || die 2 "proyeccion ilegible: $TARGET"
-log "modo=$MODE proyeccion=$(basename "$TARGET")"
+[ -n "$TARGET" ] || die 2 "sin artefacto servido (APE_SERVED_URL/APE_SERVED_FILE)"
+[ -e "$TARGET" ] || die 2 "el fichero servido no existe: $TARGET"
+# [t31] Si el artefacto servido es un enlace (streamlink.m3u8 -> placeholder), se
+# inyecta en el DESTINO: el inyector hace `mv` y sustituiria el enlace por un fichero.
+SERVED_LINK=""
+if [ -L "$TARGET" ]; then
+  SERVED_LINK="$TARGET"
+  TARGET="$(readlink -f "$TARGET")" || die 2 "enlace servido roto: $SERVED_LINK"
+fi
+log "modo=$MODE objetivo=$(basename "$TARGET") origen=$RESOLVED_FROM${SERVED_LINK:+ enlace=$SERVED_LINK}"
 
-# ── 2. inyectar gobierno/plantillas/plan Prisma (solo en apply) ────────────────
+gate_json() { python3 "$GATE" --file "$TARGET" --json 2>/dev/null; }
+field() { gate_json | python3 -c "import json,sys
+try: print(json.load(sys.stdin).get('$1') or '')
+except Exception: print('')" 2>/dev/null; }
+KIND="$(field kind)"; [ -n "$KIND" ] || KIND=UNKNOWN
+
+# ── 2. inyectar gobierno/ENGINE/plan Prisma (solo en apply y si faltan) ─────
 SYNC_RC=0
 if [ "$MODE" = apply ]; then
-  [ -r "$SYNC" ] || die 2 "no existe el inyector $SYNC"
-  bash "$SYNC" "$TARGET" || SYNC_RC=$?
-  if [ "$SYNC_RC" -ne 0 ]; then
-    # fail-closed: el inyector ya no publica a medias; se declara y se sale
-    log "FATAL[$SYNC_RC] el inyector fallo; la proyeccion NO se declara buena"
-    write_receipt_error=1
+  need=0
+  for tag in '#EXT-X-APE-GOVERNANCE:' '#EXT-X-APE-ENGINE:' '#EXT-X-APE-LAB-METADATA:'; do
+    grep -q "^$tag" "$TARGET" 2>/dev/null || need=1
+  done
+  if [ "$need" -eq 1 ]; then
+    [ -r "$SYNC" ] || die 2 "no existe el inyector $SYNC"
+    bash "$SYNC" "$TARGET" || SYNC_RC=$?
+    [ "$SYNC_RC" -eq 0 ] || log "FATAL[$SYNC_RC] el inyector fallo; no se declara bueno"
+  else
+    log "sin cambios: gov/eng/lab ya presentes"
   fi
 fi
 
-# ── 3. verificar el invariante completo ───────────────────────────────────────
-GATE_OUT=$(python3 "$GATE" --file "$TARGET" --json 2>/dev/null); GATE_RC=$?
-[ -n "$GATE_OUT" ] || GATE_OUT='{"status":"N/D","summary":"gate sin salida"}'
+# ── 3. verificar contra el contrato del tipo de artefacto ────────────────────
+GATE_OUT=$(gate_json); GATE_RC=$?
+[ -n "$GATE_OUT" ] || GATE_OUT='{"status":"N/D","summary":"gate sin salida","kind":"UNKNOWN"}'
+if [ "$SYNC_RC" -ne 0 ] && [ "$GATE_RC" -eq 0 ]; then GATE_RC=4; fi
 
-if [ "${write_receipt_error:-0}" -eq 1 ] && [ "$GATE_RC" -eq 0 ]; then
-  GATE_RC=4   # el inyector fallo aunque el fichero quedo bien: no es exito
-fi
-
-# ── 4. recibo atomico (nunca en --check) ──────────────────────────────────────
+# ── 4. recibo atomico (nunca en --check) ─────────────────────────────────────
 if [ "$MODE" = apply ]; then
   mkdir -p "$(dirname "$RECEIPT")" 2>/dev/null || true
   TMP=$(mktemp "${RECEIPT}.tmp.XXXXXX" 2>/dev/null) || TMP=""
   if [ -n "$TMP" ]; then
-    python3 - "$TMP" "$TARGET" "$MODE" "$GATE_RC" "$SYNC_RC" "$GATE_OUT" <<'PY' 2>/dev/null || true
+    python3 - "$TMP" "$TARGET" "$KIND" "$MODE" "$RESOLVED_FROM" "$GATE_RC" "$SYNC_RC" "$GATE_OUT" "$SERVED_LINK" <<'PY' 2>/dev/null || true
 import json, sys, time
-path, target, mode, gate_rc, sync_rc, gate_out = sys.argv[1:7]
+path, target, kind, mode, source, gate_rc, sync_rc, gate_out, served_link = sys.argv[1:10]
 try:
     gate = json.loads(gate_out)
 except Exception:
     gate = {"status": "N/D", "summary": "gate output invalido"}
 doc = {"schema": "ape.projection.post/1", "at_unix": int(time.time()),
-       "mode": mode, "file": target, "gate_exit": int(gate_rc),
-       "sync_exit": int(sync_rc), "gate": gate}
+       "mode": mode, "file": target, "kind": kind, "resolved_from": source,
+       "served_link": served_link or None,
+       "gate_exit": int(gate_rc), "sync_exit": int(sync_rc), "gate": gate}
 open(path, "w", encoding="utf-8").write(json.dumps(doc, sort_keys=True, ensure_ascii=False) + "\n")
 PY
     chmod 0640 "$TMP" 2>/dev/null || true
@@ -104,6 +121,6 @@ fi
 printf '%s\n' "$GATE_OUT" | python3 -c 'import json,sys
 try: d=json.load(sys.stdin)
 except Exception: d={}
-print("ape-light-post: %s %s" % (d.get("status","N/D"), d.get("summary","")))' 2>/dev/null || true
+print("ape-light-post: %s [%s] %s" % (d.get("status","N/D"), d.get("kind","?"), d.get("summary","")))' 2>/dev/null || true
 
 exit "$GATE_RC"
