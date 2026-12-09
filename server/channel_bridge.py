@@ -17,6 +17,7 @@ The LAB stage chains are reference metadata: delivery stays native.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -279,24 +280,44 @@ class Bridge:
             probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
         return probe
 
-    def _probe(self, url: str, profile: cm.Profile, *, segments: bool = True) -> tuple:
+    def _slot(self, profile, channel, measured_height=None) -> tuple:
+        """Explicit profile unchanged; None resolves the channel's best slot."""
+        slot = None
+        if profile is None:
+            if channel is None:
+                raise BridgeError(400, "profile unknown")
+            slot = cm.resolve_profile(channel, measured_height)
+            profile = self.profiles.get(slot["profile"])
+            if profile is None:
+                raise BridgeError(503, "slot profile unavailable")
+        return profile, slot
+
+    def _probe(self, url: str, profile, *, segments: bool = True,
+               channel=None) -> tuple:
         started = time.perf_counter()
         ts_url = _ts_url(url)
         if _is_ts(url):
+            profile, slot = self._slot(profile, channel)
             probe = self._dead_probe(started, 0, "source is TS", url, segments)
             probe["error"] = None if cm.status_ok(probe["ts_status"]) else "ts unreachable"
-            return cm.parse_master(""), probe
+            return cm.parse_master(""), probe, profile, slot
         status, text = 0, ""
         try:
             status, text = self.fetch_manifest(url, PROBE_TIMEOUT)
         except BridgeError as exc:
-            return cm.parse_master(""), self._dead_probe(started, exc.status, exc.reason,
-                                                         url, segments)
+            profile, slot = self._slot(profile, channel)
+            return (cm.parse_master(""),
+                    self._dead_probe(started, exc.status, exc.reason, url, segments),
+                    profile, slot)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            return cm.parse_master(""), self._dead_probe(started, 0, type(exc).__name__,
-                                                         url, segments)
+            profile, slot = self._slot(profile, channel)
+            return (cm.parse_master(""),
+                    self._dead_probe(started, 0, type(exc).__name__, url, segments),
+                    profile, slot)
         ttfb_ms = round((time.perf_counter() - started) * 1000, 1)
         parsed = cm.parse_master(text, url)
+        measured = max((v.height for v in parsed.variants if v.height), default=None)
+        profile, slot = self._slot(profile, channel, measured)
         probe = {"at_unix": int(self.clock()), "manifest_status": status,
                  "ttfb_ms": ttfb_ms, "variants": len(parsed.variants),
                  "media_only": parsed.media_only, "segments": parsed.segments,
@@ -306,15 +327,15 @@ class Bridge:
             probe["error"] = f"manifest HTTP {status}"
             if segments and ts_url:
                 probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
-            return parsed, probe
+            return parsed, probe, profile, slot
         if not segments:
-            return parsed, probe
+            return parsed, probe, profile, slot
         media_url, media_text = url, text
         if parsed.variants:
             variant = cm.select_variant(parsed.variants, profile)
             if variant is None:
                 probe["error"] = "no variant within profile"
-                return parsed, probe
+                return parsed, probe, profile, slot
             media_url = variant.uri
             try:
                 vstatus, media_text = self.fetch_manifest(media_url, PROBE_TIMEOUT)
@@ -323,7 +344,7 @@ class Bridge:
                 probe["error"] = f"variant manifest: {type(exc).__name__}"
                 if ts_url:
                     probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
-                return parsed, probe
+                return parsed, probe, profile, slot
         segment = _first_segment(media_text)
         if segment:
             probe["segment_status"] = self.fetch_segment(urljoin(media_url, segment),
@@ -331,15 +352,19 @@ class Bridge:
         if ts_url and probe["segment_status"] is not None \
                 and not cm.status_ok(probe["segment_status"]):
             probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
-        return parsed, probe
+        return parsed, probe, profile, slot
 
-    def _recipe(self, tvg_id: str, profile_id: str, *, segments: bool) -> tuple:
+    def _recipe(self, tvg_id: str, profile_id, *, segments: bool) -> tuple:
         row = self._entry(tvg_id)
-        profile = self.profiles.get(profile_id)
-        if profile is None:
-            raise BridgeError(400, "profile unknown")
-        parsed, probe = self._probe(row["url"], profile, segments=segments)
-        buffer = dict(self.buffers.get(profile_id) or {})
+        profile = None
+        if profile_id is not None:
+            profile = self.profiles.get(profile_id)
+            if profile is None:
+                raise BridgeError(400, "profile unknown")
+        parsed, probe, profile, slot = self._probe(row["url"], profile,
+                                                   segments=segments,
+                                                   channel=row["channel"])
+        buffer = dict(self.buffers.get(profile.id) or {})
         recipe = cm.assemble(row["channel"], profile, parsed,
                              headers=self._headers(row["url"]), buffer=buffer,
                              media_status=probe.get("segment_status"),
@@ -353,59 +378,72 @@ class Bridge:
             stream_url = _ts_url(row["url"]) or row["url"]
         else:
             stream_url = recipe.variant.uri if recipe.variant else row["url"]
-        return recipe, stream_url, probe
+        return recipe, stream_url, probe, slot
 
-    def channel_recipe(self, tvg_id: str, profile_id: str) -> dict:
-        recipe, source_url, probe = self._recipe(tvg_id, profile_id, segments=True)
+    def channel_recipe(self, tvg_id: str, profile_id=None) -> dict:
+        recipe, source_url, probe, slot = self._recipe(tvg_id, profile_id, segments=True)
         obj = recipe.as_obj()
         # The public recipe never carries the provider host: only the user agent.
         # The player-facing fragment (internal token URL) keeps the full headers.
         obj["headers"] = {"User-Agent": recipe.headers.get("User-Agent")}
         obj["probe"] = probe
         obj["source"] = recipe.source
+        selection = dict(slot or {"profile": recipe.profile.id})
+        selection["auto"] = slot is not None
+        obj["selection"] = selection
         return obj
 
     def matrix(self, ids: list, profile_ids: list) -> dict:
+        """Cells are per channel: by default each channel's own best slot."""
         self.ensure_sync()
         if not ids:
-            ids = self.ordered[:5]
-        if not profile_ids:
-            profile_ids = list(cm.PROFILE_IDS)
+            total = len(self.ordered)
+            n = min(10, total)
+            ids = ([self.ordered[(i * (total - 1)) // max(1, n - 1)] for i in range(n)]
+                   if n else [])
+        auto = not profile_ids
         targets = [tvg_id for tvg_id in ids[:10] if tvg_id in self.channels]
-        first = self.profiles.get(profile_ids[0])
+        explicit = None if auto else self.profiles.get(profile_ids[0])
         probes = {}
-        if first is None:
+        empty = (cm.parse_master(""), {"ttfb_ms": None, "manifest_status": None,
+                                       "segment_status": None, "ts_status": None}, None, None)
+        if not auto and explicit is None:
             for tvg_id in targets:
-                probes[tvg_id] = (cm.parse_master(""), {"ttfb_ms": None,
-                                                        "manifest_status": None,
-                                                        "segment_status": None,
-                                                        "ts_status": None})
+                probes[tvg_id] = empty
         else:
             # One manifest/segment/TS probe per channel, bounded and concurrent.
             with ThreadPoolExecutor(max_workers=min(4, max(1, len(targets)))) as pool:
-                futures = {pool.submit(self._probe, self.channels[t]["url"], first,
-                                       segments=True): t for t in targets}
+                futures = {}
+                for tvg_id in targets:
+                    channel = self.channels[tvg_id]["channel"]
+                    futures[pool.submit(self._probe, self.channels[tvg_id]["url"],
+                                        explicit, segments=True, channel=channel)] = tvg_id
                 for future, tvg_id in futures.items():
                     try:
                         probes[tvg_id] = future.result()
                     except Exception:  # noqa: BLE001 - a probe failure is N/D, never green
-                        probes[tvg_id] = (cm.parse_master(""), {
-                            "ttfb_ms": None, "manifest_status": None,
-                            "segment_status": None, "ts_status": None,
-                            "error": "probe failed"})
+                        probes[tvg_id] = empty
         built = {}
         for tvg_id in targets:
             row = self.channels[tvg_id]
-            parsed, probe = probes[tvg_id]
+            parsed, probe, auto_profile, slot = probes[tvg_id]
+            if auto:
+                if auto_profile is None:
+                    built[tvg_id] = {"channel": tvg_id, "cells": {},
+                                     "error": "no slot"}
+                    continue
+                cell_ids = [auto_profile.id]
+            else:
+                cell_ids = profile_ids[:12]
             cells = {}
-            for profile_id in profile_ids[:12]:
-                profile = self.profiles.get(profile_id)
+            for profile_id in cell_ids:
+                profile = auto_profile if auto else self.profiles.get(profile_id)
                 if profile is None:
                     cells[profile_id] = {"status": "N/D", "reason": "profile unknown"}
                     continue
                 recipe = cm.assemble(row["channel"], profile, parsed,
                                      headers=self._headers(row["url"]),
-                                     buffer=dict(self.buffers.get(profile_id) or {}),
+                                     buffer=dict(self.buffers.get(profile.id) or {}),
                                      media_status=probe.get("segment_status"),
                                      ts_status=probe.get("ts_status"),
                                      ts_native=_is_ts(row["url"]))
@@ -418,24 +456,91 @@ class Bridge:
                                      "manifest_status": probe.get("manifest_status"),
                                      "segment_status": probe.get("segment_status"),
                                      "ts_status": probe.get("ts_status")}
-            built[tvg_id] = {"channel": tvg_id, "cells": cells}
+            entry = {"channel": tvg_id, "cells": cells}
+            if auto and slot:
+                entry["selection"] = dict(slot, auto=True)
+            built[tvg_id] = entry
         rows = [built.get(tvg_id) or {"channel": tvg_id, "cells": {},
                                       "error": "channel unknown"}
                 for tvg_id in ids[:10]]
-        return {"schema": "ape.channel.bridge.matrix/1", "rows": rows}
+        return {"schema": "ape.channel.bridge.matrix/1", "auto": auto, "rows": rows}
 
-    def token(self, tvg_id: str, profile_id: str) -> dict:
+    def token(self, tvg_id: str, profile_id=None) -> dict:
         row = self._entry(tvg_id)
-        if profile_id not in self.profiles:
+        selection = None
+        if profile_id is None:
+            selection = cm.resolve_profile(row["channel"])
+            profile_id = selection["profile"]
+        elif profile_id not in self.profiles:
             raise BridgeError(400, "profile unknown")
         if not self.key:
             raise BridgeError(503, "token key unavailable")
         token = cm.mint_token(self.key, row["channel"], profile_id, ttl=300,
                               now=self.clock())
-        return {"schema": "ape.channel.bridge.token/1",
-                "channel": row["channel"].as_obj(), "profile": profile_id,
-                "url": f"{PUBLIC_BASE}/ape/ch/{token}.m3u8",
-                "ttl_s": 300, "expires_in_s": 300}
+        doc = {"schema": "ape.channel.bridge.token/1",
+               "channel": row["channel"].as_obj(), "profile": profile_id,
+               "url": f"{PUBLIC_BASE}/ape/ch/{token}.m3u8",
+               "ttl_s": 300, "expires_in_s": 300}
+        if selection:
+            doc["selection"] = dict(selection, auto=True)
+        return doc
+
+    def slots(self) -> dict:
+        """Deterministic slot for every channel of the catalog (no network).
+
+        Same catalog -> same digest. This is the idempotency receipt of the master:
+        26.525 channels mapped to one of the 12 settings before any tuning.
+        """
+        self.ensure_sync()
+        counts, premium, lines, sample = {}, 0, [], []
+        total = len(self.ordered)
+        step = max(1, total // 24)
+        for idx, tvg_id in enumerate(self.ordered):
+            channel = self.channels[tvg_id]["channel"]
+            slot = cm.resolve_profile(channel)
+            counts[slot["profile"]] = counts.get(slot["profile"], 0) + 1
+            if slot["premium"]:
+                premium += 1
+            lines.append(f"{channel.id}|{slot['profile']}")
+            if idx % step == 0 and len(sample) < 24:
+                sample.append({"channel": channel.id, "name": channel.name,
+                               "group": channel.group, **slot})
+        digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+        settings = []
+        for profile in self.profiles.values():
+            settings.append({
+                "id": profile.id, "name": profile.name, "class": profile.cls,
+                "track": profile.track, "fps": profile.fps,
+                "threshold": profile.threshold,
+                "stages": list(profile.stages), "canvas": list(profile.canvas),
+                "auto_reachable": profile.id in cm.ESCALATION,
+                "channels": counts.get(profile.id, 0)})
+        return {"schema": "ape.channel.bridge.slots/1", "channels": total,
+                "profiles": len(self.profiles), "assigned": dict(sorted(counts.items())),
+                "premium_channels": premium, "digest": digest, "idempotent": True,
+                "rules": [{"pattern": pattern, "profile": profile, "class": label}
+                          for pattern, profile, label in cm.PROFILE_RULES],
+                "premium_tokens": list(cm.PREMIUM_TOKENS),
+                "settings": settings, "sample": sample}
+
+    def profile_catalog(self) -> dict:
+        settings = []
+        for profile in self.profiles.values():
+            settings.append({"id": profile.id, "name": profile.name,
+                             "class": profile.cls, "track": profile.track,
+                             "fps": profile.fps, "threshold": profile.threshold,
+                             "stages": list(profile.stages),
+                             "canvas": list(profile.canvas),
+                             "auto_reachable": profile.id in cm.ESCALATION})
+        return {"schema": "ape.channel.bridge.profiles/1",
+                "count": len(settings),
+                "variants_total": sum(len(p["stages"]) for p in settings),
+                "canvas_cells": sum(len(p["canvas"]) for p in settings),
+                "ladder": [{"pattern": pattern, "profile": profile, "class": label}
+                           for pattern, profile, label in cm.PROFILE_RULES],
+                "premium_tokens": list(cm.PREMIUM_TOKENS),
+                "premium_escalation": dict(cm.ESCALATION),
+                "profiles": settings}
 
     def fragment(self, token: str) -> str:
         if not self.key:
@@ -452,7 +557,7 @@ class Bridge:
         if cached and cached[2] > now:
             recipe, source_url = cached[0], cached[1]
         else:
-            recipe, source_url, _ = self._recipe(tvg_id, payload["p"], segments=True)
+            recipe, source_url, _, _ = self._recipe(tvg_id, payload["p"], segments=True)
             self.assemblies[(tvg_id, payload["p"])] = (recipe, source_url, now + ASSEMBLY_TTL)
         if recipe.status != "ASSEMBLED":
             raise BridgeError(503, "assembly failed")
@@ -501,15 +606,19 @@ class Handler(BaseHTTPRequestHandler):
             if parts == ["channels"]:
                 return self.json(200, bridge.channels_page(
                     int(query.get("offset", ["0"])[0]), int(query.get("limit", ["50"])[0])))
+            if parts == ["slots"]:
+                return self.json(200, bridge.slots())
+            if parts == ["profiles"]:
+                return self.json(200, bridge.profile_catalog())
             if len(parts) == 2 and parts[0] == "channel":
-                profile = query.get("p", ["P3"])[0]
+                profile = query.get("p", [None])[0] or None
                 return self.json(200, bridge.channel_recipe(parts[1], profile))
             if parts == ["matrix"]:
                 ids = [x for x in (query.get("ids", [""])[0].split(",")) if x]
                 profiles = [x for x in (query.get("profiles", [""])[0].split(",")) if x]
                 return self.json(200, bridge.matrix(ids, profiles))
             if len(parts) == 2 and parts[0] == "token":
-                profile = query.get("p", ["P3"])[0]
+                profile = query.get("p", [None])[0] or None
                 return self.json(200, bridge.token(parts[1], profile))
             return self.reply(404, b"Not found")
         except BridgeError as exc:

@@ -55,6 +55,22 @@ CODEC_RANK = {"hevc": 0, "h265": 0, "hvc1": 0, "hev1": 0, "dvh1": 0, "dvhe": 0,
 CANVAS_NOMINAL = (("8K", "7680x4320"), ("6K", "5760x3240"), ("4K", "3840x2160"),
                   ("1440p", "2560x1440"), ("1080p", "1920x1080"))
 
+# Slot ladder of the real wrapper (`ape-pulse-wrap.js:72-87`): class token -> profile,
+# searched in this order over "<name> <group>", \b substring, never equality.
+PROFILE_RULES = (
+    (r"\b(8K|4320)\b", "P0", "8K"),
+    (r"\b(4K|UHD|2160)\b", "P1", "4K"),
+    (r"\b(FHD|1080)\b", "P3", "FHD"),
+    (r"\b(HD|720)\b", "P4", "HD"),
+    (r"\b(SD|480|360|240)\b", "P5", "SD"),
+)
+# Premium brands get one extra rung of headroom (same wrapper lines).
+PREMIUM_TOKENS = ("DAZN", "ESPN", "SKY", "HBO", "UFC", "NBA", "F1", "DISNEY", "NETFLIX")
+PREMIUM = re.compile(r"\b(" + "|".join(PREMIUM_TOKENS) + r")\b", re.I)
+ESCALATION = {"P5": "P4", "P4": "P3", "P3": "P2", "P2": "P1", "P1": "P0", "P0": "P0"}
+HEIGHT_SLOT = ((4320, "P0", "8K"), (2160, "P1", "4K"), (1080, "P3", "FHD"),
+               (720, "P4", "HD"), (1, "P5", "SD"))
+
 
 class MasterError(ValueError):
     """Invalid LAB, playlist, profile or token."""
@@ -210,6 +226,38 @@ def profiles(path: str | Path = LAB_DEFAULT) -> dict:
         out[pid] = Profile(pid, str(row["name"]), str(row["class"]), w, h, fps,
                            threshold, stages, canvas)
     return out
+
+
+def resolve_profile(channel: Channel, measured_height: int | None = None) -> dict:
+    """Best slot for the tuned channel: measured height wins, else the wrapper ladder.
+
+    The class and premium tokens are searched over "<name> <group>" with `\\b`
+    substring semantics, exactly like `ape-pulse-wrap.js:72-87`. Premium brands
+    get one rung of headroom. The `.5` profiles are explicit choices (6K emulated)
+    and are never auto-selected.
+    """
+    text = f"{channel.name or ''} {channel.group or ''}"
+    match = PREMIUM.search(text)
+    premium = match.group(1).upper() if match else None
+    if measured_height:
+        height = int(measured_height)
+        profile, clase = "P5", "SD"
+        for floor, candidate, label in HEIGHT_SLOT:
+            if height >= floor:
+                profile, clase = candidate, label
+                break
+        base, rule, default = profile, f"measured:{height}p", False
+    else:
+        base, clase, rule, default = "P3", "sin_coincidencia", None, True
+        for pattern, candidate, label in PROFILE_RULES:
+            if re.search(pattern, text, re.I):
+                base, clase, rule, default = candidate, label, pattern, False
+                break
+    final = ESCALATION[base] if premium else base
+    return {"profile": final, "base": base, "class": clase, "rule": rule,
+            "premium": premium, "escalated": final != base,
+            "measured_height": int(measured_height) if measured_height else None,
+            "default": default}
 
 
 def _quote_split(text: str) -> list:

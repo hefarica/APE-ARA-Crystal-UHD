@@ -292,6 +292,72 @@ class Tokens(unittest.TestCase):
         self.assertNotIn("/live/", token)
 
 
+class Slots(unittest.TestCase):
+    """Best slot for the tuned channel: wrapper ladder, premium rung, measured height."""
+
+    def channel(self, name, group=""):
+        return cm.Channel("ch", "principal", 1, name, group)
+
+    def test_class_ladder(self):
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 8K"))["profile"], "P0")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 4K"))["profile"], "P1")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL UHD"))["profile"], "P1")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 2160"))["profile"], "P1")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL FHD"))["profile"], "P3")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 1080"))["profile"], "P3")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL HD"))["profile"], "P4")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 720"))["profile"], "P4")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL SD"))["profile"], "P5")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 480"))["profile"], "P5")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 360"))["profile"], "P5")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 240"))["profile"], "P5")
+
+    def test_group_is_searched_and_precedence_holds(self):
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL", "ZONA FHD"))["profile"], "P3")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL", "Deportes HD"))["profile"], "P4")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 4K HD"))["profile"], "P1")
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL FHD HD"))["profile"], "P3")
+
+    def test_default_when_no_token(self):
+        slot = cm.resolve_profile(self.channel("CANAL", "General"))
+        self.assertEqual(slot["profile"], "P3")
+        self.assertTrue(slot["default"])
+        self.assertIsNone(slot["rule"])
+        self.assertEqual(slot["class"], "sin_coincidencia")
+
+    def test_premium_moves_one_rung(self):
+        self.assertEqual(cm.resolve_profile(self.channel("DAZN 1"))["profile"], "P2")
+        self.assertEqual(cm.resolve_profile(self.channel("DAZN 4K"))["profile"], "P0")
+        self.assertEqual(cm.resolve_profile(self.channel("HBO MAX"))["profile"], "P2")
+        self.assertEqual(cm.resolve_profile(self.channel("NBA TV"))["profile"], "P2")
+        self.assertEqual(cm.resolve_profile(self.channel("F1 TV"))["profile"], "P2")
+        self.assertEqual(cm.resolve_profile(self.channel("NETFLIX"))["profile"], "P2")
+        via_group = cm.resolve_profile(self.channel("CANAL", "DAZN"))
+        self.assertEqual(via_group["profile"], "P2")
+        self.assertTrue(via_group["escalated"])
+        self.assertEqual(via_group["premium"], "DAZN")
+        self.assertFalse(cm.resolve_profile(self.channel("MOVISTAR DEPORTES"))["escalated"])
+
+    def test_measured_height_wins_over_the_name(self):
+        slot = cm.resolve_profile(self.channel("CANAL HD"), measured_height=2160)
+        self.assertEqual(slot["profile"], "P1")
+        self.assertEqual(slot["rule"], "measured:2160p")
+        self.assertFalse(slot["default"])
+        self.assertEqual(cm.resolve_profile(self.channel("CANAL 8K"), measured_height=480)["profile"], "P5")
+        premium = cm.resolve_profile(self.channel("DAZN HD"), measured_height=1080)
+        self.assertEqual(premium["profile"], "P2")
+        self.assertTrue(premium["escalated"])
+
+    def test_half_profiles_are_never_auto(self):
+        for name in ("CANAL 8K", "4K", "FHD", "HD", "SD", "DAZN 4K", "CANAL"):
+            self.assertNotIn(".", cm.resolve_profile(self.channel(name))["profile"])
+
+    def test_slot_is_deterministic(self):
+        first = cm.resolve_profile(self.channel("DAZN 4K"))
+        second = cm.resolve_profile(self.channel("DAZN 4K"))
+        self.assertEqual(first, second)
+
+
 class Masking(unittest.TestCase):
     def test_mask_provider_url(self):
         masked = cm.mask_url("https://provider.example/live/USER/PASS/1090736.m3u8")

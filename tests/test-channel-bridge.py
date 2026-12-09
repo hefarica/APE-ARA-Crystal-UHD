@@ -262,6 +262,86 @@ class TsFallback(BridgeCase):
         self.assertEqual(cells["P5"]["source"], "provider_ts")
 
 
+class AutoSlots(BridgeCase):
+    """Every tuned channel resolves its own slot; no channel is replicated."""
+
+    def test_media_channel_uses_name_slot(self):
+        bridge = self.bridge()
+        obj = bridge.channel_recipe("principal-2002")
+        self.assertTrue(obj["selection"]["auto"])
+        self.assertEqual(obj["selection"]["profile"], "P3")
+        self.assertTrue(obj["selection"]["default"])
+        self.assertEqual(obj["profile"]["id"], "P3")
+        self.assertEqual(obj["status"], "ASSEMBLED")
+
+    def test_master_uses_measured_height(self):
+        bridge = self.bridge()
+        obj = bridge.channel_recipe("principal-1001")
+        self.assertEqual(obj["selection"]["profile"], "P0")
+        self.assertEqual(obj["selection"]["measured_height"], 4320)
+        self.assertEqual(obj["selection"]["rule"], "measured:4320p")
+        self.assertEqual(obj["delivery"]["delivery_height"], 2160)
+
+    def test_premium_channel_gets_extra_rung(self):
+        self.source.entries = [entry("principal", 2002, "DAZN 1")]
+        bridge = self.bridge()
+        obj = bridge.channel_recipe("principal-2002")
+        self.assertEqual(obj["selection"]["profile"], "P2")
+        self.assertTrue(obj["selection"]["escalated"])
+        self.assertEqual(obj["selection"]["premium"], "DAZN")
+
+    def test_matrix_auto_cells_per_channel(self):
+        bridge = self.bridge()
+        matrix = bridge.matrix(["principal-1001", "principal-2002"], [])
+        self.assertTrue(matrix["auto"])
+        self.assertEqual(matrix["rows"][0]["cells"].keys(), {"P0"})
+        self.assertEqual(matrix["rows"][1]["cells"].keys(), {"P3"})
+        self.assertTrue(matrix["rows"][0]["selection"]["auto"])
+
+    def test_matrix_default_is_a_catalog_sample(self):
+        bridge = self.bridge()
+        matrix = bridge.matrix([], [])
+        self.assertTrue(matrix["auto"])
+        self.assertEqual(len(matrix["rows"]), 2)
+        self.assertEqual(matrix["rows"][0]["channel"], "principal-1001")
+
+    def test_slots_cover_every_channel_and_are_idempotent(self):
+        bridge = self.bridge()
+        first = bridge.slots()
+        second = bridge.slots()
+        self.assertEqual(first["schema"], "ape.channel.bridge.slots/1")
+        self.assertEqual(first["channels"], 2)
+        self.assertEqual(first["assigned"], {"P3": 2})
+        self.assertEqual(first["digest"], second["digest"])
+        self.assertTrue(first["idempotent"])
+        self.assertEqual(len(first["settings"]), 12)
+        self.assertEqual(sum(len(s["stages"]) for s in first["settings"]), 84)
+        self.assertEqual(sum(len(s["canvas"]) for s in first["settings"]), 60)
+        self.assertEqual(len(first["sample"]), 2)
+        self.assertEqual(first["settings"][0]["id"], "P0")
+        self.assertTrue(first["settings"][0]["auto_reachable"])
+        self.assertFalse(first["settings"][1]["auto_reachable"])
+
+    def test_profile_catalog_has_the_twelve_settings(self):
+        bridge = self.bridge()
+        doc = bridge.profile_catalog()
+        self.assertEqual(doc["schema"], "ape.channel.bridge.profiles/1")
+        self.assertEqual(doc["count"], 12)
+        self.assertEqual(doc["variants_total"], 84)
+        self.assertEqual(doc["canvas_cells"], 60)
+        self.assertEqual(len(doc["ladder"]), 5)
+        self.assertIn("DAZN", doc["premium_tokens"])
+
+    def test_token_auto_resolves_the_slot(self):
+        bridge = self.bridge()
+        doc = bridge.token("principal-2002")
+        self.assertEqual(doc["profile"], "P3")
+        self.assertTrue(doc["selection"]["auto"])
+        token = doc["url"].rsplit("/", 1)[-1].removesuffix(".m3u8")
+        fragment = bridge.fragment(token)
+        self.assertEqual(fragment.count("#EXTINF"), 1)
+
+
 class TokensAndFragment(BridgeCase):
     def test_token_and_fragment(self):
         bridge = self.bridge()
@@ -335,6 +415,21 @@ class HttpSurface(BridgeCase):
         code, fragment = self.get(port, f"/ch/{token}.m3u8")
         self.assertEqual(code, 200)
         self.assertEqual(fragment.decode().count("#EXTINF"), 1)
+
+    def test_slots_and_profiles_routes(self):
+        port, _ = self.start()
+        code, body = self.get(port, "/slots", LOCAL_TOKEN)
+        self.assertEqual(code, 200)
+        doc = json.loads(body)
+        self.assertEqual(doc["channels"], 2)
+        self.assertIn("digest", doc)
+        self.assertEqual(len(doc["settings"]), 12)
+        code, body = self.get(port, "/profiles", LOCAL_TOKEN)
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(body)["count"], 12)
+        code, body = self.get(port, "/channel/principal-2002", LOCAL_TOKEN)
+        self.assertEqual(code, 200)
+        self.assertTrue(json.loads(body)["selection"]["auto"])
 
     def test_unknown_route(self):
         port, _ = self.start()
@@ -444,6 +539,18 @@ class ApiProxy(BridgeCase):
         doc = json.loads(body)
         self.assertEqual(len(doc["rows"]), 1)
         self.assertEqual(doc["rows"][0]["cells"]["P1"]["delivery_height"], 2160)
+
+    def test_slots_proxy(self):
+        code, body = self.api_get("master/slots")
+        self.assertEqual(code, 200)
+        doc = json.loads(body)
+        self.assertEqual(doc["channels"], 2)
+        self.assertTrue(doc["idempotent"])
+
+    def test_auto_channel_proxy(self):
+        code, body = self.api_get("master/channel/principal-2002")
+        self.assertEqual(code, 200)
+        self.assertTrue(json.loads(body)["selection"]["auto"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
