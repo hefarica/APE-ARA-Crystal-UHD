@@ -275,6 +275,8 @@ class Handler(BaseHTTPRequestHandler):
         if master_url.path.startswith('/ape/ott/master/'):
             return self.master(master_url)
         p=self.parts()
+        if p in (['brain','state'],['brain','budget']):
+            return self.brain(p[1])
         if p==['aure-grain-config']:
             scope=AURE.scope(self)
             if not scope or scope=='owner' or self.headers.get('X-APE-Device-ID')!=scope or not ARA_TOKEN:return self.reply(404,b'Not found')
@@ -335,6 +337,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(res.status,body,res.getheader('Content-Type','application/json; charset=utf-8'))
         except (OSError,http.client.HTTPException):return self.reply(503,b'Bridge unavailable')
         finally:c.close()
+    def brain(self,kind):
+        # Operator-only read of the deterministic brain state. Read-only by design.
+        auth=self.headers.get('Authorization','')
+        if not auth.startswith('Bearer ') or not hmac.compare_digest(auth[7:],R):return self.reply(404,b'Not found')
+        try:doc=json.loads((ROOT/'brain-state.json').read_text(encoding='utf-8'))
+        except FileNotFoundError:return self.reply(404,b'No brain state')
+        except (OSError,ValueError):return self.reply(503,b'Brain state unavailable')
+        if kind=='budget':return self.json(200,doc.get('budget') or {'schema':'ape.brain.budget/1'})
+        return self.json(200,doc)
 
 class BoundedServer(ThreadingHTTPServer):
     daemon_threads=True

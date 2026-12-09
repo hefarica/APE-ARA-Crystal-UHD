@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""APE Quality Brain service — observes, decides and writes state.
+
+Read-only over the APE modules (OTT session state, master, LAB). It writes only
+its own state file and token ledger; it never edits, repairs or restarts a
+module. The decision comes from the deterministic core; the LLM can only triage
+an unclassified event under a hard budget (disabled unless configured).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+try:
+    import grp
+except ImportError:  # Windows: state files are written without a group change
+    grp = None
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import quality_brain as qb  # noqa: E402
+
+try:
+    import channel_master as cm  # noqa: E402
+except Exception:  # pragma: no cover - the service still reports facts without slots
+    cm = None
+
+try:
+    import quality_llm  # noqa: E402
+except Exception:  # pragma: no cover - LLM stays disabled if the adapter is absent
+    quality_llm = None
+
+DEFAULT_OTT = "/var/lib/ape-ott-api/ott-session-state.json"
+DEFAULT_MASTER = str(HERE / "APE-Fusion-Premium-OTT-API.json")
+DEFAULT_LAB = str(HERE / "LAB-Maestro-v9.4.2.json")
+DEFAULT_OUT = "/var/lib/ape-ott-api/brain-state.json"
+DEFAULT_BUDGET = "/var/lib/ape-quality-brain/budget.json"
+
+
+def read_json(path, default):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def buffer_floor_ms(master, profile_id):
+    """Buffer floor from the APE master for the profile; None when not declared."""
+    try:
+        settings = ((master.get("profiles") or {}).get(profile_id) or {}).get("settings") or {}
+        player = settings.get("playerBuffer")
+        if type(player) is int and player > 0:
+            return player
+        seconds = settings.get("bufferSeconds")
+        if isinstance(seconds, (int, float)) and seconds > 0:
+            return int(seconds * 1000)
+    except (AttributeError, TypeError):
+        return None
+    return None
+
+
+def profile_for(title):
+    if cm is None or not title:
+        return "P3"
+    try:
+        channel = cm.Channel("slot", "master", 0, str(title)[:160], "")
+        return cm.resolve_profile(channel)["profile"]
+    except Exception:
+        return "P3"
+
+
+def facts_from(state, master):
+    """Map the OTT session state to bounded brain facts. No URLs, no secrets."""
+    state = state if isinstance(state, dict) else {}
+    publication = state.get("publication") or {}
+    metadata = publication.get("metadata") or {}
+    title = metadata.get("title") or metadata.get("display_title") or state.get("unresolved_title")
+    playback = str(state.get("playback") or "UNKNOWN")
+    profile_id = profile_for(title)
+    return {
+        "schema": qb.SCHEMA_FACTS,
+        "device_id": str(state.get("last_device") or ""),
+        "playback": playback,
+        "publication": {
+            "state": str(publication.get("state_name") or publication.get("state") or "UNKNOWN"),
+            "buffer_ms": publication.get("buffer_ms")
+            if type(publication.get("buffer_ms")) is int else None,
+            "measurement_fresh": publication.get("measurement_fresh") is True,
+            "age_ms": publication.get("publication_age_ms")
+            if type(publication.get("publication_age_ms")) is int else None,
+        },
+        "session": {
+            "package": str(publication.get("package") or ""),
+            "state": str(publication.get("state_name") or ""),
+            "error": None,
+        },
+        "probe": {},
+        "player": {"path": "ott"},
+        "profile": {"id": profile_id},
+        "buffer_floor_ms": buffer_floor_ms(master, profile_id),
+    }
+
+
+def write_state(path, doc):
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(doc, indent=1, sort_keys=True), encoding="utf-8")
+    if grp is not None:
+        try:
+            tmp.chown(0, grp.getgrnam("ape-ott-api").gr_gid)
+        except (KeyError, OSError):
+            pass
+    os.chmod(tmp, 0o640)
+    tmp.replace(path)
+
+
+def tick(args, ticks: int) -> dict:
+    state = read_json(args.ott_state, {})
+    master = read_json(args.master, {})
+    lab = read_json(args.lab, {})
+    facts = facts_from(state, master)
+    advice = qb.advise(facts)
+    budget = qb.Budget(args.budget)
+    prompt = qb.build_llm_prompt(facts, advice, lab)
+    governed = qb.govern(advice, budget, tokens=qb.estimate_tokens(prompt))
+    llm_enabled = bool(quality_llm is not None and quality_llm.enabled())
+    llm_info = {"enabled": llm_enabled, "used": False,
+                "error": "NOT_TRIAGE" if llm_enabled else "DISABLED"}
+    if llm_enabled and governed.get("decision") == "TRIAGE" and governed.get("llm_allowed"):
+        result = quality_llm.triage(facts, governed, budget)
+        if result.get("used"):
+            governed = dict(governed)
+            governed["decision"] = result["decision"]
+            governed["settings"] = result["settings"]
+            governed["llm_reason_text"] = result.get("reason", "")
+            governed["llm_severity"] = result.get("severity", "low")
+            llm_info = {"enabled": True, "used": True,
+                        "tokens": result.get("tokens")}
+        else:
+            llm_info = {"enabled": True, "used": False,
+                        "error": result.get("error")}
+    doc = {
+        "schema": "ape.brain.state/1",
+        "at_unix": int(time.time()),
+        "facts": facts,
+        "advice": governed,
+        "budget": budget.view(),
+        "llm": llm_info,
+        "service": {"pid": os.getpid(), "interval_s": args.interval,
+                    "llm_enabled": llm_enabled, "ticks": ticks,
+                    "state_source": str(args.ott_state)},
+    }
+    write_state(args.out, doc)
+    return doc
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ott-state", default=DEFAULT_OTT)
+    parser.add_argument("--master", default=DEFAULT_MASTER)
+    parser.add_argument("--lab", default=DEFAULT_LAB)
+    parser.add_argument("--out", default=DEFAULT_OUT)
+    parser.add_argument("--budget", default=DEFAULT_BUDGET)
+    parser.add_argument("--interval", type=int, default=10)
+    parser.add_argument("--once", action="store_true")
+    args = parser.parse_args()
+    ticks = 0
+    while True:
+        ticks += 1
+        try:
+            tick(args, ticks)
+        except Exception as exc:  # noqa: BLE001 - the service must keep observing
+            try:
+                write_state(args.out, {"schema": "ape.brain.state/1",
+                                       "at_unix": int(time.time()),
+                                       "error": type(exc).__name__,
+                                       "service": {"ticks": ticks,
+                                                   "pid": os.getpid()}})
+            except Exception:
+                pass
+        if args.once:
+            return 0
+        time.sleep(max(2, args.interval))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
