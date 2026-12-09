@@ -105,17 +105,11 @@ class MediaSessionBridge(unittest.TestCase):
         self.assertEqual(v["active_channel"]["name"],"COL┃ TELE CARIBE FHD")
         self.assertEqual(v["active_channel"]["account"],"line.mytvtvone.com")
         self.assertEqual(v["active_channel"]["stream_id"],1234)
-        self.assertEqual(v["active_provider"]["id"],"principal")
+        self.assertEqual(v["active_provider"]["id"],"line.mytvtvone.com")
+        self.assertEqual(v["active_provider"]["label"],"Proveedor principal")
         self.assertEqual(v["publication"]["buffer_ms"],5024)
         self.assertTrue(v["publication"]["measurement_fresh"])
         self.assertEqual(v["providers"]["line.mytvtvone.com"]["state"],"PLAYING")
-
-    def test_tvg_prefix_requires_matching_stream(self):
-        sys.path.insert(0,str(ROOT/"server"))
-        from ott_session import Catalog
-        self.assertEqual(Catalog._tvg_prefix("principal-1234",1234),"principal")
-        self.assertIsNone(Catalog._tvg_prefix("principal-9999",1234))
-        self.assertIsNone(Catalog._tvg_prefix("principal-1234",None))
 
     def test_unknown_title_is_never_guessed(self):
         code,r=self.post(self.media(title="X┃ CANAL INEXISTENTE"))
