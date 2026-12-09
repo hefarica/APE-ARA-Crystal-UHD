@@ -84,7 +84,9 @@ class Facade(unittest.TestCase):
             "facade": {"username": "ape", "password": "ape-local"},
             "default_profile": "AUTO",
             "providers": [{"name": "mock", "base_url": f"http://127.0.0.1:{mport}/a",
-                           "username": "ua", "password": "pa"}],
+                           "username": "ua", "password": "pa"},
+                          {"name": "dead", "base_url": "http://127.0.0.1:9/a",
+                           "username": "x", "password": "y", "timeout": 1.0}],
             "lab_channels": [{"id": 900001, "name": "APE LAB", "group": "APE LAB",
                               "url": f"http://127.0.0.1:{mport}/clip/index.m3u8"}],
             "cache": {"index_ttl": 60, "source_ttl": 60},
@@ -141,6 +143,27 @@ class Facade(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertIn("/ape/s/", body.decode())
 
+    def test_dead_provider_does_not_break_catalog(self):
+        st, streams = self.api("get_live_streams")
+        ids = {s["stream_id"] for s in streams}
+        self.assertEqual(st, 200)
+        self.assertIn(101, ids)
+        self.assertIn(900001, ids)
+
+    def test_bad_facade_password(self):
+        st, body = get(f"{self.base}/player_api.php?username=ape&password=mala")
+        self.assertEqual(st, 200)
+        self.assertEqual(json.loads(body)["user_info"]["auth"], 0)
+
+    def test_unknown_channel_is_404(self):
+        try:
+            get(f"{self.base}/live/ape/ape-local/999999.m3u8")
+            self.fail("debería ser 404")
+        except urllib.error.HTTPError as exc:
+            self.assertEqual(exc.code, 404)
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

@@ -61,3 +61,9 @@ Configuración mínima:
   tiene `line.mytvtvone.com`; faltan las otras dos.
 - El proxy de segmentos no reescribe contenido; aplica techos de variante, no
   filtros de imagen.
+
+## Pruebas negativas añadidas (7/7)
+- proveedor caído no rompe el catálogo (el canal lab sigue);
+- contraseña de fachada incorrecta → auth 0;
+- canal inexistente → 404;
+- canal real y canal lab conviven.
