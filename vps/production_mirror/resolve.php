@@ -7,9 +7,10 @@ declare(strict_types=1);
  * require de este fichero para la rama M3U):
  *   GET ch, p, url, mode[=json], name
  *   - rama M3U (por defecto): fragmento para OTT, SIN #EXTM3U (evita el 512),
- *     con `video-track` = pista real del perfil, `bl-video-track` solo inferior,
- *     sin atributo `codec` (OTT usa su ajuste global; el vocabulario no está
- *     verificado), EXTHTTP mínimo y 3 EXTVLCOPT.
+ *     con `video-track` = pista real del perfil, `bl-video-track` = veto de las
+ *     resoluciones SUPERIORES (nunca la propia), sin atributo `codec` (OTT usa su
+ *     ajuste global; el vocabulario no está verificado), EXTHTTP mínimo y 3
+ *     EXTVLCOPT.
  *   - rama JSON (`mode=json`): decisión {ok, profile, resolution, fps, source}.
  *
  * Principios:
@@ -79,17 +80,22 @@ function ape_profile(string $requested, string $name, string $ch): array {
     return ['P3', 'fallback'];
 }
 
-/** Resoluciones estrictamente inferiores a la pista del perfil. */
+/**
+ * `bl-video-track` es una VETO-list de pistas: se listan las resoluciones
+ * estrictamente SUPERIORES a la pista del perfil (las 4 inmediatas), nunca la
+ * propia ni las inferiores. Asi OTT no puede subir por encima del techo y P3/P4/P5
+ * dejan de vetarse a si mismos (defecto medido en el resolver anterior).
+ */
 function ape_bl_track(string $track): string {
     [$tw, $th] = array_map('intval', explode('x', $track));
     $out = [];
     foreach (APE_LADDER as $res) {
         [$w, $h] = array_map('intval', explode('x', $res));
-        if ($w < $tw || $h < $th) {
+        if ($w > $tw || $h > $th) {
             $out[] = $res;
         }
     }
-    return implode(',', array_slice($out, -4));
+    return implode(',', array_slice($out, 0, 4));
 }
 
 function ape_valid_url(string $u): bool {

@@ -42,9 +42,10 @@ El perfil se resuelve así: `p` válido (12 perfiles, `p0…p5.5`) → `request`
 | P2 | 3840x2160 | 30 | P5 | 854x480 | 30 |
 | P2.5 | 3840x2160 | 60 | P5.5 | 854x480 | 60 |
 
-`bl-video-track` = resoluciones de la escalera canónica **estrictamente
-inferiores** a la pista elegida (máximo 4, las inmediatas). Nunca incluye la
-propia pista: 0 autoconflictos en los 12 perfiles (probado).
+`bl-video-track` es una **veto-list**: se listan las resoluciones de la escalera
+canónica **estrictamente superiores** a la pista del perfil (las 4 inmediatas),
+nunca la propia ni las inferiores. Así OTT no sube por encima del techo y P3/P4/P5
+dejan de vetarse a sí mismos: 0 autoconflictos en los 12 perfiles (probado).
 
 ## 4. Respuesta
 
@@ -106,3 +107,4 @@ manifiesto AURE para que también viaje por CI/CD. No se hace en este cambio.
 - No sustituye al planificador 9.5.1: el perfil es una etiqueta de pista, no una
   autorización de escalado.
 - No probado contra el proveedor real ni con OTT; probado con PHP 8.3 y fixtures.
+
