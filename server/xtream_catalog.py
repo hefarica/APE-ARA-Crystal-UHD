@@ -206,6 +206,7 @@ def publish(text: str, out_dir: Path, floor: int, skip_unchanged: bool, dry_run:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         os.replace(tmp, target)
+        os.chmod(target, 0o644)  # nginx (www-data) debe poder leer la lista
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -236,3 +237,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
