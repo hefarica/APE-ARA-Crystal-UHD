@@ -44,6 +44,7 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - `python tests/test-no-lists.py` — falla si aparece un emisor multi-canal fuera del catálogo interno o si el fragmento deja de ser mono-canal.
 - `python tests/test-channel-master.py tests/test-channel-bridge.py` — maestra y bridge, incluida la entrega `provider_ts` y el fail-closed cuando HLS y TS fallan.
 - `python tests/test-quality-brain.py tests/test-quality-llm.py tests/test-brain-advice.py tests/test-brain-advice-http.py` — cerebro determinista, allowlist, directiva por dispositivo (auth, scoping, TTL, dedupe, sin fugas, sin VPP) y LLM gobernado (sin red).
+- `python tests/test-platform-facts.py` — hechos de plataforma en solo lectura (`ape.brain.platform/1`): hashes de `resolve.php`/JIT/pulse, devstate tipado N/D, último `device-setting` con allowlist espejo y flag del productor; `facts` sin reloj para que el digest sea estable.
 - `python tools/audit/verify-all.py` — auditoría completa.
 - `master/align` — `document_aligned: true`, `codec_capacity.fits: 12` y cero `gaps`; si falta, el libro y el despliegue no están alineados.
 - `brain/state` — servicio activo, advice fresco, presupuesto con remanente; `llm.used` solo en TRIAGE.

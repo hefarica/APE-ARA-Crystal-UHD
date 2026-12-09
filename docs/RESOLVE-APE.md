@@ -1,13 +1,15 @@
 # Resolver APE 2.0 — reinvención alineada al LAB/SSOT
 
-Estado: **implementado y probado (70/70)** en `vps/production_mirror/resolve.php`;
-**no desplegado**. Sustituye funcionalmente a `/var/www/html/resolve.php`
-(850 líneas, sha `31e13a03…`) conservando el contrato del llamador
+Estado: **implementado, probado (70/70) y desplegado**. `/var/www/html/resolve.php`
+mide 8.728 B y sha256 `3369874f…`, idéntico a `vps/production_mirror/resolve.php`;
+el cerebro lo observa como hecho de plataforma (`ape.brain.platform/1`). Sustituye
+funcionalmente al resolver anterior (sha `31e13a03…`, 42.620 B, hoy solo copia de
+rollback) conservando el contrato del llamador
 (`resolve_quality_unified.php` hace `require` para la rama M3U).
 
 ## 1. Por qué se reinventa y no se parchea
 
-Medido en la revisión del 9-dic:
+Medido en la revisión del 9-dic sobre el resolver anterior (hoy copia de rollback):
 
 - el fichero desplegado decodifica `channels_map.json` (28,3 MB) en cada
   petición y el shim CMAF lo vuelve a decodificar: TTFB ~466 ms, p50 537 ms;
@@ -84,17 +86,19 @@ C:\...\work\ott-rea\tools\php\php.exe -l vps\production_mirror\resolve.php
 C:\...\work\ott-rea\tools\php\php.exe tests\test-resolve-ape.php
 ```
 
-## 7. Despliegue (no ejecutado)
+## 7. Despliegue (medido)
 
 El web root no está en el ámbito gestionado por AURE (`server/` y `grain-x/`), así
-que este cambio **no** viaja por `reconcile-aure`. Secuencia propuesta, con
-autorización expresa:
+que este cambio **no** viaja por `reconcile-aure`. El despliegue no se recuerda:
+el cerebro lo relee en cada tick y lo expone como hecho de plataforma.
 
-1. copia de seguridad: `cp /var/www/html/resolve.php /var/www/html/resolve.php.bak-<ts>`;
-2. `php -l` del nuevo fichero y prueba con `curl` local (`mode=json` y M3U);
-3. `install -m 0644` del nuevo fichero;
-4. verificar 12 perfiles por HTTP, tamaño < 1 KB y TTFB; rollback =
-   restaurar el `.bak` (una sola operación, sin reiniciar servicios).
+Estado medido (2026-12-09):
+
+- `/var/www/html/resolve.php` = 8.728 B, sha256 `3369874f…`, mtime 12:03:21 UTC;
+- idéntico byte a byte a `vps/production_mirror/resolve.php` (8.728 B, mismo sha256);
+- copia de rollback: `/var/www/html/resolve.php.bak-20261209T120142` (42.620 B,
+  el resolver anterior `31e13a03…`); rollback = `install` de esa copia, sin
+  reiniciar servicios.
 
 Alternativa de alcance futuro: incluir `/var/www/html/resolve.php` en el
 manifiesto AURE para que también viaje por CI/CD. No se hace en este cambio.
