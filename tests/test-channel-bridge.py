@@ -313,6 +313,7 @@ class AutoSlots(BridgeCase):
         self.assertEqual(first["channels"], 2)
         self.assertEqual(first["assigned"], {"P3": 2})
         self.assertEqual(first["digest"], second["digest"])
+        self.assertEqual(first["settings_digest"], second["settings_digest"])
         self.assertTrue(first["idempotent"])
         self.assertEqual(len(first["settings"]), 12)
         self.assertEqual(sum(len(s["stages"]) for s in first["settings"]), 84)
@@ -331,6 +332,8 @@ class AutoSlots(BridgeCase):
         self.assertEqual(doc["canvas_cells"], 60)
         self.assertEqual(len(doc["ladder"]), 5)
         self.assertIn("DAZN", doc["premium_tokens"])
+        self.assertTrue(doc["idempotent"])
+        self.assertEqual(doc["digest"], bridge.profile_catalog()["digest"])
 
     def test_token_auto_resolves_the_slot(self):
         bridge = self.bridge()

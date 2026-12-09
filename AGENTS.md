@@ -16,6 +16,7 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - **84 variantes de etapa** (12×7, L1–L7) y **60 celdas de raster** (12×5, 8K/6K/4K/1440p/1080p) + **13 normas 9.5.1**, versionadas en `server/LAB-Maestro-v9.4.2.json`.
 - **Entrega nativa en OTT**: los stages LAB son referencia y **nunca** se declaran aplicados (`delivery.filters = not_applied`).
 - **Máxima calidad real**: mejor variante del manifiesto ≤ `min(track del perfil, cap del reproductor 2160)`; codec H265>AV1>H264; nunca upscale.
+- **Slot por canal**: cada canal sintonizado resuelve su propio perfil con la escalera real del envoltorio (8K/4K/FHD/HD/SD sobre `<nombre> <grupo>` con `\b`), un escalón arriba si casa token premium (DAZN/ESPN/SKY/HBO/UFC/NBA/F1/DISNEY/NETFLIX), y la **altura medida del manifiesto manda sobre el nombre**. Los `.5` son elección explícita. `master/slots` mapea los 26.525 canales con digest idempotente; `master/profiles` expone los 12 settings con sus 84 variantes y 60 celdas.
 - **Entrega medida**: si el primer segmento de la cadena HLS responde 4xx y el endpoint TS del mismo canal responde 200 MPEG-TS, la entrega es `provider_ts` (altura `N/D`, sin veto por variante, fragmento sin `video-track`). Si tampoco hay TS → `ASSEMBLED_FAIL`. El TS se pide al proveedor desde la IP del reproductor; el bridge no proxya medios.
 - **Fail-closed**: sin manifiesto ni TS = `ASSEMBLED_FAIL`; sin variante real = `ASSEMBLED_FAIL`; sin medición = `N/D`. Prohibido el fallback silencioso.
 - **Sin credenciales** en respuestas, logs o tokens; solo el fragmento interno del reproductor lleva la URL del proveedor.
@@ -23,10 +24,12 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 ## 3. API
 
 - `GET /ape/ott/master/state` — cuentas, canales, perfiles y LAB.
+- `GET /ape/ott/master/slots` — los 26.525 canales con su slot, conteo por perfil y digest idempotente (sin red).
+- `GET /ape/ott/master/profiles` — los 12 settings con 84 variantes de etapa, 60 celdas, escalera y tokens premium.
 - `GET /ape/ott/master/channels?offset&limit` — objetos canal (sin URL).
-- `GET /ape/ott/master/channel/<id>?p=P3` — receta + probe, sin host del proveedor.
-- `GET /ape/ott/master/matrix?ids=&profiles=` — matriz canal×perfil.
-- `GET /ape/ott/master/token/<id>?p=P3` — URL interna mono-canal.
+- `GET /ape/ott/master/channel/<id>` — receta + probe + `selection` (slot automático); `?p=` fija perfil. Sin host del proveedor.
+- `GET /ape/ott/master/matrix?ids=&profiles=` — por defecto 10 canales repartidos, un slot por canal.
+- `GET /ape/ott/master/token/<id>` — URL interna mono-canal con el slot; `?p=` fija perfil.
 - Todas con `Authorization: Bearer <token de lectura>`; `404` sin auth; `503` si el bridge está caído.
 
 ## 4. Verificación obligatoria

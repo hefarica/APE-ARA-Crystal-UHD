@@ -24,11 +24,12 @@ Recipe  {channel, profile, delivery{source: master|source_single|provider_ts|non
          filters:"not_applied"}, headers, buffer, internal_url, gates[], status}
 Probe   {at_unix, manifest_status, ttfb_ms, variants, media_only, segments,
          segment_status, variant_manifest_status, ts_status, error}
+Selection {profile, auto, base, class, rule, premium, escalated, measured_height, default}
 ```
 
 ## 3. La maestra
 
-1. Canal como objeto desde el array del bridge.
+1. **Slot del canal sintonizado** (sin red): escalera real del envoltorio (`ape-pulse-wrap.js:72-87`) sobre `<nombre> <grupo>` con `\b`, en orden 8K→4K→FHD→HD→SD, defecto P3; un token premium (DAZN/ESPN/SKY/HBO/UFC/NBA/F1/DISNEY/NETFLIX) sube un escalón. Si el manifiesto declara variantes reales, **la altura medida manda sobre el nombre**. Los perfiles `.5` (6K emulados) son elección explícita, nunca automáticos.
 2. Manifiesto real del proveedor (UA OTT, timeout 2 s).
 3. Variantes reales del master o `source_single` si es media playlist.
 4. Filtro `height ≤ min(track del perfil, cap del reproductor 2160)`; orden altura desc → codec H265>AV1>H264 → bitrate desc; nunca upscale.
@@ -42,10 +43,12 @@ Los stages LAB (84) y las celdas de raster (60) son **referencia**: la entrega e
 ## 4. API (token de lectura, `Bearer`)
 
 - `GET /ape/ott/master/state` — cuentas, 26.525 canales, 12 perfiles, LAB 12/84/60/13.
+- `GET /ape/ott/master/slots` — **los 26.525 canales mapeados a su setting** sin red: conteo por perfil, canales premium, digest idempotente (mismo catálogo → mismo digest) y muestra.
+- `GET /ape/ott/master/profiles` — los **12 settings** con sus 84 variantes de etapa y 60 celdas, la escalera y los tokens premium.
 - `GET /ape/ott/master/channels?offset&limit` — objetos canal sin URL.
-- `GET /ape/ott/master/channel/<id>?p=P3` — receta + probe (`segment_status`, `ts_status`); sin host del proveedor.
-- `GET /ape/ott/master/matrix?ids=&profiles=` — un probe por canal (manifiesto + segmento + TS), matriz de celdas con `source`.
-- `GET /ape/ott/master/token/<id>?p=P3` — URL interna mono-canal.
+- `GET /ape/ott/master/channel/<id>` — receta + probe + `selection` (slot automático); `?p=P3` fija un perfil. Sin host del proveedor.
+- `GET /ape/ott/master/matrix?ids=&profiles=` — por defecto **10 canales repartidos por el catálogo, un slot por canal**; con `profiles=` explícitos compara esos perfiles. Un probe por canal (manifiesto + segmento + TS).
+- `GET /ape/ott/master/token/<id>` — URL interna mono-canal con el slot del canal; `?p=` fija el perfil.
 
 404 sin auth; 503 si el bridge está caído.
 
@@ -73,17 +76,19 @@ El reproductor pide el TS al proveedor desde su propia IP; el bridge no proxya m
 ## 8. Evidencia de aceptación (2026-12-09)
 
 - `master/state`: 26.525 canales, cuenta `principal`, 12 perfiles, LAB 12/84/60/13, sin error.
+- **Los 26.525 canales tienen slot** (`master/slots`, sin red): P0 584 · P1 964 · P2 1.447 · P3 14.934 · P4 8.458 · P5 138; **2.642 canales premium**; digest `65e66e23a6da…` idéntico en dos llamadas consecutivas (idempotencia del catálogo).
+- **12 settings con sus variantes**: `/profiles` devuelve 12 perfiles, **84 variantes de etapa (12×7)** y **60 celdas de raster (12×5)**, la escalera y los 9 tokens premium.
+- Matriz por defecto: **10 canales repartidos por todo el catálogo, un slot por canal**, **10/10 `ASSEMBLED` `provider_ts`** en 5,87 s (P4/P3/P2 según cada canal). No es una muestra fija ni canales replicados.
+- Canales reales resueltos: `100nltv.nl` HD→P4; `espn3.nl-1084610` ESPN HD→**P3** (base P4, escalado por premium); `principal-1090736` FHD→P3; `principal-859395` →P2.
 - **Cadena HLS del proveedor no reproducible (medido)**: el `.m3u8` responde 200 (media playlist, 6 segmentos) pero el primer segmento responde **403 (CDN PROXY SERVICE)** con cualquier UA/Referer, desde el VPS **y desde la IP residencial del operador**. El endpoint TS del mismo canal responde **200 `video/mp2t` con sync `0x47`** desde ambos.
-- Matriz **5 canales del operador × 12 perfiles = 60/60 `ASSEMBLED`**, todos `source: provider_ts`, `segment_status: 403`, `ts_status: 200` (**4,03 s** con probe concurrente). Evidencia en `work/channel-master/verify-ts-20261209.json`.
 - Fragmento público de la entrega TS: 200, 240 B, 1 `#EXTINF`, 1 `#EXTM3U`, sin `video-track`/`bl-video-track`, con `#EXTHTTP` y URL `.ts`.
 - **Extremo a extremo desde la IP residencial**: fragmento 200 → TS 200 `video/mp2t`, 131.072 B, 50/50 paquetes con sync.
 - **Reproducción decodificada (no solo HTTP 200)**: sobre el TS entregado, `ffprobe` identifica **H.264 1920×1080 @ 29,97 fps + AAC** y `ffmpeg` decodifica **146 fotogramas en 5,00 s** (exit 0). Canal `principal-1090736`.
 - Canal `principal-2427` (TELE MEDELLÍN): `.ts` 200; `principal-2425`: `.ts` 407 → `ASSEMBLED_FAIL` (fail-closed, sin inventar).
 - Canal con manifiesto inaccesible: `ASSEMBLED_FAIL` con probe `HTTPError` (fail-closed).
-- API: receta sin host del proveedor ni `/live/`.
-- Auditoría completa: 37 módulos, 328 pruebas, 0 fallos.
-- AURE `CONVERGED` en `0abecad`, 54 ficheros de servidor sin drift; bridge reiniciado y activo.
-- CI GitHub en `f6068ea`: `api-release`, `reconcile` y `regression audit` en verde.
+- API pública: `slots` 200 (0,30 s, 24.652 B), `profiles` 200 (0,03 s, 18.861 B), `channel` auto 200 (1,71 s), `matrix` 200 (6,56 s). Sin host del proveedor ni `/live/`.
+- Auditoría completa: 37 módulos, 346 pruebas, 0 fallos.
+- AURE `CONVERGED` en `72a85cb`, 54 ficheros de servidor sin drift; bridge reiniciado y activo.
 
 ## 9. No-objetivos
 

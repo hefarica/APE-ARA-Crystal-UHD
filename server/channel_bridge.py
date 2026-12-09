@@ -515,9 +515,13 @@ class Bridge:
                 "stages": list(profile.stages), "canvas": list(profile.canvas),
                 "auto_reachable": profile.id in cm.ESCALATION,
                 "channels": counts.get(profile.id, 0)})
+        settings_digest = hashlib.sha256(
+            json.dumps(settings, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
         return {"schema": "ape.channel.bridge.slots/1", "channels": total,
                 "profiles": len(self.profiles), "assigned": dict(sorted(counts.items())),
-                "premium_channels": premium, "digest": digest, "idempotent": True,
+                "premium_channels": premium, "digest": digest,
+                "settings_digest": settings_digest, "idempotent": True,
                 "rules": [{"pattern": pattern, "profile": profile, "class": label}
                           for pattern, profile, label in cm.PROFILE_RULES],
                 "premium_tokens": list(cm.PREMIUM_TOKENS),
@@ -532,10 +536,14 @@ class Bridge:
                              "stages": list(profile.stages),
                              "canvas": list(profile.canvas),
                              "auto_reachable": profile.id in cm.ESCALATION})
+        digest = hashlib.sha256(
+            json.dumps(settings, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
         return {"schema": "ape.channel.bridge.profiles/1",
                 "count": len(settings),
                 "variants_total": sum(len(p["stages"]) for p in settings),
                 "canvas_cells": sum(len(p["canvas"]) for p in settings),
+                "digest": digest, "idempotent": True,
                 "ladder": [{"pattern": pattern, "profile": profile, "class": label}
                            for pattern, profile, label in cm.PROFILE_RULES],
                 "premium_tokens": list(cm.PREMIUM_TOKENS),
