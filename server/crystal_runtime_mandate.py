@@ -1,4 +1,13 @@
-"""Source-aware LAB 9.5 candidate planner. Does not act on OTT or claim applied pixels."""
+"""Source-aware LAB 9.5 planner: fija candidatos y emite el visto bueno (autorizacion).
+
+El visto bueno del planificador (`authorization`) es la autoridad para autorizar la
+ejecucion del candidato. La ejecucion real la realiza el actuador/APK y debe
+acreditarse aparte: `execution_authorized` es cierto cuando el plan esta autorizado
+y el ambito tiene un ejecutor admisible. `apply_authorized` sigue siendo falso: el
+VPS no procesa video. En `ott_companion_observation` el visto bueno existe pero la
+ejecucion queda bloqueada por falta de actuador verificado sobre OTT; no se
+convierte en efecto declarado.
+"""
 import json,math,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
@@ -57,7 +66,7 @@ def plan(w,h,fps,age,profile,scope,playing=False,hdr=None):
     result={"schema":"ape.crystal.upscale.plan/1","revision":POLICY["revision"],
             "lab_sha256":POLICY["lab_sha256"],"scope":scope,"profile_id":profile if profile in IDS else None,
             "source_px":None,"source_fps":None,"ordered_targets":[],"active_target":None,
-            "synthetic_required":True,"apply_authorized":False,"source_locked":True,"reencode":False,
+            "synthetic_required":True,"apply_authorized":False,"execution_authorized":False,"source_locked":True,"reencode":False,
             "display_change_authorized":False,"continuity":{"additional_drops":0,"additional_freezes":0,"additional_underruns":0,"additional_interruptions":0},
             "state":"SOURCE_UNKNOWN","reasons":[]}
     if not finite(age,0,2000):
@@ -85,5 +94,32 @@ def plan(w,h,fps,age,profile,scope,playing=False,hdr=None):
     if not result["ordered_targets"]:reasons.append("no_strictly_larger_target")
     if scope=="ott_companion_observation":reasons.append("no_verified_ott_effect_actuator")
     else:reasons.append("renderer_target_not_homologated")
+    preconditions={
+        "playback_verified":bool(playing),
+        "profile_assigned":profile in IDS,
+        "decoded_geometry_verified":True,
+        "cadence_known":result["source_fps"] is not None,
+        "color_domain_known":isinstance(hdr,bool),
+        "strictly_larger_target":bool(result["ordered_targets"]),
+    }
+    authorized=all(preconditions.values())
+    execution_scope=scope in ("owned_external_renderer","synthetic_fixture")
+    result["authorization"]={
+        "schema":"ape.crystal.upscale.authorization/1",
+        "authorized":authorized,
+        "given_by":"planner_9.5.1",
+        "scope":scope,
+        "profile_id":result["profile_id"],
+        "target_canvas_px":result["ordered_targets"][0]["target_canvas_px"] if result["ordered_targets"] else None,
+        "preconditions":preconditions,
+        "missing":[k for k,v in preconditions.items() if not v],
+        "execution_scope_admissible":execution_scope,
+        "execution_blockers":[] if execution_scope else ["no_verified_ott_effect_actuator"],
+        "revision":POLICY["revision"],
+        "policy_sha256":hashlib.sha256((ROOT/"crystal-upscale-runtime.json").read_bytes()).hexdigest(),
+        "ttl_ms":2500,
+    }
+    result["execution_authorized"]=authorized and execution_scope
     result.update(state="CANDIDATES_PENDING" if result["ordered_targets"] else "NO_UPSCALE_TARGET",reasons=reasons)
     return result
+

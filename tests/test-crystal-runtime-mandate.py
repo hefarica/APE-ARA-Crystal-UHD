@@ -27,6 +27,10 @@ class RuntimeMandate(unittest.TestCase):
                 self.assertEqual(self.dims(r),expected)
                 self.assertTrue(r["synthetic_required"])
                 self.assertIsNone(r["active_target"])
+                self.assertTrue(r["authorization"]["authorized"])
+                self.assertEqual(r["authorization"]["given_by"],"planner_9.5.1")
+                self.assertEqual(r["authorization"]["missing"],[])
+                self.assertTrue(r["execution_authorized"])
                 self.assertFalse(r["apply_authorized"])
                 for target in r["ordered_targets"]:
                     self.assertGreater(target["candidate_active_px"][0],source[0])
@@ -47,7 +51,18 @@ class RuntimeMandate(unittest.TestCase):
     def test_no_ott_activation_even_with_complete_observation(self):
         p=self.p(854,480,scope="ott_companion_observation")
         self.assertIn("no_verified_ott_effect_actuator",p["reasons"])
+        self.assertTrue(p["authorization"]["authorized"])
+        self.assertEqual(p["authorization"]["execution_blockers"],["no_verified_ott_effect_actuator"])
+        self.assertFalse(p["execution_authorized"])
         self.assertFalse(p["apply_authorized"])
+    def test_authorization_withholds_on_unknown_inputs(self):
+        p=self.p(854,480,hdr=None)
+        self.assertFalse(p["authorization"]["authorized"])
+        self.assertIn("color_domain_known",p["authorization"]["missing"])
+        self.assertFalse(p["apply_authorized"])
+        p=self.p(854,480,fps=None)
+        self.assertFalse(p["authorization"]["authorized"])
+        self.assertIn("cadence_known",p["authorization"]["missing"])
     def test_memory_estimate(self):
         self.assertGreater(estimate_bytes(1280,720,3840,2160),estimate_bytes(1280,720,1920,1080))
     def test_ara_response(self):
@@ -101,3 +116,4 @@ class RuntimeMandate(unittest.TestCase):
         self.assertEqual(self.dims(r["crystal_upscale_plan"]),[[3840,2160],[2560,1440],[1920,1080]])
         self.assertFalse(r["ott_internal_verified"])
 if __name__=="__main__":unittest.main(verbosity=2)
+
