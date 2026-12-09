@@ -304,19 +304,28 @@ class Bridge:
         if not profile_ids:
             profile_ids = list(cm.PROFILE_IDS)
         rows = []
-        for tvg_id in ids[:20]:
+        for tvg_id in ids[:10]:
+            row = self.channels.get(tvg_id)
+            if row is None:
+                rows.append({"channel": tvg_id, "cells": {}, "error": "channel unknown"})
+                continue
+            parsed, probe = self._probe(row["url"], self.profiles[profile_ids[0]],
+                                        segments=False)
             cells = {}
             for profile_id in profile_ids[:12]:
-                try:
-                    recipe, _, probe = self._recipe(tvg_id, profile_id, segments=False)
-                    obj = recipe.as_obj()
-                    cells[profile_id] = {"status": obj["status"],
-                                         "delivery_height": obj["delivery"]["delivery_height"],
-                                         "variant": obj["delivery"]["variant"],
-                                         "ttfb_ms": probe.get("ttfb_ms"),
-                                         "manifest_status": probe.get("manifest_status")}
-                except BridgeError as exc:
-                    cells[profile_id] = {"status": "N/D", "reason": exc.reason}
+                profile = self.profiles.get(profile_id)
+                if profile is None:
+                    cells[profile_id] = {"status": "N/D", "reason": "profile unknown"}
+                    continue
+                recipe = cm.assemble(row["channel"], profile, parsed,
+                                     headers=self._headers(row["url"]),
+                                     buffer=dict(self.buffers.get(profile_id) or {}))
+                obj = recipe.as_obj()
+                cells[profile_id] = {"status": obj["status"],
+                                     "delivery_height": obj["delivery"]["delivery_height"],
+                                     "variant": obj["delivery"]["variant"],
+                                     "ttfb_ms": probe.get("ttfb_ms"),
+                                     "manifest_status": probe.get("manifest_status")}
             rows.append({"channel": tvg_id, "cells": cells})
         return {"schema": "ape.channel.bridge.matrix/1", "rows": rows}
 

@@ -1,0 +1,32 @@
+[Unit]
+Description=APE Channel Master bridge (deterministic channel x profile assembler)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/ape-ott-api
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=APE_BRIDGE_PORT=8792
+Environment=APE_PUBLIC_BASE=https://iptv-ape.duckdns.org
+Environment=APE_XTREAM_REGISTRY=/var/lib/ape-ott-api/xtream-accounts.json
+Environment=APE_BRIDGE_KEY=/etc/ape-channel-bridge.key
+Environment=APE_BRIDGE_LOCAL_TOKEN=/etc/ape-channel-bridge.local.token
+ExecStart=/usr/bin/python3 /opt/ape-ott-api/channel_bridge.py --port 8792
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+# Root needs read/search over the 0700 state dir that owns the 0600 registry.
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+MemoryMax=256M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target
