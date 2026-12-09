@@ -111,7 +111,7 @@ def write_state(path, doc):
     tmp.write_text(json.dumps(doc, indent=1, sort_keys=True), encoding="utf-8")
     if grp is not None:
         try:
-            tmp.chown(0, grp.getgrnam("ape-ott-api").gr_gid)
+            os.chown(tmp, 0, grp.getgrnam("ape-ott-api").gr_gid)
         except (KeyError, OSError):
             pass
     os.chmod(tmp, 0o640)
