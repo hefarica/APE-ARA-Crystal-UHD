@@ -77,6 +77,7 @@ El reproductor pide el TS al proveedor desde su propia IP; el bridge no proxya m
 - Matriz **5 canales del operador × 12 perfiles = 60/60 `ASSEMBLED`**, todos `source: provider_ts`, `segment_status: 403`, `ts_status: 200` (**4,03 s** con probe concurrente). Evidencia en `work/channel-master/verify-ts-20261209.json`.
 - Fragmento público de la entrega TS: 200, 240 B, 1 `#EXTINF`, 1 `#EXTM3U`, sin `video-track`/`bl-video-track`, con `#EXTHTTP` y URL `.ts`.
 - **Extremo a extremo desde la IP residencial**: fragmento 200 → TS 200 `video/mp2t`, 131.072 B, 50/50 paquetes con sync.
+- **Reproducción decodificada (no solo HTTP 200)**: sobre el TS entregado, `ffprobe` identifica **H.264 1920×1080 @ 29,97 fps + AAC** y `ffmpeg` decodifica **146 fotogramas en 5,00 s** (exit 0). Canal `principal-1090736`.
 - Canal `principal-2427` (TELE MEDELLÍN): `.ts` 200; `principal-2425`: `.ts` 407 → `ASSEMBLED_FAIL` (fail-closed, sin inventar).
 - Canal con manifiesto inaccesible: `ASSEMBLED_FAIL` con probe `HTTPError` (fail-closed).
 - API: receta sin host del proveedor ni `/live/`.
