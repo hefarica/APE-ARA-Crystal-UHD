@@ -41,9 +41,18 @@ Mismos hechos → mismo `facts_digest` → misma decisión. El búfer y los umbr
 
 - `ape-quality-brain.service`: root, `ProtectSystem=strict`, `ReadWritePaths=/var/lib/ape-ott-api /var/lib/ape-quality-brain`, `Restart=always`, tick 10 s.
 - Instalación: `vps/quality-brain/install.sh`; retirada: `rollback.sh` (conserva estado).
-- API (token de lectura):
-  - `GET /ape/ott/brain/state` — hechos, advice, LLM y presupuesto.
-  - `GET /ape/ott/brain/budget` — ledger del día.
+- API:
+  - `GET /ape/ott/brain/state` — hechos, advice, LLM y presupuesto (token de lectura).
+  - `GET /ape/ott/brain/budget` — ledger del día (token de lectura).
+  - `GET /ape/ott/brain/advice` — directiva app-level **por dispositivo**: credencial de
+    instalación AURE + `X-APE-Device-ID` propio; `200` si hay publicación fresca, `404`/N-D si
+    no hay publicación fresca o el device no coincide, `503` si la publicación es ilegible o
+    está alterada. Contrato completo: `docs/BRAIN-ADVICE-CONTRACT.md`.
+- Fase 1 publica `brain-advice/<device_id>.json` (TTL 30 s, dedupe por identidad de directiva)
+  y **no escribe `policy_deltas`** ni settings de sistema: la allowlist del SSE
+  (`ape_ff_settings_ns_map`) solo contiene claves Android/PQ y el lector VPP es *último-gana*
+  por device, así que un segundo productor pisaría PQ sin aplicar nada. La escritura VPP es
+  fase 2, flag `APE_BRAIN_VPP_WRITE` por defecto `0`, no implementada.
 
 ## 6. SLO y límites
 

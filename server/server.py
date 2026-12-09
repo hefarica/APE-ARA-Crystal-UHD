@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """OTT native backup bridge. No payload transformation or playback interception."""
-import os, json, hashlib, hmac, re, secrets, shutil, tempfile, threading
+import os, json, hashlib, hmac, re, secrets, shutil, tempfile, threading, time
 from pathlib import Path
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,6 +12,7 @@ from release_bridge import handle as unified_release
 from omega_renderer import Controller as OmegaController
 from aure_api import API as AureAPI
 from ott_session import MediaSessionState
+import brain_advice as advice_pub
 from urllib.parse import quote,urlsplit
 
 os.umask(0o077)
@@ -66,6 +67,10 @@ AURE=AureAPI(ROOT,AURE_TOKEN,os.environ.get('APE_AURE_KEYS_FILE','/etc/ape-ott-a
 # MediaSession observation bridge: OTT playback -> catalogue channel -> account.
 # Deliberately separate from ARA so the numeric telemetry schema never changes.
 OTT=MediaSessionState(ROOT,os.environ.get('APE_CATALOG_DIR','/var/www/lists'))
+# Device-scoped brain advice publication (read-only for this service). The brain
+# service writes one app-level file per installation device; this API only serves
+# the requesting device's own file and never an aggregate.
+ADVICE=Path(os.environ.get('APE_BRAIN_ADVICE_DIR',str(ROOT/'brain-advice')))
 # Channel master bridge (root service, localhost only). The public read-only
 # routes never expose provider URLs or credentials.
 BRIDGE_PORT=int(os.environ.get('APE_BRIDGE_PORT','8792'))
@@ -275,6 +280,8 @@ class Handler(BaseHTTPRequestHandler):
         if master_url.path.startswith('/ape/ott/master/'):
             return self.master(master_url)
         p=self.parts()
+        if p==['brain','advice']:
+            return self.brain_advice()
         if p in (['brain','state'],['brain','budget']):
             return self.brain(p[1])
         if p==['aure-grain-config']:
@@ -346,6 +353,22 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError,ValueError):return self.reply(503,b'Brain state unavailable')
         if kind=='budget':return self.json(200,doc.get('budget') or {'schema':'ape.brain.budget/1'})
         return self.json(200,doc)
+    def brain_advice(self):
+        # Device-scoped, read-only directive. The installation credential is the
+        # only authorization; the owner token keeps the operator view (brain/state)
+        # and is refused here, exactly like aure-grain-config. Never returns facts,
+        # tokens, URLs, accounts or another device's advice.
+        scope=AURE.scope(self)
+        if not scope or scope=='owner' or not advice_pub.DEVICE.fullmatch(scope) or self.headers.get('X-APE-Device-ID')!=scope:
+            return self.reply(404,b'Not found')
+        now=time.time()
+        try:state,doc=advice_pub.load(ADVICE,scope,now=now)
+        except (OSError,ValueError,TypeError):return self.reply(503,b'Advice unavailable')
+        if state!=advice_pub.FRESH:
+            return self.json(404,advice_pub.nodata(advice_pub.REASON_STALE if state==advice_pub.STALE else advice_pub.REASON_ABSENT))
+        try:payload=advice_pub.receipt(doc,now=now)
+        except (ValueError,TypeError):return self.reply(503,b'Advice unavailable')
+        return self.json(200,payload)
 
 class BoundedServer(ThreadingHTTPServer):
     daemon_threads=True

@@ -23,6 +23,7 @@ except ImportError:  # Windows: state files are written without a group change
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import quality_brain as qb  # noqa: E402
+import brain_advice as advice_pub  # noqa: E402
 
 try:
     import channel_master as cm  # noqa: E402
@@ -39,6 +40,8 @@ DEFAULT_MASTER = str(HERE / "APE-Fusion-Premium-OTT-API.json")
 DEFAULT_LAB = str(HERE / "LAB-Maestro-v9.4.2.json")
 DEFAULT_OUT = "/var/lib/ape-ott-api/brain-state.json"
 DEFAULT_BUDGET = "/var/lib/ape-quality-brain/budget.json"
+DEFAULT_ADVICE_DIR = "/var/lib/ape-ott-api/brain-advice"
+DEFAULT_ADVICE_TTL_S = advice_pub.DEFAULT_TTL_S
 
 
 def read_json(path, default):
@@ -118,6 +121,26 @@ def write_state(path, doc):
     tmp.replace(path)
 
 
+def publish_advice(args, facts, advice, now: int) -> dict:
+    """Publish the device-scoped advice. Never raises: the loop must keep observing."""
+    directory = getattr(args, "advice_dir", DEFAULT_ADVICE_DIR)
+    ttl = getattr(args, "advice_ttl", DEFAULT_ADVICE_TTL_S)
+    device = facts.get("device_id") if isinstance(facts, dict) else None
+    if not directory:
+        return {"state": "DISABLED", "reason": "NO_ADVICE_DIR"}
+    if not isinstance(device, str) or not advice_pub.DEVICE.fullmatch(device):
+        return {"state": "DISABLED", "reason": "NO_DEVICE"}
+    try:
+        doc = advice_pub.publish(directory, device, advice, now=now, ttl_s=ttl)
+    except (OSError, ValueError, TypeError) as exc:
+        # Fail closed: no file means the API answers N/D, never a partial directive.
+        return {"state": "ERROR", "error": type(exc).__name__}
+    return {"state": "PUBLISHED", "device_id": device, "digest": doc["digest"],
+            "advice_digest": doc["advice_digest"], "ttl_s": doc["ttl_s"],
+            "seen": doc["dedupe"]["seen"], "repeat": doc["dedupe"]["repeat"],
+            "dir": str(directory)}
+
+
 def tick(args, ticks: int) -> dict:
     state = read_json(args.ott_state, {})
     master = read_json(args.master, {})
@@ -143,16 +166,24 @@ def tick(args, ticks: int) -> dict:
         else:
             llm_info = {"enabled": True, "used": False,
                         "error": result.get("error")}
+    now = int(time.time())
+    # The only output surface: one app-level, device-scoped advice file per tick.
+    # policy_deltas and every system/PQ setting stay untouched (phase 1).
+    publication = publish_advice(args, facts, governed, now)
     doc = {
         "schema": "ape.brain.state/1",
-        "at_unix": int(time.time()),
+        "at_unix": now,
         "facts": facts,
         "advice": governed,
         "budget": budget.view(),
         "llm": llm_info,
+        "publication": publication,
         "service": {"pid": os.getpid(), "interval_s": args.interval,
                     "llm_enabled": llm_enabled, "ticks": ticks,
-                    "state_source": str(args.ott_state)},
+                    "state_source": str(args.ott_state),
+                    "advice_dir": str(getattr(args, "advice_dir", DEFAULT_ADVICE_DIR)),
+                    "advice_ttl_s": int(getattr(args, "advice_ttl", DEFAULT_ADVICE_TTL_S)),
+                    "vpp_write_implemented": advice_pub.VPP_WRITE_IMPLEMENTED},
     }
     write_state(args.out, doc)
     return doc
@@ -165,9 +196,22 @@ def main() -> int:
     parser.add_argument("--lab", default=DEFAULT_LAB)
     parser.add_argument("--out", default=DEFAULT_OUT)
     parser.add_argument("--budget", default=DEFAULT_BUDGET)
+    parser.add_argument("--advice-dir", default=DEFAULT_ADVICE_DIR)
+    parser.add_argument("--advice-ttl", type=int, default=DEFAULT_ADVICE_TTL_S)
     parser.add_argument("--interval", type=int, default=10)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
+    if not advice_pub.MIN_TTL_S <= args.advice_ttl <= advice_pub.MAX_TTL_S:
+        print(f"advice ttl outside [{advice_pub.MIN_TTL_S},{advice_pub.MAX_TTL_S}]",
+              file=sys.stderr, flush=True)
+        return 2
+    try:
+        advice_pub.assert_vpp_disabled()
+    except RuntimeError as exc:
+        # Phase 2 is documented and not implemented: enabling the flag must fail
+        # loudly instead of pretending to write a VPP directive.
+        print(f"APE quality brain refused to start: {exc}", file=sys.stderr, flush=True)
+        return 2
     ticks = 0
     while True:
         ticks += 1

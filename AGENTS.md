@@ -35,13 +35,14 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - `GET /ape/ott/master/align` — recibo de alineación: LAB version/procedencia/conteos, digests, slots y capacidad de códec por perfil.
 - `GET /ape/ott/brain/state` — hechos, advice determinista, estado del LLM y presupuesto.
 - `GET /ape/ott/brain/budget` — ledger de tokens del día.
+- `GET /ape/ott/brain/advice` — directiva app-level **por dispositivo**: credencial de instalación AURE + `X-APE-Device-ID` propio; `200` solo con publicación fresca, `404`/N-D sin ella o si el device no coincide, `503` si la publicación es ilegible. No escribe `policy_deltas` ni settings de sistema.
 - Todas con `Authorization: Bearer <token de lectura>`; `404` sin auth; `503` si el bridge está caído.
 
 ## 4. Verificación obligatoria
 
 - `python tests/test-no-lists.py` — falla si aparece un emisor multi-canal fuera del catálogo interno o si el fragmento deja de ser mono-canal.
 - `python tests/test-channel-master.py tests/test-channel-bridge.py` — maestra y bridge, incluida la entrega `provider_ts` y el fail-closed cuando HLS y TS fallan.
-- `python tests/test-quality-brain.py tests/test-quality-llm.py` — cerebro determinista, allowlist y LLM gobernado (sin red).
+- `python tests/test-quality-brain.py tests/test-quality-llm.py tests/test-brain-advice.py tests/test-brain-advice-http.py` — cerebro determinista, allowlist, directiva por dispositivo (auth, scoping, TTL, dedupe, sin fugas, sin VPP) y LLM gobernado (sin red).
 - `python tools/audit/verify-all.py` — auditoría completa.
 - `master/align` — `document_aligned: true`, `codec_capacity.fits: 12` y cero `gaps`; si falta, el libro y el despliegue no están alineados.
 - `brain/state` — servicio activo, advice fresco, presupuesto con remanente; `llm.used` solo en TRIAGE.

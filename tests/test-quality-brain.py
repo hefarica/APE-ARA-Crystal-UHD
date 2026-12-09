@@ -232,7 +232,7 @@ class ServiceFacts(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         base = pathlib.Path(tmp.name)
         (base / "state.json").write_text(json.dumps(
-            {"playback": "PLAYING",
+            {"last_device": "a" * 32, "playback": "PLAYING",
              "publication": {"buffer_ms": 5000, "measurement_fresh": True,
                              "state_name": "MATCHED",
                              "metadata": {"title": "CANAL FHD"}}}), encoding="utf-8")
@@ -241,7 +241,8 @@ class ServiceFacts(unittest.TestCase):
                                lab=str(base / "missing-lab.json"),
                                out=str(base / "brain-state.json"),
                                budget=str(base / "budget.json"),
-                               interval=10)
+                               advice_dir=str(base / "brain-advice"),
+                               advice_ttl=30, interval=10)
         doc = svc.tick(args, 1)
         disk = json.loads((base / "brain-state.json").read_text(encoding="utf-8"))
         self.assertEqual(disk["schema"], "ape.brain.state/1")
@@ -249,6 +250,10 @@ class ServiceFacts(unittest.TestCase):
         self.assertEqual(disk["budget"]["schema"], qb.SCHEMA_BUDGET)
         self.assertEqual(disk["facts"]["profile"]["id"], "P3")
         self.assertEqual(doc["advice"]["facts_digest"], disk["advice"]["facts_digest"])
+        # One app-level, device-scoped advice file; nothing else is written.
+        self.assertEqual(disk["publication"]["state"], "PUBLISHED")
+        self.assertEqual(sorted(p.name for p in (base / "brain-advice").iterdir()),
+                         [disk["publication"]["device_id"] + ".json"])
 
 
 if __name__ == "__main__":
