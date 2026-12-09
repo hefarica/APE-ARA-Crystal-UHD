@@ -12,6 +12,7 @@ TS = b"\x47" + b"\x00" * 187
 
 
 class Mock(BaseHTTPRequestHandler):
+    FAIL = False
     def log_message(self, *a):
         return
 
@@ -25,6 +26,9 @@ class Mock(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         p = urlparse(self.path)
         q = parse_qs(p.query)
+        if Mock.FAIL and p.path.startswith("/a/live/"):
+            self.send(503, b"down", "text/plain")
+            return
         if p.path == "/a/player_api.php":
             if (q.get("username") or [""])[0] != "ua" or (q.get("password") or [""])[0] != "pa":
                 self.send(200, json.dumps({"user_info": {"auth": 0}}).encode())
@@ -164,6 +168,25 @@ class Facade(unittest.TestCase):
 
 
 
+    def test_provider_outage_keeps_lab_alive(self):
+        Mock.FAIL = True
+        try:
+            try:
+                get(f"{self.base}/live/ape/ape-local/101.m3u8")
+                self.fail("el canal del proveedor debería fallar")
+            except urllib.error.HTTPError as exc:
+                self.assertIn(exc.code, (502, 503))
+            st, body = get(f"{self.base}/live/ape/ape-local/900001.m3u8")
+            self.assertEqual(st, 200)
+            self.assertIn("/ape/s/", body.decode())
+        finally:
+            Mock.FAIL = False
+        st, _ = get(f"{self.base}/live/ape/ape-local/101.m3u8")
+        self.assertEqual(st, 200)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
 
