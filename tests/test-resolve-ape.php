@@ -42,21 +42,23 @@ check('P1.5 misma pista que P1', APE_TRACK['P1.5'] === APE_TRACK['P1']);
 check('fps P0=30', APE_FPS['P0'] === 30);
 check('fps P1=60', APE_FPS['P1'] === 60);
 
-// 4. bl-video-track: estrictamente inferior y sin autoconflicto
+// 4. bl-video-track: veto de resoluciones SUPERIORES, nunca la propia
 foreach (APE_TRACK as $prof => $track) {
     $bl = ape_bl_track($track);
     [$tw, $th] = array_map('intval', explode('x', $track));
     $self = false;
-    $allLower = true;
+    $allHigher = true;
     foreach (array_filter(explode(',', $bl)) as $res) {
         if ($res === $track) { $self = true; }
         [$w, $h] = array_map('intval', explode('x', $res));
-        if (!($w < $tw || $h < $th)) { $allLower = false; }
+        if (!($w > $tw || $h > $th)) { $allHigher = false; }
     }
     check("bl sin autoconflicto $prof", !$self, $bl);
-    check("bl inferior $prof", $allLower, $bl);
+    check("bl superior $prof", $allHigher, $bl);
 }
-check('bl P5 vacio', ape_bl_track('854x480') === '');
+check('bl P0 vacio', ape_bl_track('7680x4320') === '');
+check('bl P1 empieza por 5760', explode(',', ape_bl_track('3840x2160'))[0] === '5760x3240');
+check('bl P5 no vacio', ape_bl_track('854x480') !== '');
 
 // 5. fragmento mínimo
 $url = 'http://proveedor.example/live/user/pass/27.m3u8';
@@ -106,6 +108,7 @@ check('fuente fallback', $r === ['P3', 'fallback']);
 
 echo "\n" . ($fail === 0 ? "TODO OK" : "FALLOS") . ": ok=$ok fallos=$fail\n";
 exit($fail === 0 ? 0 : 1);
+
 
 
 
