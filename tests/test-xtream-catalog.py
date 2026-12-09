@@ -136,6 +136,18 @@ class XtreamCatalog(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 xc.load_registry(p)
 
+    def test_tvg_id_sanitized_for_jit(self):
+        import re
+        ok = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
+        cases = ["rtshfemijë.al", "┃NL┃ L1 LIMBURG ⏺ʳᵉᶜ", "Canal Sur Andalucía",
+                 "La Resistencia 24H", ""]
+        for i, raw in enumerate(cases):
+            got = xc.sanitize_id(raw, "principal", 100 + i)
+            self.assertTrue(ok.match(got), f"{raw!r} -> {got!r}")
+        self.assertEqual(xc.sanitize_id("rtshfemijë.al", "principal", 1), "rtshfemije.al")
+        self.assertEqual(xc.sanitize_id("", "principal", 7), "principal-7")
+
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
