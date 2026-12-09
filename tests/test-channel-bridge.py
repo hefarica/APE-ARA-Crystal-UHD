@@ -342,6 +342,18 @@ class AutoSlots(BridgeCase):
         self.assertEqual(len(doc["integrated"]["decisions"]), 7)
         self.assertEqual(len(doc["integrated"]["gates"]), 7)
 
+    def test_alignment_receipt(self):
+        bridge = self.bridge()
+        doc = bridge.alignment()
+        self.assertEqual(doc["schema"], "ape.channel.bridge.align/1")
+        self.assertTrue(doc["document_aligned"])
+        self.assertEqual(doc["lab"]["counts"]["profiles"], 12)
+        self.assertEqual(doc["lab"]["counts"]["stage_variants"], 84)
+        self.assertEqual(doc["catalog"]["channels"], 2)
+        self.assertEqual(doc["codec_capacity"]["gaps"], [])
+        self.assertEqual(doc["codec_capacity"]["fits"], 12)
+        self.assertEqual(doc["delivery"]["filters"], "not_applied")
+
     def test_token_auto_resolves_the_slot(self):
         bridge = self.bridge()
         doc = bridge.token("principal-2002")
@@ -434,6 +446,9 @@ class HttpSurface(BridgeCase):
         self.assertEqual(doc["channels"], 2)
         self.assertIn("digest", doc)
         self.assertEqual(len(doc["settings"]), 12)
+        code, body = self.get(port, "/align", LOCAL_TOKEN)
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(body)["schema"], "ape.channel.bridge.align/1")
         code, body = self.get(port, "/profiles", LOCAL_TOKEN)
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(body)["count"], 12)
@@ -561,6 +576,13 @@ class ApiProxy(BridgeCase):
         code, body = self.api_get("master/channel/principal-2002")
         self.assertEqual(code, 200)
         self.assertTrue(json.loads(body)["selection"]["auto"])
+
+    def test_alignment_proxy(self):
+        code, body = self.api_get("master/align")
+        self.assertEqual(code, 200)
+        doc = json.loads(body)
+        self.assertTrue(doc["document_aligned"])
+        self.assertEqual(doc["codec_capacity"]["fits"], 12)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

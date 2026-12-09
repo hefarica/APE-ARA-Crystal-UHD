@@ -17,7 +17,8 @@ Estado: **implementado y desplegado** (AURE CONVERGED). OTT no se toca; el prove
 
 ```
 Channel {id, account, stream_id, name, group, logo, tvg_id}
-Variant {idx, width, height, codec, bandwidth, fps, hdr}
+Variant {idx, width, height, codec, bandwidth, fps, hdr,
+         codec_tier {tier, level, capacity}}
 Profile {id, name, class, track, fps, threshold, stages, canvas}
 Recipe  {channel, profile, delivery{source: master|source_single|provider_ts|none,
          variant, track, bl_video_track, delivery_height, player_cap,
@@ -48,6 +49,7 @@ Los stages LAB (84) y las celdas de raster (60) son **referencia**: la entrega e
 - `GET /ape/ott/master/channels?offset&limit` — objetos canal sin URL.
 - `GET /ape/ott/master/channel/<id>` — receta + probe + `selection` (slot automático); `?p=P3` fija un perfil. Sin host del proveedor.
 - `GET /ape/ott/master/matrix?ids=&profiles=` — por defecto **10 canales repartidos por el catálogo, un slot por canal**; con `profiles=` explícitos compara esos perfiles. Un probe por canal (manifiesto + segmento + TS).
+- `GET /ape/ott/master/align` — recibo de alineación en runtime: versión y procedencia del LAB, conteos, digest de settings, mapa de slots y comprobación de capacidad del códec por perfil (`codec_capacity`).
 - `GET /ape/ott/master/token/<id>` — URL interna mono-canal con el slot del canal; `?p=` fija el perfil.
 
 404 sin auth; 503 si el bridge está caído.
@@ -90,7 +92,14 @@ El reproductor pide el TS al proveedor desde su propia IP; el bridge no proxya m
 - API pública: `slots` 200 (0,30 s, 24.652 B), `profiles` 200 (0,03 s, 18.861 B), `channel` auto 200 (1,71 s), `matrix` 200 (6,56 s). Sin host del proveedor ni `/live/`.
 - Auditoría completa: 37 módulos, 346 pruebas, 0 fallos.
 - AURE `CONVERGED` en `eac3ec4`, 54 ficheros de servidor sin drift; bridge reiniciado y activo. Evidencia del slot en `work/channel-master/slots-20261209.json`.
+- **Device (ADB, 2026-12-09 14:18 -05)**: MiTV-AFMU1, Android 14/API 34, 3840×2160@50 Hz. UNIFIED **699** (`4.0.7-unified-699-media-session-bridge`, sha256 `cd2d3159…`, firmante `1935b440…`), OTT 1.7.6.1 (26110708), LiveOSD 8 (2.6), AURE 2 (1.1), RendererLab 5 (2.3). AURE desea el pin **689** → `BLOCKED_NEWER`: el device va por delante del pin. No se promovió, instaló ni cambió nada en el device. OTT está en `PlayerActivity` con MediaSession `active=false`, `ERROR(7) "Audio por Bluetooth desconectado"` y sin metadatos.
 
-## 9. No-objetivos
+## 9. La médula espinal de la calidad
+
+El libro **APE - Maestro integrado de calidad sintética** (43 hojas, sha256 `4892103a…`) es la fuente única de la capa de calidad. `server/LAB-Maestro-v9.4.2.json` es su proyección versionada y `master/profiles`/`master/align` la publican. Cambiar calidad = cambiar el libro → regenerar el JSON → pasar las pruebas de integridad (12 perfiles, 84 variantes con filtro y cadena, 60 celdas `NOT_VERIFIED`, 13 normas, 13 tiers de códec, 9 niveles premium, 7 decisiones, 7 puertas, sha256 del libro) → desplegar. Ningún otro artefacto puede declarar perfiles, etapas o normas por su cuenta.
+
+`master/align` devuelve en runtime la versión y procedencia del LAB, los conteos, el digest de settings, el mapa de slots del catálogo y la capacidad de códec de cada perfil contra la cascada del libro. Hoy: **documento alineado (12/84/60/13) y 12/12 perfiles cubiertos** por un tier de la cascada.
+
+## 10. No-objetivos
 
 Listas para OTT; cambiar la cuenta o el proveedor; proxy de segmentos; recodificar; filtros/shader sobre OTT; ADB. Que OTT consuma las URLs internas exige apuntar su cuenta al bridge: fase posterior con autorización aparte.

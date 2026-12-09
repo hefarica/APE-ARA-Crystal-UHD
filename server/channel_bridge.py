@@ -541,10 +541,14 @@ class Bridge:
             json.dumps(settings, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
         integrated = lab.get("integrated") or {}
+        capacity = [{"profile": profile.id, "track": profile.track,
+                     "fps": profile.fps, **cm.capacity_check(profile, lab)}
+                    for profile in self.profiles.values()]
         return {"schema": "ape.channel.bridge.profiles/1",
                 "count": len(settings),
                 "version": lab.get("version"),
                 "source": (lab.get("sources") or [{}])[-1],
+                "codec_capacity": capacity,
                 "variants_total": sum(len(p["stages"]) for p in settings),
                 "canvas_cells": sum(len(p["canvas"]) for p in settings),
                 "digest": digest, "idempotent": True,
@@ -558,6 +562,48 @@ class Bridge:
                     "decisions": integrated.get("decisions", []),
                     "gates": integrated.get("gates", [])},
                 "profiles": settings}
+
+    def alignment(self) -> dict:
+        """Runtime receipt: the active master, the catalog map and the codec capacity.
+
+        `document_aligned` checks the integrated master's counts; `codec_capacity`
+        compares each profile target with the master's cascade tiers and names any
+        gap instead of hiding it.
+        """
+        self.ensure_sync()
+        lab = cm.load_lab(self.lab_path)
+        slots = self.slots()
+        catalog = self.profile_catalog()
+        capacity, gaps = [], []
+        for profile in self.profiles.values():
+            check = cm.capacity_check(profile, lab)
+            row = {"profile": profile.id, "track": profile.track,
+                   "fps": profile.fps, **check}
+            capacity.append(row)
+            if not check["fits"]:
+                gaps.append(row)
+        counts = lab.get("counts") or {}
+        return {"schema": "ape.channel.bridge.align/1",
+                "at_unix": int(self.clock()),
+                "lab": {"version": lab.get("version"),
+                        "source": (lab.get("sources") or [{}])[-1],
+                        "counts": counts,
+                        "integrated": {k: len(v) for k, v in
+                                       (lab.get("integrated") or {}).items()},
+                        "profiles_digest": catalog["digest"]},
+                "catalog": {"channels": slots["channels"],
+                            "slots_digest": slots["digest"],
+                            "settings_digest": slots["settings_digest"],
+                            "assigned": slots["assigned"],
+                            "premium_channels": slots["premium_channels"]},
+                "codec_capacity": {"total": len(capacity),
+                                   "fits": len(capacity) - len(gaps),
+                                   "gaps": gaps},
+                "document_aligned": (counts.get("profiles") == 12
+                                     and counts.get("stage_variants") == 84
+                                     and counts.get("canvas_cells") == 60
+                                     and counts.get("norms") == 13),
+                "delivery": {"filters": "not_applied", "source": "native_ott"}}
 
     def fragment(self, token: str) -> str:
         if not self.key:
@@ -627,6 +673,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, bridge.slots())
             if parts == ["profiles"]:
                 return self.json(200, bridge.profile_catalog())
+            if parts == ["align"]:
+                return self.json(200, bridge.alignment())
             if len(parts) == 2 and parts[0] == "channel":
                 profile = query.get("p", [None])[0] or None
                 return self.json(200, bridge.channel_recipe(parts[1], profile))

@@ -90,7 +90,8 @@ class Variant:
     def as_obj(self) -> dict:
         return {"idx": self.idx, "width": self.width, "height": self.height,
                 "codec": self.codec, "bandwidth": self.bandwidth,
-                "fps": self.fps, "hdr": self.hdr}
+                "fps": self.fps, "hdr": self.hdr,
+                "codec_tier": codec_tier(self.codec)}
 
 
 @dataclass(frozen=True)
@@ -258,6 +259,58 @@ def resolve_profile(channel: Channel, measured_height: int | None = None) -> dic
             "premium": premium, "escalated": final != base,
             "measured_height": int(measured_height) if measured_height else None,
             "default": default}
+
+
+_CAPACITY = re.compile(r"(\d+)x(\d+)\s*@\s*([\d.]+)fps")
+
+
+def codec_cascade(lab: dict | None = None) -> list:
+    """Cascade rows of the integrated master with their capacity parsed."""
+    doc = lab if lab is not None else load_lab()
+    rows = ((doc.get("integrated") or {}).get("codec_cascade") or [])
+    out = []
+    for row in rows:
+        match = _CAPACITY.search(str(row.get("capacity") or ""))
+        if not match:
+            continue
+        out.append({"tier": int(row["tier"]), "level": float(row["level"]),
+                    "capacity": str(row["capacity"]).strip(),
+                    "width": int(match.group(1)), "height": int(match.group(2)),
+                    "fps": float(match.group(3))})
+    return out
+
+
+def codec_tier(codec: str, lab: dict | None = None) -> dict | None:
+    """HEVC level of a CODECS string -> cascade tier (the best capacity at that level)."""
+    match = re.search(r"\.L(\d{2,3})(?:\.|$)", codec or "")
+    if not match:
+        return None
+    level = int(match.group(1)) / 30.0
+    rows = [r for r in codec_cascade(lab) if abs(r["level"] - level) < 1e-6]
+    if not rows:
+        return None
+    best = sorted(rows, key=lambda r: (-(r["width"] * r["height"]), -r["fps"]))[0]
+    return {"tier": best["tier"], "level": best["level"], "capacity": best["capacity"]}
+
+
+def capacity_check(profile: Profile, lab: dict | None = None) -> dict:
+    """Does a cascade tier cover the profile's declared track and fps?
+
+    Reference check only: it compares the master's declared capacity against the
+    profile target, not a measured encoder. A gap is surfaced, never hidden.
+    """
+    required = f"{profile.width}x{profile.height}@{profile.fps}"
+    rows = [r for r in codec_cascade(lab)
+            if r["width"] >= profile.width and r["height"] >= profile.height
+            and r["fps"] >= profile.fps]
+    if not rows:
+        return {"fits": False, "tier": None, "level": None, "capacity": None,
+                "required": required,
+                "reason": f"no cascade tier covers {required}"}
+    best = sorted(rows, key=lambda r: (r["width"] * r["height"], r["fps"]))[0]
+    return {"fits": True, "tier": best["tier"], "level": best["level"],
+            "capacity": best["capacity"], "required": required,
+            "reason": f"tier {best['tier']} ({best['capacity']}) covers {required}"}
 
 
 def _quote_split(text: str) -> list:

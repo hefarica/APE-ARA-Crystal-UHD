@@ -17,6 +17,7 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - **Entrega nativa en OTT**: los stages LAB son referencia y **nunca** se declaran aplicados (`delivery.filters = not_applied`).
 - **Máxima calidad real**: mejor variante del manifiesto ≤ `min(track del perfil, cap del reproductor 2160)`; codec H265>AV1>H264; nunca upscale.
 - **Slot por canal**: cada canal sintonizado resuelve su propio perfil con la escalera real del envoltorio (8K/4K/FHD/HD/SD sobre `<nombre> <grupo>` con `\b`), un escalón arriba si casa token premium (DAZN/ESPN/SKY/HBO/UFC/NBA/F1/DISNEY/NETFLIX), y la **altura medida del manifiesto manda sobre el nombre**. Los `.5` son elección explícita. `master/slots` mapea los 26.525 canales con digest idempotente; `master/profiles` expone los 12 settings con sus 84 variantes y 60 celdas.
+- **Médula espinal de la calidad**: el libro `APE - Maestro integrado de calidad sintética` (sha256 `4892103a…`) es la SSOT. Cualquier cambio de perfiles, etapas, normas, cascada de códecs o niveles premium se hace en el libro → se regenera `server/LAB-Maestro-v9.4.2.json` → pasan las pruebas de integridad → se despliega. `master/align` debe devolver `document_aligned: true` y 12/12 perfiles cubiertos por la cascada.
 - **Entrega medida**: si el primer segmento de la cadena HLS responde 4xx y el endpoint TS del mismo canal responde 200 MPEG-TS, la entrega es `provider_ts` (altura `N/D`, sin veto por variante, fragmento sin `video-track`). Si tampoco hay TS → `ASSEMBLED_FAIL`. El TS se pide al proveedor desde la IP del reproductor; el bridge no proxya medios.
 - **Fail-closed**: sin manifiesto ni TS = `ASSEMBLED_FAIL`; sin variante real = `ASSEMBLED_FAIL`; sin medición = `N/D`. Prohibido el fallback silencioso.
 - **Sin credenciales** en respuestas, logs o tokens; solo el fragmento interno del reproductor lleva la URL del proveedor.
@@ -30,6 +31,7 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - `GET /ape/ott/master/channel/<id>` — receta + probe + `selection` (slot automático); `?p=` fija perfil. Sin host del proveedor.
 - `GET /ape/ott/master/matrix?ids=&profiles=` — por defecto 10 canales repartidos, un slot por canal.
 - `GET /ape/ott/master/token/<id>` — URL interna mono-canal con el slot; `?p=` fija perfil.
+- `GET /ape/ott/master/align` — recibo de alineación: LAB version/procedencia/conteos, digests, slots y capacidad de códec por perfil.
 - Todas con `Authorization: Bearer <token de lectura>`; `404` sin auth; `503` si el bridge está caído.
 
 ## 4. Verificación obligatoria
@@ -37,5 +39,6 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - `python tests/test-no-lists.py` — falla si aparece un emisor multi-canal fuera del catálogo interno o si el fragmento deja de ser mono-canal.
 - `python tests/test-channel-master.py tests/test-channel-bridge.py` — maestra y bridge, incluida la entrega `provider_ts` y el fail-closed cuando HLS y TS fallan.
 - `python tools/audit/verify-all.py` — auditoría completa.
+- `master/align` — `document_aligned: true`, `codec_capacity.fits: 12` y cero `gaps`; si falta, el libro y el despliegue no están alineados.
 - `bash -n vps/channel-bridge/install.sh vps/channel-bridge/rollback.sh`.
 - Un HTTP 200, un ACK `observed`, un HUD verde o una salida 4K **no** prueban presentación ni filtros aplicados.

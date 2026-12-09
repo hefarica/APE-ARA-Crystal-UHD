@@ -361,6 +361,41 @@ class Slots(unittest.TestCase):
         self.assertEqual(first, second)
 
 
+class CodecCascade(unittest.TestCase):
+    """The integrated master's cascade is the reference for codec capacity."""
+
+    def test_codec_level_maps_to_tier(self):
+        tier = cm.codec_tier("hvc1.2.4.L153.B0")
+        self.assertEqual(tier["level"], 5.1)
+        self.assertEqual(tier["tier"], 5)
+        self.assertIn("4096x2160 @ 60fps", tier["capacity"])
+        self.assertEqual(cm.codec_tier("hev1.2.4.L186.B0")["tier"], 1)
+        self.assertEqual(cm.codec_tier("hvc1.2.4.L120.B0")["tier"], 9)
+        self.assertIsNone(cm.codec_tier("avc1.640028"))
+        self.assertIsNone(cm.codec_tier(""))
+
+    def test_all_profiles_fit_the_cascade(self):
+        profiles = cm.profiles()
+        expected = {"P0": 3, "P0.5": 2, "P1": 5, "P1.5": 5, "P2": 6, "P2.5": 5,
+                    "P3": 7, "P3.5": 7, "P4": 11, "P4.5": 10, "P5": 12, "P5.5": 10}
+        for pid, tier in expected.items():
+            check = cm.capacity_check(profiles[pid])
+            self.assertTrue(check["fits"], pid)
+            self.assertEqual(check["tier"], tier, pid)
+
+    def test_capacity_uses_the_smallest_sufficient_tier(self):
+        # 854x480@60 has no 480p tier; the 1280x720@60 tier covers it.
+        check = cm.capacity_check(cm.profiles()["P5.5"])
+        self.assertTrue(check["fits"])
+        self.assertEqual(check["tier"], 10)
+        self.assertIn("1280x720 @ 60fps", check["capacity"])
+
+    def test_variant_carries_its_tier(self):
+        parsed = cm.parse_master(MASTER, BASE)
+        obj = cm.assemble(CHANNEL, cm.profiles()["P1"], parsed).as_obj()
+        self.assertEqual(obj["delivery"]["variant"]["codec_tier"]["tier"], 5)
+
+
 class Masking(unittest.TestCase):
     def test_mask_provider_url(self):
         masked = cm.mask_url("https://provider.example/live/USER/PASS/1090736.m3u8")
