@@ -54,6 +54,11 @@ Reglas:
   por IP. El puente medido es `/dev/shm/ape_dev_ip/<nombre>` = `IP:ts`; el cerebro acepta
   `--device-name` (y `--device-ip`) y, si no hay puente, declara `selection: freshest` en vez
   de fingir que la muestra es de ese device.
+  **No se ata por nombre legacy sin mapa medido** (decisión del capitán, 2026-12-09):
+  `firestick-cali` es una etiqueta histórica del productor y el device físico es MiTV-AFMU1;
+  sin correspondencia medida, el hecho queda `N/D` (`matched_by: null`) en vez de atribuir
+  el delta al device equivocado. Se activará cuando el productor escriba el id AURE o el
+  device reporte su nombre, y entonces `matched_by: device_name` con prueba.
 - **Unidades declaradas.** `meta.json` y `.reconciled` publican `at` en **milisegundos**
   (coincide con `mtimeMs`): se normaliza a segundos en `at` y el crudo queda en `at_raw`.
 - **SQLite bajo `ProtectSystem=strict` (medido).** Con `/` en solo lectura, `mode=ro`
@@ -68,7 +73,7 @@ Recibo medido el 2026-12-09 20:5x UTC (solo lectura, sin desplegar nada):
 
 | Dato | Valor |
 |---|---|
-| `resolve.php` desplegado | 8.728 B, `sha256 3369874f…` = `vps/production_mirror/resolve.php` (el APE 2.0 **sí** está desplegado; `docs/RESOLVE-APE.md` §7 dice «no desplegado» y el `31e13a03…` de 42.620 B ya no está) |
+| `resolve.php` desplegado | 8.728 B, `sha256 3369874f…` = `vps/production_mirror/resolve.php` (el APE 2.0 **sí** está desplegado; `docs/RESOLVE-APE.md` §7 se corrigió el mismo día con la medida y el `31e13a03…` de 42.620 B queda como copia de rollback) |
 | `ape-pulse-wrap.js` | 1.650 B, `sha256 dcee5d48…` |
 | `ape-jit` | release `20261209204158-7xky` (symlink) y, minutos después, `20261209210658-4jve`: 26.525 canales, `.reconciled` **alineado** (el JIT publica cada pocos minutos: por eso se mide, no se recuerda) |
 | `devstate` | `N/D` (`no_file_for_ip`): hay `ape_dev_ip/firestick-cali` → `181.63.176.21`, pero no `ape_devstate_181.63.176.21.json`; el device no está ruteando por `/omega/open` |
