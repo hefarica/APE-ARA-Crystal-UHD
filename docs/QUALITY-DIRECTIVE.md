@@ -2,13 +2,13 @@
 
 **Estado:** doctrina de ingeniería. Esta directiva integra el mapa de repos por dominio, la asignación de agentes, los límites, las licencias y el orden de ejecución en **un solo documento normativo**. No sustituye `AGENTS.md` (prohibición de listas y contrato de la maestra): lo complementa para todo lo que implique leer, portar o medir filtros, códecs, manifiestos y VPP.
 
-**Versión:** v1.2 — 2026-12-09. Changelog en §10. La v1.1 añade el protocolo recursivo sin bloqueo (§16) y la puerta óptica como condición de cierre; la v1.2 corrige la escalera D2 con la semántica medida de `video-filter` (A1).
+**Versión:** v1.3 — 2026-12-09. Changelog en §10. La v1.1 añade el protocolo recursivo sin bloqueo (§16) y la puerta óptica como condición de cierre; la v1.2 corrige D2 con la semántica de `video-filter` (A1); la v1.3 cierra D2 con el parser de OTT (A5) y anota D3 medido.
 
 ## 0. Propósito y dos preguntas abiertas
 
 Objetivo: pasar de “se ve mejor” a **capacidad demostrada** con evidencia reproducible. La primera fase responde, por código y sin la TV, dos preguntas:
 
-1. **¿OTT ejecuta `vlcopt.video-filter`?** ¿Es sintaxis libavfilter, cadena de filtros VLC, o una etiqueta que OTT ignora porque reproduce con ExoPlayer/Media3?
+1. **¿OTT ejecuta `vlcopt.video-filter`?** **Respondida (v1.3, A1+A5):** la cadena es libavfilter; OTT 1.7.6.1 la descarta en el parser (opción c). No se emite. Ver §16.2 D2.
 2. **¿El pipeline de OTT tolera la excepción?** Si el filtro no existe, ¿falla la reproducción, se ignora la etiqueta o se degrada?
 
 Ninguna de las dos se responde por fe: se responde leyendo el parser del reproductor y el de los repos de referencia.
@@ -112,6 +112,7 @@ Forks abandonados de `tv_grab_*`; firmware con blobs (gigas sin código legible)
 | v1.0 | 2026-12-09 | Mapa de 15 bloques, asignación A1–A8, licencias, prohibiciones y orden inicial (bloques 2 y 9). |
 | **v1.1** | **2026-12-09** | Añade §16 (protocolo recursivo sin bloqueo), topes de recursión por agente, certificación de la puerta óptica por A7, arranque de A5/A1 en paralelo y G4d en `GATES.md`. |
 | **v1.2** | **2026-12-09** | §16.2 D2 corregida con A1/t8: las cadenas `=` son grafo libavfilter (no VLC), VLC 3.0.21 solo acepta `video-filter` global y la opción por ítem se ignora en silencio; el motor de OTT (A5/t7) decide si la ruta de etiqueta está viva. |
+| **v1.3** | **2026-12-09** | A5/t7 cierra D2: OTT 1.7.6.1 ignora `#EXTVLCOPT:video-filter` en el parser (opción c); la ruta de etiqueta muere y no se emite. D3 medido: `catch` envuelve la llamada al resolver y degrada (5xx); un `Error` escapa a la red global; confirmación runtime en deuda. |
 
 ## §16 — Protocolo recursivo sin bloqueo
 
@@ -143,27 +144,38 @@ Cada dominio tiene su escalera escrita. Se baja de una en una, sin saltos.
 > ítem (tipo `MODULE_LIST` + `b_safe=false`): solo la opción **global** (CLI/args libVLC/vlcrc)
 > llega al vout. Dialectos distintos: FFmpeg `filtro=opt=val:filtro2`; VLC `filtro{opt=val}:filtro2`.
 > Un nombre desconocido en VLC solo registra `Failed to add filter` y **no** tumba el zap.
+>
+> Evidencia medida (A5/t7, APK 1.7.6.1, estática): OTT **descarta la directiva en el parser** —
+> lista blanca de 4 claves (`http-origin`, `http-referrer`, `http-user-agent`, `sub-file`);
+> el literal `video-filter` no existe en las 2.289 entradas del APK ni en los 4 DEX; libVLC
+> solo recibe UA y network-caching que OTT construye; Media3 ausente (ExoPlayer2 sin filtros);
+> `#KODIPROP` es otra lista cerrada. **La etiqueta es correo muerto: no se emite.**
 
 | Peldaño | Sonda | Si falla |
 |---|---|---|
-| 1. ¿Qué motor usa OTT y qué hace con la etiqueta? | parser estático de OTT 1.7.6.1 (A5/t7): libVLC vs Media3/ExoPlayer; aplica, mapea o descarta `#EXTVLCOPT` | Si no es libVLC, 2–4 no aplican: pasar a 5 y registrarlo |
-| 2. ¿La opción llega al vout? | VLC 3.0.21: por ítem **no**; solo global. Comprobar si OTT pasa la opción global (args libVLC/vlcrc), no `#EXTVLCOPT` | Bajar |
-| 3. ¿La cadena es del dialecto del motor? | A1: `=` ⇒ libavfilter; VLC exige `nombre{opt=val}`. Traducir a módulos reales del build (VLC: `hqdn3d`, `deinterlace`, `postproc`; FFmpeg: `nlmeans`, `hqdn3d`, `bwdif`) | Bajar |
-| 4. ¿La cadena se reduce a lo que el build sí tiene? | recortar módulo a módulo; VLC no tiene `nlmeans`/`bwdif`; `postproc` es GPL (`libpostproc`) | Bajar |
-| 5. Reproductor propio como externo | Media3 + `setVideoEffects` con el mismo efecto | Bajar |
-| 6. Overlay + shader sobre captura | MediaProjection + `setTrustedOverlay` | Bajar |
-| 7. Nativo + VPP | `hold_native` con la cadena en el maestro | Fin: deuda declarada |
+| 1. ¿Qué motor usa OTT y qué hace con la etiqueta? | **MEDIDO (A5/t7)**: OTT 1.7.6.1 descarta `#EXTVLCOPT:video-filter` en el parser (opción c); ni libVLC ni Media3/ExoPlayer lo reciben | Ruta muerta: no emitir `video-filter`; pasar a 7 (VPP) o a reproductor propio en ruta OMEGA |
+| 2. ¿La opción llega al vout? | Solo si un motor libVLC la honrara (hoy refutado para OTT). VLC 3.0.21: por ítem **no**; solo global (args libVLC/vlcrc) | Bajar |
+| 3. ¿La cadena es del dialecto del motor? | A1: `=` ⇒ libavfilter; VLC exige `nombre{opt=val}`. Solo aplica si el motor es libVLC (OTT no) | Bajar |
+| 4. ¿La cadena se reduce a lo que el build sí tiene? | recortar módulo a módulo; VLC no tiene `nlmeans`/`bwdif`; `postproc` es GPL (`libpostproc`). Solo si 2–3 aplican | Bajar |
+| 5. Reproductor propio (solo ruta OMEGA; no sustituye a OTT) | Media3 + `setVideoEffects` con el mismo efecto | Bajar |
+| 6. Overlay + shader (solo ruta propia; **prohibido** filtrar píxeles de OTT sin poseer el surface) | MediaProjection + `setTrustedOverlay` | Bajar |
+| 7. Nativo + VPP | `hold_native` con la cadena en el maestro; fase 2, `APE_BRAIN_VPP_WRITE` default 0 | Fin: deuda declarada |
 
 **Regla de dialecto:** nunca emitir `filtro=opt=val` esperando VLC ni `filtro{opt=val}` esperando
 FFmpeg; son gramáticas distintas. Un peldaño no se declara aplicado sin puerta óptica (§16.5).
+
+**Regla de médula:** ningún resolver, lista o módulo emite `#EXTVLCOPT:video-filter` para OTT;
+es correo muerto. El LAB v9.5.0 (`lab/LAB_Maestro_APE_ARA_Crystal_UHD_v9.5.0_OMEGA_CRYSTAL_UPSCALE.json`)
+guarda cadenas `vlcopt.video-filter` como plantilla de referencia de dialecto, no como entrega;
+el maestro 9.4.2 no las incluye.
 
 **D3 · Semántica de fallo del bus**
 
 | Peldaño | Sonda |
 |---|---|
-| 1. Traza ascendente de `o53.e` | ¿hay `.catch`, `CoroutineExceptionHandler`, `Handler`? |
-| 2. Si propaga: ¿degrada o mata el zap? | zap con 500 forzado |
-| 3. Blindaje en el resolver | el resolver **nunca** falla: 200 con la URL original |
+| 1. Traza ascendente de `o53.e` | **MEDIDO (A5/t7)**: `Ldf;->invoke` envuelve la llamada al resolver en `try` con `catch java/lang/Exception` que construye resultado y retorna (0 `throw`); `CoroutineExceptionHandler` ausente; 3 `setDefaultUncaughtExceptionHandler` |
+| 2. Si propaga: ¿degrada o mata el zap? | **Predicción estática**: 5xx ⇒ degrada; un `Error` (no `Exception`) escapa a la red global. Confirmación runtime: deuda `D3-OPT-2` |
+| 3. Blindaje en el resolver | el resolver **nunca** falla: 200 con la URL original (regla aunque exista el catch) |
 | 4. Si aun así mata: perfil en `codec` en lugar de en URL | probar |
 
 **D5 · Actuador**
