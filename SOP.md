@@ -177,3 +177,7 @@ Registrar una ficha por ventana SCOT, con tres ventanas de 10 s para el control 
 ## Ciclo 01 — Integridad de observación (08-dic-2026)
 
 Consultar el [registro y matriz del ciclo 01](docs/APE-Ciclo-01.md) y el [recibo 694](devices/unified-690/observation-guard-694-receipt.json). Base d0eea147 verificada, 692 instalada exacta. SCOT alterna 2/3 y presentación nativa ~25 FPS, pero MediaSession inactiva, reserva desconocida y sin vínculo de fuente/actuador visual. Se detectó carrera de respuesta antigua en ARA. Se construyó 694 aislada con guard de generación/epoch/estado/seq/TTL: 31 pruebas Release aprobadas (7 nuevas, 9 OSD), firma y permisos iguales. 694 no instalada ni publicada; 695 recuperación de 692 preparada solo en fuente, no compilada. No promover hasta recuperación y puertas P0. No se alteró el runtime ni se certificaron las 13 señales o los 60 objetivos.
+
+## Ciclo 02 - recuperacion y trazabilidad del LAB
+
+Consultar [registro del ciclo 02](docs/APE-Ciclo-02.md) y [matriz de las 60 celdas](docs/LAB-Celdas-Trazabilidad.json). 695 compilada y firmada desde 692 (24 pruebas); rollback fisico pendiente. 694 sin reinstalar. Correccion candidata de ARA rechaza ACK applied sin actuacion autorizada; 5 pruebas HTTP y auditoria 30/30 modulos, 239 aprobadas y 6 omitidas. No promocionar sin recibo AURE vigente y prueba funcional; no interrumpir OTT activo. Matriz de celdas no certifica aplicacion. Maestro y runtime visual intactos.

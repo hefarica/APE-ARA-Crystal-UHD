@@ -33,6 +33,7 @@ jobs:
           PYTHONPATH=server python tests/test-crystal-runtime-mandate.py
           PYTHONPATH=server python tests/test-normativa-operativa.py
           python tests/test-intervention-evidence.py
+          python tests/test-ara-live-http.py
           bash -n install/install-linux.sh
           python -m py_compile 'devices/unified-689/Update Unified 689 Grain X.py' 'devices/unified-689/Update Live Capacity.py'
           python -m json.tool 'devices/unified-689/Build evidence.json' > /dev/null

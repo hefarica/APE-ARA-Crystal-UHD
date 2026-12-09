@@ -81,6 +81,7 @@ class Feedback:
   if old and o.get('fixture',False)!=old['fixture']:raise ValueError('Fixture scope changed')
   if ack:
    if not old or old['issued'].get(ack['seq'])!=ack['action']:raise ValueError('Unknown directive')
+   if o.get('fixture') is not True and ack['result']=='applied':raise ValueError('Companion observation cannot acknowledge application')
    if ack['seq'] not in old['acked'] or old['acked'][ack['seq']]!=ack['result']:
     self.counts['acks_'+ack['result']]+=1
     old['acked'][ack['seq']]=ack['result']

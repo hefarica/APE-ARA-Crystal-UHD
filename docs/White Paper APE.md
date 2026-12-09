@@ -562,3 +562,7 @@ Código de salida 0 significa STRUCTURE_CONSISTENT, 2 significa NOT_VERIFIED. No
 ## 14. Ciclo 01: guard de observación, preservación y retorno
 
 [Registro completo, matriz, rutas y Mermaid](APE-Ciclo-01.md). 694 es una candidata de integridad observacional, no un actuador. Se verifica vigencia desde inicio de observación y se rechaza la respuesta anterior ante cambio de generación/epoch/estado o seq. No modificar el reproductor ni publicar 694 hasta validar recuperación 695 y efectuar el piloto autorizado. 692 permanece instalada. No se acredita nuevo VPS, OTA o actuación visual.
+
+## Ciclo 02 - recuperacion y trazabilidad del LAB
+
+Consultar [registro del ciclo 02](APE-Ciclo-02.md) y [matriz de las 60 celdas](LAB-Celdas-Trazabilidad.json). 695 compilada y firmada desde 692 (24 pruebas); rollback fisico pendiente. 694 sin reinstalar. Correccion candidata de ARA rechaza ACK applied sin actuacion autorizada; 5 pruebas HTTP y auditoria 30/30 modulos, 239 aprobadas y 6 omitidas. No promocionar sin recibo AURE vigente y prueba funcional; no interrumpir OTT activo. Matriz de celdas no certifica aplicacion. Maestro y runtime visual intactos.
