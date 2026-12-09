@@ -1,6 +1,6 @@
 # APE Unified 700 — médula de calidad + directiva app-level del cerebro
 
-Candidato **no instalado y no publicado**. `versionCode 700`,
+Candidato **instalado (inerte) y no publicado**. `versionCode 700`,
 `versionName 4.0.8-unified-700-quality-spine`, firmado con la identidad **debug
 pineada** `1935b440…` (la misma que usan los 69x), `release` no debuggable.
 
@@ -16,6 +16,27 @@ Este directorio contiene **solo** el delta de la 700 y su receta reproducible:
 | `prepare-quality-spine.py` | Copia un árbol 699 exacto, verifica que lo es, aplica el delta y emite `quality-spine-source-receipt.json` (sha256 por fichero). |
 | `verify-700.py` | Mide el APK construido (sha256, versión, firma, asset, ausencia de fuentes) y escribe `build-evidence.json`. |
 | `COMPONENT-AUDIT.md` | Auditoría de los componentes del 699: qué se reutiliza, qué se extiende y qué no se toca, con la razón. |
+
+## Estado medido (2026-12-09 22:10 UTC / 17:10 America/Bogota)
+
+- **Instalado: sí.** In-place 699→700 el 2026-12-09 17:09:07 America/Bogota, sin
+  desinstalar ni borrar datos. Bytes medidos en el dispositivo: `base.apk`
+  sha256 `c1702e8c2d8c52e4563fbf771d51e970eacc63c6dee476e235353d7d1edf361d`
+  (68.565.242 B) == el artefacto medido por `verify-700.py`. Recibo:
+  `work/verify-t4/captain-install-700.json` (y `captain-install-receipt.json`).
+- **Operativo: NO.** El punto de arranque de la médula (`AgentService`) no está
+  declarado en el `AndroidManifest.xml` del APK: el dispositivo solo ejecuta
+  `OttListener`/`OttCompanionMonitor`; no arranca `BrainClient` ni
+  `PlaybackGuardRunner` y no consulta `GET /ape/ott/brain/advice` (T5-B1, medido
+  con `dumpsys`/`logcat`: 0 líneas `ApeAgentService`/`ApeQualityMaster`/
+  `ApeBrainClient` desde la instalación). Instalación **inerte**: no escribe
+  settings de sistema ni toca `policy_deltas`.
+- **No publicado / no promovido a stable:** el pin AURE sigue en 689.
+- **701 pendiente (activación de la médula):** declarar `AgentService` en el
+  manifiesto (o arrancar la médula desde un componente vivo), reconstruir el 701,
+  re-medir con `verify-700.py`, reinstalar con autorización explícita del operador
+  y aportar recibo de dispositivo (logs `ApeQualityMaster`/`ApeBrainClient` +
+  `200` de `/ape/ott/brain/advice`).
 
 ## Qué hace la 700 (y qué no)
 
@@ -52,7 +73,10 @@ tiene. El asset lo dice (`levers.mapping[].wired = live|declared`) y hay test.
 - No escribe `settings put global|system|secure`: las claves de sistema
   Android/PQ (`pq_*`, `ai_*`, `aipq_*`, `aisr_*`, `com.amazon.tv.*`,
   `match_content_frame_rate`, `hdr_conversion_mode`) hacen **rechazar el recibo
-  entero**; una clave desconocida se ignora y se declara (contrato §4.4).
+  entero**. El `digest` cubre `settings` completo y se recalcula con el catálogo
+  cerrado: una clave que la app no conoce nunca se mapea al sistema; si el emisor
+  la incluyó en el digest, el recibo se **rechaza entero** (fail-closed,
+  `REFUSED_digest`); si no entró, se ignora y se declara (contrato §4.4).
 - No duplica el bus SSE (`FeedForwardClient`) ni el contrato `/sync` (`SyncLoop`):
   son los únicos canales existentes y quedan intactos.
 - No zapea, no reinicia el reproductor: el guard **declara** y deja recibo;
@@ -60,7 +84,8 @@ tiene. El asset lo dice (`levers.mapping[].wired = live|declared`) y hay test.
 - No entrega filtros por etiqueta de OTT: `delivery.filters = not_applied` y
   `video_filter_emitted = false` (directiva v1.3; el parser de OTT ignora
   `#EXTVLCOPT:video-filter`, medido A5/t7 el 2026-12-09).
-- No instala, no publica y no promueve a stable.
+- El build **no instala ni publica por sí mismo**: la instalación del 700 fue una
+  acción autorizada del operador (ver «Estado medido»). No se promueve a stable.
 
 ## Receta reproducible
 
@@ -107,11 +132,16 @@ componentes (7 activities, 5 services, 3 providers) que el 699.
    **no** zapear; declarar `N/D` con el motivo.
 3. `dedupe.key` igual al último aplicado y estado local sin cambios ⇒ no
    reaplicar; sí renovar frescura.
-4. Sin asset válido no hay médula: todo queda `N/D` (no se inventan valores).
+4. Una clave de `settings` fuera del catálogo cerrado nunca se mapea al sistema;
+   si entró en el digest device-bound, invalida el recibo entero (fail-closed); si
+   no entró, se ignora y se declara (contrato §4.4).
+5. Sin asset válido no hay médula: todo queda `N/D` (no se inventan valores).
 
 ## Evidencia
 
 - `quality-spine-source-receipt.json` — source 699, delta aplicado, sha256.
 - `build-evidence.json` — APK sha256/bytes, versión, firma, asset dentro del APK,
-  pruebas ejecutadas, toolchain, y `installed/published/promoted_to_stable: false`.
+  pruebas ejecutadas, toolchain; `installed/published/promoted_to_stable: false`
+  es el hecho **de build** (la instalación posterior del operador está en
+  `work/verify-t4/captain-install-700.json` y se mide en «Estado medido»).
 - `devices/unified-700/COMPONENT-AUDIT.md` — reutilización medida del 699.
