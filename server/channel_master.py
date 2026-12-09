@@ -313,14 +313,68 @@ def select_variant(variants, profile: Profile, player: str = "ott") -> Variant |
                                              -v.bandwidth, v.idx))[0]
 
 
+def status_ok(status) -> bool:
+    return isinstance(status, int) and 200 <= status < 300
+
+
 def assemble(channel: Channel, profile: Profile, parsed: Parsed, *,
              player: str = "ott", headers: dict | None = None,
-             buffer: dict | None = None, internal_url: str | None = None) -> Recipe:
-    """Assemble the delivery recipe with honest gates. No invented values."""
+             buffer: dict | None = None, internal_url: str | None = None,
+             media_status: int | None = None,
+             ts_status: int | None = None,
+             ts_native: bool = False) -> Recipe:
+    """Assemble the delivery recipe with honest gates. No invented values.
+
+    `media_status` is the measured first-segment status of the HLS media chain and
+    `ts_status` the measured status of the provider single-TS endpoint. When the
+    HLS chain is not playable and the TS endpoint answers, delivery is the native
+    TS stream: height is unknown and never invented, and no per-variant veto is
+    claimed for a stream whose geometry was not measured.
+    """
     cap = PLAYER_CAP.get(player, PLAYER_CAP["ott"])
     headers = dict(headers or {})
     buffer = dict(buffer or {})
     gates = []
+    media_bad = media_status is not None and not status_ok(media_status)
+    ts_ok = status_ok(ts_status)
+    if ts_native or (media_bad and ts_ok):
+        if parsed.variants:
+            manifest = Gate("manifest", "PASS", f"{len(parsed.variants)} variants")
+        elif parsed.segments:
+            manifest = Gate("manifest", "PASS", f"media playlist, {parsed.segments} segments")
+        else:
+            manifest = Gate("manifest", "N/D", "manifest not used; source is TS")
+        gates.extend([
+            manifest,
+            Gate("hls", "FAIL" if media_bad else "N/D",
+                 f"segment HTTP {media_status}" if media_bad
+                 else "not used; source is TS"),
+            Gate("ts", "PASS", f"provider TS HTTP {ts_status}"),
+            Gate("track", "N/D", f"declared {profile.track}; TS geometry not measured"),
+            Gate("height", "N/D", "single TS stream; variant height unknown"),
+            Gate("filters", "PASS", "not applied: delivery is native; LAB stages are reference only"),
+            Gate("headers", "PASS" if headers else "N/D",
+                 "headers attached" if headers else "no headers provided"),
+            Gate("buffer", "PASS" if buffer else "N/D",
+                 "buffer policy attached" if buffer else "no buffer provided"),
+        ])
+        return Recipe(channel, profile, "provider_ts", None, profile.track, "",
+                      None, cap, headers, buffer, internal_url, gates, "ASSEMBLED")
+    if media_bad:
+        if parsed.variants:
+            manifest = Gate("manifest", "PASS", f"{len(parsed.variants)} variants")
+        elif parsed.segments:
+            manifest = Gate("manifest", "PASS", f"media playlist, {parsed.segments} segments")
+        else:
+            manifest = Gate("manifest", "N/D", "manifest unavailable")
+        gates.extend([
+            manifest,
+            Gate("segment", "FAIL", f"segment HTTP {media_status}"),
+            Gate("ts", "N/D" if ts_status is None else "FAIL",
+                 "no TS probe" if ts_status is None else f"provider TS HTTP {ts_status}"),
+        ])
+        return Recipe(channel, profile, "none", None, profile.track, veto(profile.track),
+                      None, cap, headers, buffer, internal_url, gates, "ASSEMBLED_FAIL")
     if not parsed.variants and parsed.segments == 0:
         gates.append(Gate("manifest", "FAIL", "empty or unparsable playlist"))
         return Recipe(channel, profile, "none", None, profile.track,
@@ -355,14 +409,21 @@ def assemble(channel: Channel, profile: Profile, parsed: Parsed, *,
 
 
 def fragment(recipe: Recipe, url: str, *, header: bool = True) -> str:
-    """Single-channel fragment. One #EXTINF, never a multi-channel list."""
+    """Single-channel fragment. One #EXTINF, never a multi-channel list.
+
+    A native TS delivery declares no track attributes: its geometry was not
+    measured, so claiming a track (or a veto list) would be an invention.
+    """
     lines = []
     if header:
         lines.append("#EXTM3U")
-    attrs = f'video-track="{recipe.track}"'
-    if recipe.veto:
-        attrs += f' bl-video-track="{recipe.veto}"'
-    lines.append(f"#EXTINF:-1 {attrs},{recipe.channel.name}")
+    if recipe.source == "provider_ts":
+        lines.append(f"#EXTINF:-1,{recipe.channel.name}")
+    else:
+        attrs = f'video-track="{recipe.track}"'
+        if recipe.veto:
+            attrs += f' bl-video-track="{recipe.veto}"'
+        lines.append(f"#EXTINF:-1 {attrs},{recipe.channel.name}")
     if recipe.headers:
         lines.append("#EXTHTTP:" + json.dumps(recipe.headers, separators=(",", ":")))
     lines.append(url)

@@ -193,6 +193,45 @@ class RecipeContract(unittest.TestCase):
         self.assertIsNone(obj["delivery"]["delivery_height"])
         self.assertEqual([g["status"] for g in obj["gates"] if g["id"] == "variant"], ["N/D"])
 
+    def test_dead_media_chain_delivers_provider_ts(self):
+        profile = cm.profiles()["P3"]
+        recipe = cm.assemble(CHANNEL, profile, cm.parse_master(MEDIA, BASE),
+                             headers={"User-Agent": "OTT"},
+                             media_status=403, ts_status=200)
+        obj = recipe.as_obj()
+        self.assertEqual(recipe.source, "provider_ts")
+        self.assertEqual(obj["status"], "ASSEMBLED")
+        self.assertIsNone(obj["delivery"]["variant"])
+        self.assertIsNone(obj["delivery"]["delivery_height"])
+        self.assertEqual(obj["delivery"]["bl_video_track"], "")
+        gates = {g["id"]: g["status"] for g in obj["gates"]}
+        self.assertEqual(gates["hls"], "FAIL")
+        self.assertEqual(gates["ts"], "PASS")
+        self.assertEqual(gates["height"], "N/D")
+        text = cm.fragment(recipe, "https://provider.example/live/u/p/2002.ts")
+        self.assertEqual(text.count("#EXTINF"), 1)
+        self.assertNotIn("video-track", text)
+        self.assertNotIn("bl-video-track", text)
+        self.assertIn("https://provider.example/live/u/p/2002.ts", text)
+
+    def test_ts_native_recipe(self):
+        profile = cm.profiles()["P3"]
+        recipe = cm.assemble(CHANNEL, profile, cm.parse_master(""),
+                             ts_native=True, ts_status=200)
+        self.assertEqual(recipe.source, "provider_ts")
+        self.assertEqual(recipe.status, "ASSEMBLED")
+        self.assertIsNone(recipe.delivery_height)
+
+    def test_dead_media_and_dead_ts_fail_closed(self):
+        recipe = cm.assemble(CHANNEL, cm.profiles()["P3"],
+                             cm.parse_master(MEDIA, BASE),
+                             media_status=403, ts_status=403)
+        self.assertEqual(recipe.status, "ASSEMBLED_FAIL")
+        self.assertEqual(recipe.source, "none")
+        gates = {g["id"]: g["status"] for g in recipe.as_obj()["gates"]}
+        self.assertEqual(gates["segment"], "FAIL")
+        self.assertEqual(gates["ts"], "FAIL")
+
 
 class Fragments(unittest.TestCase):
     def setUp(self):

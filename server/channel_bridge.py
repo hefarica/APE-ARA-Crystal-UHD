@@ -48,6 +48,7 @@ SYNC_TTL = 300
 FLOOR = 100
 PROBE_TIMEOUT = 2.0
 SEGMENT_TIMEOUT = 1.5
+TS_TIMEOUT = 1.5
 ASSEMBLY_TTL = 300
 MAX_MANIFEST = 524288
 
@@ -99,12 +100,42 @@ def _http_segment(url: str, timeout: float) -> int:
         return 0
 
 
+def _ts_url(url: str) -> str | None:
+    """The provider single-TS endpoint next to a `.m3u8` URL (None otherwise)."""
+    parts = urlsplit(url)
+    path = parts.path.lower()
+    if path.endswith(".ts"):
+        return url
+    if path.endswith(".m3u8"):
+        return urllib.parse.urlunsplit((parts.scheme, parts.netloc,
+                                        parts.path[:-5] + ".ts", parts.query, ""))
+    return None
+
+
+def _is_ts(url: str) -> bool:
+    return urlsplit(url).path.lower().endswith(".ts")
+
+
+def _http_ts(url: str, timeout: float) -> int:
+    """Probe the single-TS endpoint: status only when the payload is MPEG-TS."""
+    request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*",
+                                                   "Range": "bytes=0-1023"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read(2048)
+            return response.status if body[:1] == b"\x47" else 0
+    except urllib.error.HTTPError as exc:
+        return exc.code
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return 0
+
+
 class Bridge:
     def __init__(self, registry: Path = DEFAULT_REGISTRY, lab: Path = DEFAULT_LAB,
                  master: Path = DEFAULT_MASTER, key_file: Path = DEFAULT_KEY,
                  local_file: Path = DEFAULT_LOCAL, *,
                  fetch_account=None, fetch_manifest=None, fetch_segment=None,
-                 clock=time.time, floor: int = FLOOR):
+                 fetch_ts=None, clock=time.time, floor: int = FLOOR):
         self.registry_path = Path(registry)
         self.lab_path = Path(lab)
         self.master_path = Path(master)
@@ -113,6 +144,7 @@ class Bridge:
         self.fetch_account = fetch_account or xc.fetch_account
         self.fetch_manifest = fetch_manifest or _http_get
         self.fetch_segment = fetch_segment or _http_segment
+        self.fetch_ts = fetch_ts or _http_ts
         self.clock = clock
         self.floor = floor
         self.profiles = cm.profiles(lab)
@@ -233,23 +265,46 @@ class Bridge:
         base = f"{parts.scheme}://{parts.netloc}" if parts.scheme else ""
         return {"User-Agent": UA, "Referer": base + "/", "Origin": base}
 
+    def _dead_probe(self, started: float, status: int, reason: str,
+                    url: str, segments: bool) -> dict:
+        """Manifest unreadable: record it and probe the TS endpoint when enabled."""
+        probe = {"at_unix": int(self.clock()), "manifest_status": status,
+                 "ttfb_ms": round((time.perf_counter() - started) * 1000, 1),
+                 "variants": 0, "media_only": False, "segments": 0,
+                 "segment_status": None, "variant_manifest_status": None,
+                 "ts_status": None, "error": reason}
+        ts_url = _ts_url(url)
+        if segments and ts_url:
+            probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
+        return probe
+
     def _probe(self, url: str, profile: cm.Profile, *, segments: bool = True) -> tuple:
         started = time.perf_counter()
+        ts_url = _ts_url(url)
+        if _is_ts(url):
+            probe = self._dead_probe(started, 0, "source is TS", url, segments)
+            probe["error"] = None if cm.status_ok(probe["ts_status"]) else "ts unreachable"
+            return cm.parse_master(""), probe
         status, text = 0, ""
         try:
             status, text = self.fetch_manifest(url, PROBE_TIMEOUT)
         except BridgeError as exc:
-            return cm.parse_master(""), {"manifest_status": exc.status, "error": exc.reason}
+            return cm.parse_master(""), self._dead_probe(started, exc.status, exc.reason,
+                                                         url, segments)
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            return cm.parse_master(""), {"manifest_status": 0, "error": type(exc).__name__}
+            return cm.parse_master(""), self._dead_probe(started, 0, type(exc).__name__,
+                                                         url, segments)
         ttfb_ms = round((time.perf_counter() - started) * 1000, 1)
         parsed = cm.parse_master(text, url)
         probe = {"at_unix": int(self.clock()), "manifest_status": status,
                  "ttfb_ms": ttfb_ms, "variants": len(parsed.variants),
                  "media_only": parsed.media_only, "segments": parsed.segments,
-                 "segment_status": None, "variant_manifest_status": None, "error": None}
+                 "segment_status": None, "variant_manifest_status": None,
+                 "ts_status": None, "error": None}
         if status != 200 or not text:
             probe["error"] = f"manifest HTTP {status}"
+            if segments and ts_url:
+                probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
             return parsed, probe
         if not segments:
             return parsed, probe
@@ -265,11 +320,16 @@ class Bridge:
                 probe["variant_manifest_status"] = vstatus
             except (BridgeError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
                 probe["error"] = f"variant manifest: {type(exc).__name__}"
+                if ts_url:
+                    probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
                 return parsed, probe
         segment = _first_segment(media_text)
         if segment:
             probe["segment_status"] = self.fetch_segment(urljoin(media_url, segment),
                                                          SEGMENT_TIMEOUT)
+        if ts_url and probe["segment_status"] is not None \
+                and not cm.status_ok(probe["segment_status"]):
+            probe["ts_status"] = self.fetch_ts(ts_url, TS_TIMEOUT)
         return parsed, probe
 
     def _recipe(self, tvg_id: str, profile_id: str, *, segments: bool) -> tuple:
@@ -280,12 +340,19 @@ class Bridge:
         parsed, probe = self._probe(row["url"], profile, segments=segments)
         buffer = dict(self.buffers.get(profile_id) or {})
         recipe = cm.assemble(row["channel"], profile, parsed,
-                             headers=self._headers(row["url"]), buffer=buffer)
-        probe_gate = cm.Gate("probe", "PASS" if probe.get("manifest_status") == 200 else "N/D",
+                             headers=self._headers(row["url"]), buffer=buffer,
+                             media_status=probe.get("segment_status"),
+                             ts_status=probe.get("ts_status"),
+                             ts_native=_is_ts(row["url"]))
+        probe_gate = cm.Gate("probe", "PASS" if cm.status_ok(probe.get("manifest_status")) else "N/D",
                              f"manifest HTTP {probe.get('manifest_status')} "
                              f"ttfb {probe.get('ttfb_ms')}ms")
         recipe.gates.append(probe_gate)
-        return recipe, row["url"], probe
+        if recipe.source == "provider_ts":
+            stream_url = _ts_url(row["url"]) or row["url"]
+        else:
+            stream_url = recipe.variant.uri if recipe.variant else row["url"]
+        return recipe, stream_url, probe
 
     def channel_recipe(self, tvg_id: str, profile_id: str) -> dict:
         recipe, source_url, probe = self._recipe(tvg_id, profile_id, segments=True)
@@ -294,7 +361,7 @@ class Bridge:
         # The player-facing fragment (internal token URL) keeps the full headers.
         obj["headers"] = {"User-Agent": recipe.headers.get("User-Agent")}
         obj["probe"] = probe
-        obj["source"] = "provider_live" if recipe.variant is None else "provider_master"
+        obj["source"] = recipe.source
         return obj
 
     def matrix(self, ids: list, profile_ids: list) -> dict:
@@ -309,8 +376,14 @@ class Bridge:
             if row is None:
                 rows.append({"channel": tvg_id, "cells": {}, "error": "channel unknown"})
                 continue
-            parsed, probe = self._probe(row["url"], self.profiles[profile_ids[0]],
-                                        segments=False)
+            first = self.profiles.get(profile_ids[0])
+            if first is None:
+                parsed, probe = cm.parse_master(""), {"ttfb_ms": None,
+                                                      "manifest_status": None,
+                                                      "segment_status": None,
+                                                      "ts_status": None}
+            else:
+                parsed, probe = self._probe(row["url"], first, segments=True)
             cells = {}
             for profile_id in profile_ids[:12]:
                 profile = self.profiles.get(profile_id)
@@ -319,13 +392,19 @@ class Bridge:
                     continue
                 recipe = cm.assemble(row["channel"], profile, parsed,
                                      headers=self._headers(row["url"]),
-                                     buffer=dict(self.buffers.get(profile_id) or {}))
+                                     buffer=dict(self.buffers.get(profile_id) or {}),
+                                     media_status=probe.get("segment_status"),
+                                     ts_status=probe.get("ts_status"),
+                                     ts_native=_is_ts(row["url"]))
                 obj = recipe.as_obj()
                 cells[profile_id] = {"status": obj["status"],
+                                     "source": obj["delivery"]["source"],
                                      "delivery_height": obj["delivery"]["delivery_height"],
                                      "variant": obj["delivery"]["variant"],
                                      "ttfb_ms": probe.get("ttfb_ms"),
-                                     "manifest_status": probe.get("manifest_status")}
+                                     "manifest_status": probe.get("manifest_status"),
+                                     "segment_status": probe.get("segment_status"),
+                                     "ts_status": probe.get("ts_status")}
             rows.append({"channel": tvg_id, "cells": cells})
         return {"schema": "ape.channel.bridge.matrix/1", "rows": rows}
 
@@ -357,7 +436,7 @@ class Bridge:
         if cached and cached[2] > now:
             recipe, source_url = cached[0], cached[1]
         else:
-            recipe, source_url, _ = self._recipe(tvg_id, payload["p"], segments=False)
+            recipe, source_url, _ = self._recipe(tvg_id, payload["p"], segments=True)
             self.assemblies[(tvg_id, payload["p"])] = (recipe, source_url, now + ASSEMBLY_TTL)
         if recipe.status != "ASSEMBLED":
             raise BridgeError(503, "assembly failed")

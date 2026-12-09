@@ -64,6 +64,8 @@ class FakeSource:
     def __init__(self):
         self.entries = [entry("principal", 1001, "COL┃ TELE CARIBE FHD"),
                         entry("principal", 2002, "APE LAB MEDIA")]
+        self.segment_status = 200
+        self.ts_status = 0
 
     def fetch_account(self, account):
         return list(self.entries)
@@ -78,7 +80,10 @@ class FakeSource:
         return 404, ""
 
     def segment(self, url, timeout):
-        return 200 if url.endswith("seg0.ts") else 403
+        return self.segment_status if url.endswith("seg0.ts") else 403
+
+    def ts(self, url, timeout):
+        return self.ts_status
 
 
 class BridgeCase(unittest.TestCase):
@@ -105,6 +110,7 @@ class BridgeCase(unittest.TestCase):
                          fetch_account=self.source.fetch_account,
                          fetch_manifest=self.source.manifest,
                          fetch_segment=self.source.segment,
+                         fetch_ts=self.source.ts,
                          clock=self.clock, floor=floor)
 
 
@@ -197,6 +203,63 @@ class Recipes(BridgeCase):
         self.assertEqual(cells["P1"]["delivery_height"], 2160)
         self.assertEqual(cells["P3"]["delivery_height"], 1080)
         self.assertEqual(cells["P5"]["status"], "ASSEMBLED_FAIL")
+
+
+class TsFallback(BridgeCase):
+    """HLS media chain measured as unreachable; provider TS measured as reachable."""
+
+    def test_media_chain_unreachable_delivers_ts(self):
+        self.source.segment_status = 403
+        self.source.ts_status = 200
+        bridge = self.bridge()
+        obj = bridge.channel_recipe("principal-2002", "P3")
+        self.assertEqual(obj["status"], "ASSEMBLED")
+        self.assertEqual(obj["delivery"]["source"], "provider_ts")
+        self.assertIsNone(obj["delivery"]["variant"])
+        self.assertIsNone(obj["delivery"]["delivery_height"])
+        self.assertEqual(obj["probe"]["segment_status"], 403)
+        self.assertEqual(obj["probe"]["ts_status"], 200)
+        gates = {g["id"]: g["status"] for g in obj["gates"]}
+        self.assertEqual(gates["hls"], "FAIL")
+        self.assertEqual(gates["ts"], "PASS")
+        self.assertEqual(gates["height"], "N/D")
+        token = bridge.token("principal-2002", "P3")["url"].rsplit("/", 1)[-1]
+        fragment = bridge.fragment(token.removesuffix(".m3u8"))
+        self.assertIn("http://provider.example/live/u/p/2002.ts", fragment)
+        self.assertNotIn("video-track", fragment)
+        self.assertNotIn("bl-video-track", fragment)
+        self.assertEqual(fragment.count("#EXTINF"), 1)
+
+    def test_master_with_dead_chain_delivers_ts(self):
+        self.source.segment_status = 403
+        self.source.ts_status = 200
+        bridge = self.bridge()
+        obj = bridge.channel_recipe("principal-1001", "P3")
+        self.assertEqual(obj["status"], "ASSEMBLED")
+        self.assertEqual(obj["delivery"]["source"], "provider_ts")
+        self.assertIsNone(obj["delivery"]["variant"])
+
+    def test_dead_chain_and_dead_ts_fail_closed(self):
+        self.source.segment_status = 403
+        self.source.ts_status = 403
+        bridge = self.bridge()
+        obj = bridge.channel_recipe("principal-2002", "P3")
+        self.assertEqual(obj["status"], "ASSEMBLED_FAIL")
+        gates = {g["id"]: g["status"] for g in obj["gates"]}
+        self.assertEqual(gates["segment"], "FAIL")
+        token = bridge.token("principal-2002", "P3")["url"].rsplit("/", 1)[-1]
+        with self.assertRaises(cb.BridgeError) as ctx:
+            bridge.fragment(token.removesuffix(".m3u8"))
+        self.assertEqual(ctx.exception.status, 503)
+
+    def test_matrix_reports_source(self):
+        self.source.segment_status = 403
+        self.source.ts_status = 200
+        bridge = self.bridge()
+        matrix = bridge.matrix(["principal-2002"], ["P1", "P5"])
+        cells = matrix["rows"][0]["cells"]
+        self.assertEqual(cells["P1"]["source"], "provider_ts")
+        self.assertEqual(cells["P5"]["source"], "provider_ts")
 
 
 class TokensAndFragment(BridgeCase):
