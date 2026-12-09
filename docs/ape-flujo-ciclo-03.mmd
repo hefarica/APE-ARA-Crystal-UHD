@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph X["Xiaomi autorizado — UNIFIED 692"]
+    L["OTT en directo / PlayerActivity"] --> P["Presentación nativa / HDMI 4K 50 Hz"]
+    L --> M["MediaSession: active y playing recuperados"]
+    M --> A["ARA: buffer vencido, protección"]
+    P --> S["SCOT consentido: state 2, vínculo óptico pendiente"]
+    S --> A
+    A --> O["LiveOSD: no se certifica 13/13"]
+    A -.-> E["Actuador visual OTT no acreditado"]
+    E -. raster / PTS / GPU .-> P
+  end
+  A <-->|HTTPS obs y hold_native| V["VPS / LAB / GRAIN-X"]
+  U["AURE heartbeat: sin recibo completo"] <-->|inventario| V
+  F["Host privado de material propio: cerrado"] -. OTV guardado, eliminado .-> B["Biblioteca OTT"]
+  F -. MP4 no entregado; enlace ocultado .-> W["VodPlayActivity"]
+  W --> R["Retorno normal al directo"] --> L
+  G["GitHub main e6155ef / CI aprobado"] -. despliegue efectivo no acreditado .-> V
+  K["694 y 695 firmadas"] -. no publicadas ni instaladas .-> X

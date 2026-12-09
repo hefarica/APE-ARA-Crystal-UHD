@@ -311,3 +311,7 @@ Consultar el [registro y matriz del ciclo 01](docs/APE-Ciclo-01.md) y el [recibo
 ## Ciclo 02 - recuperacion y trazabilidad del LAB
 
 Consultar [registro del ciclo 02](docs/APE-Ciclo-02.md) y [matriz de las 60 celdas](docs/LAB-Celdas-Trazabilidad.json). 695 compilada y firmada desde 692 (24 pruebas); rollback fisico pendiente. 694 sin reinstalar. Correccion candidata de ARA rechaza ACK applied sin actuacion autorizada; 5 pruebas HTTP y auditoria 30/30 modulos, 239 aprobadas y 6 omitidas. No promocionar sin recibo AURE vigente y prueba funcional; no interrumpir OTT activo. Matriz de celdas no certifica aplicacion. Maestro y runtime visual intactos.
+
+## Ciclo 03 - prueba fisica de biblioteca y retorno a directo
+
+[Recibo y matriz del ciclo 03](docs/APE-Ciclo-03.md) · [Diagrama actualizado](docs/ape-flujo-ciclo-03.mmd). Main e6155ef incluye Ciclo 02 y CI 3/3, reconcile omitido. Se probaron OTV y enlace temporal en OTT interno; no se recibio MP4. Se respeto marcador de parada, OTV eliminada, enlace ocultado y directo reanudado (55 presentaciones nuevas). MediaSession active/playing recuperados; buffer original vencido, hold_native. 692 exacta; 694/695 sin instalar. Ninguna celda fisica nueva; sin AURE fresco ni actuador de OTT acreditado. Ver limitaciones de limpieza y alcance del recibo. No promover efecto ni APK.
