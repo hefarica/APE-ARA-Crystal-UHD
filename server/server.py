@@ -326,7 +326,7 @@ class Handler(BaseHTTPRequestHandler):
         try:token=BRIDGE_LOCAL.read_text().strip()
         except OSError:return self.reply(503,b'Bridge unavailable')
         import http.client
-        c=http.client.HTTPConnection('127.0.0.1',BRIDGE_PORT,timeout=8)
+        c=http.client.HTTPConnection('127.0.0.1',BRIDGE_PORT,timeout=20)
         try:
             path='/'+'/'.join(quote(x,safe='') for x in segs)
             c.request('GET',path+('?'+u.query if u.query else ''),headers={'X-APE-Bridge-Token':token,'Accept':'application/json'})

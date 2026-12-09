@@ -26,6 +26,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -370,20 +371,32 @@ class Bridge:
             ids = self.ordered[:5]
         if not profile_ids:
             profile_ids = list(cm.PROFILE_IDS)
-        rows = []
-        for tvg_id in ids[:10]:
-            row = self.channels.get(tvg_id)
-            if row is None:
-                rows.append({"channel": tvg_id, "cells": {}, "error": "channel unknown"})
-                continue
-            first = self.profiles.get(profile_ids[0])
-            if first is None:
-                parsed, probe = cm.parse_master(""), {"ttfb_ms": None,
-                                                      "manifest_status": None,
-                                                      "segment_status": None,
-                                                      "ts_status": None}
-            else:
-                parsed, probe = self._probe(row["url"], first, segments=True)
+        targets = [tvg_id for tvg_id in ids[:10] if tvg_id in self.channels]
+        first = self.profiles.get(profile_ids[0])
+        probes = {}
+        if first is None:
+            for tvg_id in targets:
+                probes[tvg_id] = (cm.parse_master(""), {"ttfb_ms": None,
+                                                        "manifest_status": None,
+                                                        "segment_status": None,
+                                                        "ts_status": None})
+        else:
+            # One manifest/segment/TS probe per channel, bounded and concurrent.
+            with ThreadPoolExecutor(max_workers=min(4, max(1, len(targets)))) as pool:
+                futures = {pool.submit(self._probe, self.channels[t]["url"], first,
+                                       segments=True): t for t in targets}
+                for future, tvg_id in futures.items():
+                    try:
+                        probes[tvg_id] = future.result()
+                    except Exception:  # noqa: BLE001 - a probe failure is N/D, never green
+                        probes[tvg_id] = (cm.parse_master(""), {
+                            "ttfb_ms": None, "manifest_status": None,
+                            "segment_status": None, "ts_status": None,
+                            "error": "probe failed"})
+        built = {}
+        for tvg_id in targets:
+            row = self.channels[tvg_id]
+            parsed, probe = probes[tvg_id]
             cells = {}
             for profile_id in profile_ids[:12]:
                 profile = self.profiles.get(profile_id)
@@ -405,7 +418,10 @@ class Bridge:
                                      "manifest_status": probe.get("manifest_status"),
                                      "segment_status": probe.get("segment_status"),
                                      "ts_status": probe.get("ts_status")}
-            rows.append({"channel": tvg_id, "cells": cells})
+            built[tvg_id] = {"channel": tvg_id, "cells": cells}
+        rows = [built.get(tvg_id) or {"channel": tvg_id, "cells": {},
+                                      "error": "channel unknown"}
+                for tvg_id in ids[:10]]
         return {"schema": "ape.channel.bridge.matrix/1", "rows": rows}
 
     def token(self, tvg_id: str, profile_id: str) -> dict:
