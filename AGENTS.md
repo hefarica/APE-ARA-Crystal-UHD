@@ -45,11 +45,12 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - `python tests/test-channel-master.py tests/test-channel-bridge.py` — maestra y bridge, incluida la entrega `provider_ts` y el fail-closed cuando HLS y TS fallan.
 - `python tests/test-quality-brain.py tests/test-quality-llm.py tests/test-brain-advice.py tests/test-brain-advice-http.py` — cerebro determinista, allowlist, directiva por dispositivo (auth, scoping, TTL, dedupe, sin fugas, sin VPP) y LLM gobernado (sin red).
 - `python tests/test-platform-facts.py` — hechos de plataforma en solo lectura (`ape.brain.platform/1`): hashes de `resolve.php`/JIT/pulse, devstate tipado N/D, último `device-setting` con allowlist espejo y flag del productor; `facts` sin reloj para que el digest sea estable.
+- `python tests/test-projection-gate.py` — gate [11] de la proyección: 1 tag/canal, 0 APE en el cuerpo y las 4 cabeceras de gobierno (GOVERNANCE, ENGINE, LAB-METADATA, PROFILE-TEMPLATE) antes del primer `#EXTINF`, más `.stamp` y frescura (r2).
 - `python tools/audit/verify-all.py` — auditoría completa.
 - **APK 700** (`devices/unified-700/`) — `python devices/unified-700/make-quality-master.py --check devices/unified-700/quality-master.json` y `python devices/unified-700/make-brain-vectors.py --check devices/unified-700/brain-vectors.json`: el asset de la médula y los vectores dorados no derivan de la SSOT ni del cerebro. El artefacto se mide con `verify-700.py` (sha256, `versionCode 700`, firma `1935b440…`, asset dentro del APK, superficie de permisos y componentes igual al 699) y **no se instala ni se publica** sin autorización explícita del operador.
 - `master/align` — `document_aligned: true`, `codec_capacity.fits: 12` y cero `gaps`; si falta, el libro y el despliegue no están alineados.
 - `brain/state` — servicio activo, advice fresco, presupuesto con remanente; `llm.used` solo en TRIAGE.
-- `bash -n vps/channel-bridge/install.sh vps/channel-bridge/rollback.sh vps/quality-brain/install.sh vps/quality-brain/rollback.sh`.
+- `bash -n vps/channel-bridge/install.sh vps/channel-bridge/rollback.sh vps/quality-brain/install.sh vps/quality-brain/rollback.sh vps/projection/install.sh vps/projection/rollback.sh vps/projection/ape-light-post.sh`.
 - Un HTTP 200, un ACK `observed`, un HUD verde o una salida 4K **no** prueban presentación ni filtros aplicados.
 
 ## 5. Agentes de dominio y no-bloqueo

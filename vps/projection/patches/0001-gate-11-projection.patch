@@ -1,0 +1,71 @@
+--- a/opt/ape-pulse/gate_ape_crystal_flow.sh
++++ b/opt/ape-pulse/gate_ape_crystal_flow.sh
+@@ -168,28 +168,56 @@
+   skip "vigilante-fresco" "sin $WD"
+ fi
+ 
+-# ── [11] PROYECCION: el fichero servido tiene 1 tag por canal y 0 APE ─────────
++# ── [11] PROYECCION: 1 tag/canal, 0 APE y las 4 cabeceras de gobierno ────────
+ # POR QUE: medido 2026-11-15 05:59, la proyeccion paso a 171.893.544 B con CERO tags
+ # (ape-cablear-auto la reescribio) y ni el vigilante ni este gate la miraban. El gate
+ # se corre a mano antes de declarar un despliegue bueno: si la lista servida no lleva
+ # los tags, el despliegue NO esta bueno aunque todos los endpoints respondan 200.
+-LIGHT="${APE_LIGHT_FILE:-/var/www/html/lists/APE_LISTA_1794100720046_CABLEADA_LIGHT.m3u8}"
+-if [ -f "$LIGHT" ]; then
+-  g_ch=$(grep -c '^#EXTINF'       "$LIGHT" 2>/dev/null); g_ch=${g_ch:-0}
+-  g_tag=$(grep -c '^#EXTSHIMOTT:' "$LIGHT" 2>/dev/null); g_tag=${g_tag:-0}
++# [r2 2026-12-09] El invariante completo (tags + GOVERNANCE/ENGINE/LAB-METADATA/
++# PROFILE-TEMPLATE + frescura del .stamp) vive en tools/projection/gate_projection.py,
++# instalado en /opt/ape-pulse/gate_projection.py. Aqui solo se delega: una sola
++# fuente, con tests. La proyeccion se DERIVA (la mas reciente *_CABLEADA_LIGHT.m3u8);
++# nunca el nombre con epoch que el productor dejo de escribir (medido: 0 cabeceras).
++GATE_PROJ="${APE_GATE_PROJECTION:-/opt/ape-pulse/gate_projection.py}"
++LIGHT="${APE_LIGHT_FILE:-}"
++if [ -r "$GATE_PROJ" ] && command -v python3 >/dev/null 2>&1; then
++  if [ -n "$LIGHT" ]; then GARG=(--file "$LIGHT"); else GARG=(--dir "${APE_LISTS_DIR:-/var/www/lists}"); fi
++  pj=$(python3 "$GATE_PROJ" "${GARG[@]}" --max-age-s "${APE_PROJECTION_MAX_AGE_S:-21600}" --json 2>/dev/null); prc=$?
++  pd=$(printf '%s' "$pj" | python3 -c 'import json,sys
++try:
++  d=json.load(sys.stdin); print(d.get("summary") or d.get("reason") or d.get("status","N/D"))
++except Exception: print("N/D")' 2>/dev/null)
++  case "$prc" in
++    0) ok "proyeccion" "$pd" ;;
++    2) skip "proyeccion" "$pd" ;;
++    *) bad "proyeccion" "$pd" ;;
++  esac
++else
++  # Sin el modulo nuevo: el invariante de siempre MAS las 4 cabeceras, sobre el
++  # fichero actual (derivado, no el nombre con epoch).
++  LIGHT="${LIGHT:-$(ls -1t "${APE_LISTS_DIR:-/var/www/lists}"/*_CABLEADA_LIGHT.m3u8 2>/dev/null | head -1)}"
++  if [ -f "${LIGHT:-}" ]; then
++    g_ch=$(grep -c '^#EXTINF' "$LIGHT" 2>/dev/null); g_ch=${g_ch:-0}
++    g_tag=$(grep -c '^#EXTSHIMOTT:' "$LIGHT" 2>/dev/null); g_tag=${g_tag:-0}
+ # [FIX 2026-11-15] Solo cuentan las APE DEL CUERPO. La cabecera lleva las 9 plantillas
+ # de perfil (#EXT-X-APE-PROFILE-TEMPLATE) + el indice, que son LEGITIMAS y son justo lo
+ # que devuelve a cada canal sus 1.040 lineas. Contarlas como 'metadata por canal' era
+ # marcar en rojo la mejora. Medido: cabecera 10 APE, cuerpo 0.
+-g_ape=$(awk '/^#EXTINF/{f=1} f && /^#EXT-X-APE-' "$LIGHT" 2>/dev/null | wc -l); g_ape=${g_ape:-0}
+-  g_sz=$(stat -c%s "$LIGHT" 2>/dev/null || echo 0)
+-  if [ "$g_ch" -gt 0 ] && [ "$g_tag" -eq "$g_ch" ] && [ "$g_ape" -eq 0 ]; then
+-    ok "proyeccion" "${g_sz}B · ${g_ch} canales · ${g_tag} tags · 0 APE"
++g_ape=$(awk '/^#EXTINF/{f=1} f && /^#EXT-X-APE-/' "$LIGHT" 2>/dev/null | wc -l); g_ape=${g_ape:-0}
++    g_gov=$(grep -c '^#EXT-X-APE-GOVERNANCE:' "$LIGHT" 2>/dev/null); g_gov=${g_gov:-0}
++    g_eng=$(grep -c '^#EXT-X-APE-ENGINE:' "$LIGHT" 2>/dev/null); g_eng=${g_eng:-0}
++    g_lab=$(grep -c '^#EXT-X-APE-LAB-METADATA:' "$LIGHT" 2>/dev/null); g_lab=${g_lab:-0}
++    g_tpl=$(grep -c '^#EXT-X-APE-PROFILE-TEMPLATE:' "$LIGHT" 2>/dev/null); g_tpl=${g_tpl:-0}
++    g_sz=$(stat -c%s "$LIGHT" 2>/dev/null || echo 0)
++    if [ "$g_ch" -gt 0 ] && [ "$g_tag" -eq "$g_ch" ] && [ "$g_ape" -eq 0 ] \
++       && [ "$g_gov" -eq 1 ] && [ "$g_eng" -eq 1 ] && [ "$g_lab" -ge 1 ] && [ "$g_tpl" -ge 1 ]; then
++      ok "proyeccion" "${g_sz}B · ${g_ch} canales · ${g_tag} tags · 0 APE · gov/eng/lab/tpl ok"
++    else
++      bad "proyeccion" "${g_sz}B · canales=${g_ch} tags=${g_tag} ape=${g_ape} gov=${g_gov} eng=${g_eng} lab=${g_lab} tpl=${g_tpl} (se espera 1 tag/canal, 0 APE y las 4 cabeceras)"
++    fi
+   else
+-    bad "proyeccion" "${g_sz}B · canales=${g_ch} tags=${g_tag} ape=${g_ape} (se espera 1 tag/canal y 0 APE)"
++    skip "proyeccion" "no existe proyeccion *_CABLEADA_LIGHT.m3u8 en ${APE_LISTS_DIR:-/var/www/lists}"
+   fi
+-else
+-  skip "proyeccion" "no existe $LIGHT"
+ fi
+ 
+ rows="[${rows%,}]"
