@@ -1,0 +1,458 @@
+#!/usr/bin/env python3
+"""APE Channel Bridge — root service that assembles channels x profiles.
+
+Reads the Xtream account registry (0600 root), syncs the provider API
+(read-only) and assembles delivery recipes with `channel_master`:
+
+  GET /state                         accounts, channels, profiles, freshness
+  GET /channels?offset=&limit=       channel objects (no credentials)
+  GET /channel/<tvg_id>?p=P3         recipe + real probe (masked)
+  GET /matrix?ids=&profiles=         channel x profile matrix
+  GET /token/<tvg_id>?p=P3           opaque single-channel internal URL
+  GET /ch/<token>.m3u8               single-channel fragment (HMAC token)
+
+No lists, no media proxy, no re-encode, no credentials in responses or logs.
+The LAB stage chains are reference metadata: delivery stays native.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import secrets
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+
+import channel_master as cm
+import xtream_catalog as xc
+
+UA = "OTT Navigator/1.7.6.1 (Linux; Android 14)"
+SCHEMA = "ape.channel.bridge.state/1"
+DEFAULT_REGISTRY = Path(os.environ.get("APE_XTREAM_REGISTRY",
+                                       "/var/lib/ape-ott-api/xtream-accounts.json"))
+DEFAULT_LAB = Path(os.environ.get("APE_LAB", Path(__file__).with_name("LAB-Maestro-v9.4.2.json")))
+DEFAULT_MASTER = Path(os.environ.get("APE_MASTER",
+                                     Path(__file__).with_name("APE-Fusion-Premium-OTT-API.json")))
+DEFAULT_KEY = Path(os.environ.get("APE_BRIDGE_KEY", "/etc/ape-channel-bridge.key"))
+DEFAULT_LOCAL = Path(os.environ.get("APE_BRIDGE_LOCAL_TOKEN",
+                                    "/etc/ape-channel-bridge.local.token"))
+PUBLIC_BASE = os.environ.get("APE_PUBLIC_BASE", "https://iptv-ape.duckdns.org").rstrip("/")
+SYNC_TTL = 300
+FLOOR = 100
+PROBE_TIMEOUT = 2.0
+SEGMENT_TIMEOUT = 1.5
+ASSEMBLY_TTL = 300
+MAX_MANIFEST = 524288
+
+
+class BridgeError(Exception):
+    """Typed bridge failure with an HTTP status."""
+
+    def __init__(self, status: int, reason: str):
+        super().__init__(reason)
+        self.status = status
+        self.reason = reason
+
+
+def _read_secret(path: Path, minimum: int = 16) -> bytes | None:
+    try:
+        raw = path.read_bytes().strip()
+    except OSError:
+        return None
+    return raw if len(raw) >= minimum else None
+
+
+def _first_segment(text: str) -> str | None:
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            return line
+    return None
+
+
+def _http_get(url: str, timeout: float, limit: int = MAX_MANIFEST) -> tuple:
+    request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        body = response.read(limit + 1)
+        if len(body) > limit:
+            raise BridgeError(502, "source body too large")
+        return response.status, body.decode("utf-8", "replace")
+
+
+def _http_segment(url: str, timeout: float) -> int:
+    request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*",
+                                                   "Range": "bytes=0-1023"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            response.read(2048)
+            return response.status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return 0
+
+
+class Bridge:
+    def __init__(self, registry: Path = DEFAULT_REGISTRY, lab: Path = DEFAULT_LAB,
+                 master: Path = DEFAULT_MASTER, key_file: Path = DEFAULT_KEY,
+                 local_file: Path = DEFAULT_LOCAL, *,
+                 fetch_account=None, fetch_manifest=None, fetch_segment=None,
+                 clock=time.time, floor: int = FLOOR):
+        self.registry_path = Path(registry)
+        self.lab_path = Path(lab)
+        self.master_path = Path(master)
+        self.key_file = Path(key_file)
+        self.local_file = Path(local_file)
+        self.fetch_account = fetch_account or xc.fetch_account
+        self.fetch_manifest = fetch_manifest or _http_get
+        self.fetch_segment = fetch_segment or _http_segment
+        self.clock = clock
+        self.floor = floor
+        self.profiles = cm.profiles(lab)
+        self.buffers = self._load_buffers()
+        self.lock = threading.RLock()
+        self.accounts_ok: list = []
+        self.accounts_error: list = []
+        self.channels: dict = {}      # tvg_id -> {"channel": cm.Channel, "url": str}
+        self.ordered: list = []
+        self.by_stream: dict = {}     # (account, stream_id) -> tvg_id
+        self.last_sync = 0.0
+        self.last_error = ""
+        self.assemblies: dict = {}    # (tvg_id, profile) -> (Recipe, source_url, expires)
+        self.key = _read_secret(self.key_file, 16)
+        self.local_token = _read_secret(self.local_file, 16)
+
+    def _load_buffers(self) -> dict:
+        try:
+            doc = json.loads(self.master_path.read_text(encoding="utf-8"))
+            table = {}
+            for pid, row in (doc.get("profiles") or {}).items():
+                settings = row.get("settings") or {}
+                table[pid] = {"buffer_s": settings.get("bufferSeconds"),
+                              "player_buffer_ms": settings.get("playerBuffer"),
+                              "bitrate_mbps": settings.get("bitrate")}
+            return table
+        except (OSError, ValueError, TypeError):
+            return {}
+
+    # -- sync -------------------------------------------------------------
+    def _sync(self) -> None:
+        try:
+            accounts = xc.load_registry(self.registry_path)
+        except SystemExit as exc:
+            self.last_error = f"registry: {exc}"
+            self.accounts_ok, self.accounts_error = [], []
+            return
+        ok, error, channels, ordered, by_stream = [], [], {}, [], {}
+        for account in accounts:
+            if not account.enabled:
+                continue
+            try:
+                entries = self.fetch_account(account) or []
+            except Exception:
+                entries = []
+            if not entries:
+                error.append(account.id)
+                continue
+            ok.append(account.id)
+            for entry in entries:
+                channel = cm.Channel(id=entry.tvg_id, account=account.id,
+                                     stream_id=entry.stream_id, name=entry.name,
+                                     group=entry.group, logo=entry.logo,
+                                     tvg_id=entry.tvg_id)
+                channels[channel.id] = {"channel": channel, "url": entry.url}
+                ordered.append(channel.id)
+                by_stream[(account.id, entry.stream_id)] = channel.id
+        ordered.sort()
+        if len(ordered) < self.floor:
+            self.last_error = f"floor: {len(ordered)} < {self.floor}"
+            if not self.channels:
+                self.accounts_ok, self.accounts_error = ok, error
+                self.ordered = []
+            return
+        self.channels, self.ordered, self.by_stream = channels, ordered, by_stream
+        self.accounts_ok, self.accounts_error = ok, error
+        self.last_error = ""
+        self.assemblies.clear()
+
+    def ensure_sync(self) -> None:
+        now = self.clock()
+        if self.ordered and now - self.last_sync < SYNC_TTL:
+            return
+        with self.lock:
+            if self.ordered and now - self.last_sync < SYNC_TTL:
+                return
+            self._sync()
+            self.last_sync = now
+
+    # -- views ------------------------------------------------------------
+    def state(self) -> dict:
+        self.ensure_sync()
+        lab = cm.load_lab(self.lab_path)
+        now = self.clock()
+        return {"schema": SCHEMA, "accounts_ok": list(self.accounts_ok),
+                "accounts_error": list(self.accounts_error),
+                "channels": len(self.ordered), "profiles": len(self.profiles),
+                "lab": {"profiles": len(lab["profiles"]),
+                        "stages": sum(len(p["stages"]) for p in lab["profiles"]),
+                        "canvas_cells": lab["counts"]["canvas_cells"],
+                        "norms": len(lab["norms_9_5_1"])},
+                "last_sync_unix": int(self.last_sync),
+                "sync_age_s": round(max(0.0, now - self.last_sync), 1) if self.last_sync else None,
+                "last_error": self.last_error or None,
+                "token_ready": bool(self.key),
+                "local_token_ready": bool(self.local_token),
+                "filters_applied": False,
+                "delivery": "native_ott"}
+
+    def channels_page(self, offset: int = 0, limit: int = 50) -> dict:
+        self.ensure_sync()
+        offset = max(0, int(offset))
+        limit = min(200, max(1, int(limit)))
+        rows = self.ordered[offset:offset + limit]
+        return {"schema": "ape.channel.bridge.channels/1",
+                "offset": offset, "limit": limit, "total": len(self.ordered),
+                "channels": [self.channels[tvg]["channel"].as_obj() for tvg in rows]}
+
+    def _entry(self, tvg_id: str) -> dict:
+        self.ensure_sync()
+        row = self.channels.get(tvg_id)
+        if row is None:
+            raise BridgeError(404, "channel unknown")
+        return row
+
+    def _headers(self, url: str) -> dict:
+        parts = urlsplit(url)
+        base = f"{parts.scheme}://{parts.netloc}" if parts.scheme else ""
+        return {"User-Agent": UA, "Referer": base + "/", "Origin": base}
+
+    def _probe(self, url: str, profile: cm.Profile, *, segments: bool = True) -> tuple:
+        started = time.perf_counter()
+        status, text = 0, ""
+        try:
+            status, text = self.fetch_manifest(url, PROBE_TIMEOUT)
+        except BridgeError as exc:
+            return cm.parse_master(""), {"manifest_status": exc.status, "error": exc.reason}
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            return cm.parse_master(""), {"manifest_status": 0, "error": type(exc).__name__}
+        ttfb_ms = round((time.perf_counter() - started) * 1000, 1)
+        parsed = cm.parse_master(text, url)
+        probe = {"at_unix": int(self.clock()), "manifest_status": status,
+                 "ttfb_ms": ttfb_ms, "variants": len(parsed.variants),
+                 "media_only": parsed.media_only, "segments": parsed.segments,
+                 "segment_status": None, "variant_manifest_status": None, "error": None}
+        if status != 200 or not text:
+            probe["error"] = f"manifest HTTP {status}"
+            return parsed, probe
+        if not segments:
+            return parsed, probe
+        media_url, media_text = url, text
+        if parsed.variants:
+            variant = cm.select_variant(parsed.variants, profile)
+            if variant is None:
+                probe["error"] = "no variant within profile"
+                return parsed, probe
+            media_url = variant.uri
+            try:
+                vstatus, media_text = self.fetch_manifest(media_url, PROBE_TIMEOUT)
+                probe["variant_manifest_status"] = vstatus
+            except (BridgeError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+                probe["error"] = f"variant manifest: {type(exc).__name__}"
+                return parsed, probe
+        segment = _first_segment(media_text)
+        if segment:
+            probe["segment_status"] = self.fetch_segment(urljoin(media_url, segment),
+                                                         SEGMENT_TIMEOUT)
+        return parsed, probe
+
+    def _recipe(self, tvg_id: str, profile_id: str, *, segments: bool) -> tuple:
+        row = self._entry(tvg_id)
+        profile = self.profiles.get(profile_id)
+        if profile is None:
+            raise BridgeError(400, "profile unknown")
+        parsed, probe = self._probe(row["url"], profile, segments=segments)
+        buffer = dict(self.buffers.get(profile_id) or {})
+        recipe = cm.assemble(row["channel"], profile, parsed,
+                             headers=self._headers(row["url"]), buffer=buffer)
+        probe_gate = cm.Gate("probe", "PASS" if probe.get("manifest_status") == 200 else "N/D",
+                             f"manifest HTTP {probe.get('manifest_status')} "
+                             f"ttfb {probe.get('ttfb_ms')}ms")
+        recipe.gates.append(probe_gate)
+        return recipe, row["url"], probe
+
+    def channel_recipe(self, tvg_id: str, profile_id: str) -> dict:
+        recipe, source_url, probe = self._recipe(tvg_id, profile_id, segments=True)
+        obj = recipe.as_obj()
+        # The public recipe never carries the provider host: only the user agent.
+        # The player-facing fragment (internal token URL) keeps the full headers.
+        obj["headers"] = {"User-Agent": recipe.headers.get("User-Agent")}
+        obj["probe"] = probe
+        obj["source"] = "provider_live" if recipe.variant is None else "provider_master"
+        return obj
+
+    def matrix(self, ids: list, profile_ids: list) -> dict:
+        self.ensure_sync()
+        if not ids:
+            ids = self.ordered[:5]
+        if not profile_ids:
+            profile_ids = list(cm.PROFILE_IDS)
+        rows = []
+        for tvg_id in ids[:20]:
+            cells = {}
+            for profile_id in profile_ids[:12]:
+                try:
+                    recipe, _, probe = self._recipe(tvg_id, profile_id, segments=False)
+                    obj = recipe.as_obj()
+                    cells[profile_id] = {"status": obj["status"],
+                                         "delivery_height": obj["delivery"]["delivery_height"],
+                                         "variant": obj["delivery"]["variant"],
+                                         "ttfb_ms": probe.get("ttfb_ms"),
+                                         "manifest_status": probe.get("manifest_status")}
+                except BridgeError as exc:
+                    cells[profile_id] = {"status": "N/D", "reason": exc.reason}
+            rows.append({"channel": tvg_id, "cells": cells})
+        return {"schema": "ape.channel.bridge.matrix/1", "rows": rows}
+
+    def token(self, tvg_id: str, profile_id: str) -> dict:
+        row = self._entry(tvg_id)
+        if profile_id not in self.profiles:
+            raise BridgeError(400, "profile unknown")
+        if not self.key:
+            raise BridgeError(503, "token key unavailable")
+        token = cm.mint_token(self.key, row["channel"], profile_id, ttl=300,
+                              now=self.clock())
+        return {"schema": "ape.channel.bridge.token/1",
+                "channel": row["channel"].as_obj(), "profile": profile_id,
+                "url": f"{PUBLIC_BASE}/ape/ch/{token}.m3u8",
+                "ttl_s": 300, "expires_in_s": 300}
+
+    def fragment(self, token: str) -> str:
+        if not self.key:
+            raise BridgeError(503, "token key unavailable")
+        try:
+            payload = cm.verify_token(self.key, token, now=self.clock())
+        except cm.MasterError as exc:
+            raise BridgeError(403, f"token: {exc}") from exc
+        tvg_id = self.by_stream.get((payload["a"], payload["s"]))
+        if tvg_id is None:
+            raise BridgeError(404, "channel unknown")
+        now = self.clock()
+        cached = self.assemblies.get((tvg_id, payload["p"]))
+        if cached and cached[2] > now:
+            recipe, source_url = cached[0], cached[1]
+        else:
+            recipe, source_url, _ = self._recipe(tvg_id, payload["p"], segments=False)
+            self.assemblies[(tvg_id, payload["p"])] = (recipe, source_url, now + ASSEMBLY_TTL)
+        if recipe.status != "ASSEMBLED":
+            raise BridgeError(503, "assembly failed")
+        url = recipe.variant.uri if recipe.variant else source_url
+        return cm.fragment(recipe, url, header=True)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "APE-Channel-Bridge/1.0"
+    sys_version = ""
+
+    def log_message(self, *args):
+        pass
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(10)
+
+    def reply(self, code: int, body: bytes, ctype: str = "application/json; charset=utf-8"):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store, private")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if body:
+            self.wfile.write(body)
+
+    def json(self, code: int, payload):
+        self.reply(code, (json.dumps(payload, ensure_ascii=False,
+                                     separators=(",", ":")) + "\n").encode())
+
+    def do_GET(self):
+        parts = [x for x in urlsplit(self.path).path.split("/") if x]
+        query = urllib.parse.parse_qs(urlsplit(self.path).query)
+        bridge = self.server.bridge
+        try:
+            if len(parts) == 2 and parts[0] == "ch" and parts[1].endswith(".m3u8"):
+                token = parts[1][:-len(".m3u8")]
+                return self.reply(200, bridge.fragment(token).encode(), "application/vnd.apple.mpegurl")
+            if not self._local_auth(bridge):
+                return self.reply(401, b"Unauthorized")
+            if parts == ["state"]:
+                return self.json(200, bridge.state())
+            if parts == ["channels"]:
+                return self.json(200, bridge.channels_page(
+                    int(query.get("offset", ["0"])[0]), int(query.get("limit", ["50"])[0])))
+            if len(parts) == 2 and parts[0] == "channel":
+                profile = query.get("p", ["P3"])[0]
+                return self.json(200, bridge.channel_recipe(parts[1], profile))
+            if parts == ["matrix"]:
+                ids = [x for x in (query.get("ids", [""])[0].split(",")) if x]
+                profiles = [x for x in (query.get("profiles", [""])[0].split(",")) if x]
+                return self.json(200, bridge.matrix(ids, profiles))
+            if len(parts) == 2 and parts[0] == "token":
+                profile = query.get("p", ["P3"])[0]
+                return self.json(200, bridge.token(parts[1], profile))
+            return self.reply(404, b"Not found")
+        except BridgeError as exc:
+            return self.reply(exc.status, exc.reason.encode())
+        except (ValueError, KeyError, TypeError):
+            return self.reply(400, b"Invalid request")
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+        except Exception:
+            return self.reply(503, b"Bridge unavailable")
+
+    def _local_auth(self, bridge: Bridge) -> bool:
+        token = bridge.local_token
+        if not token:
+            return False
+        header = self.headers.get("X-APE-Bridge-Token", "")
+        import hmac
+        return hmac.compare_digest(header.encode(), token)
+
+
+def serve(port: int, bridge: Bridge) -> None:
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.daemon_threads = True
+    server.bridge = bridge
+    server.serve_forever()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=int(os.environ.get("APE_BRIDGE_PORT", "8792")))
+    parser.add_argument("--registry", default=str(DEFAULT_REGISTRY))
+    parser.add_argument("--lab", default=str(DEFAULT_LAB))
+    parser.add_argument("--master", default=str(DEFAULT_MASTER))
+    parser.add_argument("--key", default=str(DEFAULT_KEY))
+    parser.add_argument("--local-token", default=str(DEFAULT_LOCAL))
+    args = parser.parse_args()
+    bridge = Bridge(Path(args.registry), Path(args.lab), Path(args.master),
+                    Path(args.key), Path(args.local_token))
+    bridge.ensure_sync()
+    print(json.dumps({"event": "start", "port": args.port,
+                      "channels": len(bridge.ordered),
+                      "accounts_ok": bridge.accounts_ok,
+                      "accounts_error": bridge.accounts_error,
+                      "error": bridge.last_error or None}, separators=(",", ":")), flush=True)
+    serve(args.port, bridge)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

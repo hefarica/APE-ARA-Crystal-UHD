@@ -12,7 +12,7 @@ from release_bridge import handle as unified_release
 from omega_renderer import Controller as OmegaController
 from aure_api import API as AureAPI
 from ott_session import MediaSessionState
-from urllib.parse import urlsplit
+from urllib.parse import quote,urlsplit
 
 os.umask(0o077)
 ROOT = Path(os.environ.get('APE_STORE', '/var/lib/ape-ott-api')).resolve()
@@ -66,6 +66,10 @@ AURE=AureAPI(ROOT,AURE_TOKEN,os.environ.get('APE_AURE_KEYS_FILE','/etc/ape-ott-a
 # MediaSession observation bridge: OTT playback -> catalogue channel -> account.
 # Deliberately separate from ARA so the numeric telemetry schema never changes.
 OTT=MediaSessionState(ROOT,os.environ.get('APE_CATALOG_DIR','/var/www/lists'))
+# Channel master bridge (root service, localhost only). The public read-only
+# routes never expose provider URLs or credentials.
+BRIDGE_PORT=int(os.environ.get('APE_BRIDGE_PORT','8792'))
+BRIDGE_LOCAL=Path(os.environ.get('APE_BRIDGE_LOCAL_TOKEN','/etc/ape-channel-bridge.local.token'))
 
 
 WRITE_LOCK=threading.Lock()
@@ -265,6 +269,11 @@ class Handler(BaseHTTPRequestHandler):
         # It proves an HTTPS request reached APE, not that OTT uses APE playback.
         if self.path == '/ape/ott/osd-health':
             return self.json(200,{'schema':'ape.ott.osd.health/1','ready':True,'playback_verified':False})
+        # Channel master routes carry query strings (p=, ids=, profiles=), so they
+        # are resolved before parts(), which deliberately rejects queries.
+        master_url=urlsplit(self.path)
+        if master_url.path.startswith('/ape/ott/master/'):
+            return self.master(master_url)
         p=self.parts()
         if p==['aure-grain-config']:
             scope=AURE.scope(self)
@@ -308,6 +317,24 @@ class Handler(BaseHTTPRequestHandler):
             AURE.legacy('restore')
             return self.reply(200,body,'text/plain; charset=utf-8')
         except (OSError,ValueError,KeyError):return self.reply(500,b'Storage or integrity failure')
+    def master(self,u):
+        # Operator-only read-only bridge proxy. The bridge token never leaves loopback.
+        auth=self.headers.get('Authorization','')
+        if not auth.startswith('Bearer ') or not hmac.compare_digest(auth[7:],R):return self.reply(404,b'Not found')
+        segs=[x for x in u.path[len('/ape/ott/master/'):].split('/') if x]
+        if not segs or len(segs)>3:return self.reply(404,b'Not found')
+        try:token=BRIDGE_LOCAL.read_text().strip()
+        except OSError:return self.reply(503,b'Bridge unavailable')
+        import http.client
+        c=http.client.HTTPConnection('127.0.0.1',BRIDGE_PORT,timeout=8)
+        try:
+            path='/'+'/'.join(quote(x,safe='') for x in segs)
+            c.request('GET',path+('?'+u.query if u.query else ''),headers={'X-APE-Bridge-Token':token,'Accept':'application/json'})
+            res=c.getresponse();body=res.read(262145)
+            if len(body)>262144:return self.reply(503,b'Bridge response too large')
+            return self.reply(res.status,body,res.getheader('Content-Type','application/json; charset=utf-8'))
+        except (OSError,http.client.HTTPException):return self.reply(503,b'Bridge unavailable')
+        finally:c.close()
 
 class BoundedServer(ThreadingHTTPServer):
     daemon_threads=True
