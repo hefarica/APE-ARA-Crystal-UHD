@@ -1,0 +1,41 @@
+{
+ "added_files": {
+  "app/src/main/java/com/ape/crystalagent/Json.kt": "bc7217757fcacab20e545468f656a07bef7b4a7af6083774ffd91823d669c335",
+  "app/src/main/java/com/ape/crystalagent/quality/AdviceValidator.kt": "d428c0ad16911426ac0f66fd89e8252d1c91cfe16f8b3c271384fa26856a7c3a",
+  "app/src/main/java/com/ape/crystalagent/quality/BrainClient.kt": "4efcb58a3493ef30997a1d75cf3b647e1abfc2a6d5084560e290c4e1721ea7cd",
+  "app/src/main/java/com/ape/crystalagent/quality/PlaybackGuard.kt": "0766212b05a06524fb45f038972715b725c01e38f91083da26559a4c9ea90b38",
+  "app/src/main/java/com/ape/crystalagent/quality/PlaybackGuardRunner.kt": "96082e71eda3b86b486746d2f871ce4552011bc07e8899b86ba5875b8671b712",
+  "app/src/main/java/com/ape/crystalagent/quality/QualityDirective.kt": "0ac8172c3268cb2b1223128be4bc7045530ebf044f886b219d5d5e2612c62799",
+  "app/src/main/java/com/ape/crystalagent/quality/QualityMaster.kt": "75ce262fc8b8aa0da684456b4924cf1626086a5c1b187b2ebb2641d62408f8d7",
+  "app/src/main/java/com/ape/crystalagent/quality/QualityMasterAsset.kt": "3208cdfc64ef880415e0f94f298b6c179ca11d14e5909c9f960a76b8d93e7da7",
+  "app/src/main/java/com/ape/crystalagent/quality/QualitySpine.kt": "f212144fa2e27d50dbdf9e85edd38f2dc506e83cc32d275fa4ed8712fa87ac6f",
+  "app/src/test/java/com/ape/crystalagent/quality/AdviceValidatorTest.kt": "a4825079016df58e876036427ae3e5e9f13dc5576e0480e0ef1e247483662611",
+  "app/src/test/java/com/ape/crystalagent/quality/PlaybackGuardTest.kt": "bafdad92e11eefe79bf6878dbbbceaf9f281dffc66f7e55c8113aec093bbe664",
+  "app/src/test/java/com/ape/crystalagent/quality/QualityMasterTest.kt": "54870a792e8c34b70ef5638b4fba5959f1b3439e2630b33581cf95bf8dcb0548",
+  "app/src/test/java/com/ape/crystalagent/quality/QualitySpineGoldenTest.kt": "1854dc02a9c600257e1d33afa3ab3432bb829fdf5162a564c1fa13b96aaa1913"
+ },
+ "asset": {
+  "bytes": 36769,
+  "path": "app/src/main/assets/quality-master.json",
+  "sha256": "41040d337ad883437daaf3c4c275770db7386486c42ed9f492d34657866969e1"
+ },
+ "base_version_code": 699,
+ "base_version_name": "4.0.7-unified-699-media-session-bridge",
+ "candidate_version_code": 700,
+ "candidate_version_name": "4.0.8-unified-700-quality-spine",
+ "changed_files": {
+  "app/build.gradle.kts": "9b3219481eadcf19761ad681fe45248beded0dc882beb1560ccc35b75accda92",
+  "app/src/main/java/com/ape/crystalagent/AgentService.kt": "e981d3954f2487ff8bb60729fa031ad0935b837f0618971fc9dee559959b7fbd",
+  "app/src/main/java/com/ape/crystalagent/AraStatus.kt": "6553789052569aef43e7b8dc5c66e5b2c7b9b35aec4bb01e1921275ff324ada7",
+  "app/src/main/java/com/ape/crystalagent/HomologationValidator.kt": "6b4a4dc7cedabcde0e8220f05d0da3ce75ed5087b5896b273ca5d82bafde3c15",
+  "app/src/main/java/com/ape/crystalagent/OttCompanionMonitor.kt": "1f1941bf62704a30214cb7db3757fa42a724b6825093893c23fcecae013e7e7f",
+  "app/src/main/java/com/ape/crystalagent/PlaybackPolicy.kt": "15010b603c76718e44ed7f26efafac34c5dec248ee5285048b28e9bd30246054"
+ },
+ "no_apk_committed": true,
+ "no_private_source_published": true,
+ "schema": "ape.unified.quality-spine.source/1",
+ "vectors": {
+  "path": "app/src/test/resources/quality-vectors.json",
+  "sha256": "21cdbcaa1b58761d936d1216d4728fb81ccf7b09198a213edde5087ee234ba1f"
+ }
+}

@@ -1,0 +1,1528 @@
+{
+ "buffer": {
+  "app_floor_pct": 60,
+  "app_floor_source": "com.ape.crystalagent.BufferPolicy (contrato I15)",
+  "by_profile": {
+   "P0": {
+    "buffer_s": 20,
+    "floor_ms": 25333,
+    "fps": 30,
+    "height": 4320,
+    "master_floor_pct": 30,
+    "max_ms": 30000,
+    "min_ms": 9000,
+    "target_ms": 15000,
+    "width": 7680
+   },
+   "P0.5": {
+    "buffer_s": 15,
+    "floor_ms": 20000,
+    "fps": 60,
+    "height": 3240,
+    "master_floor_pct": 30,
+    "max_ms": 40000,
+    "min_ms": 12000,
+    "target_ms": 20000,
+    "width": 5760
+   },
+   "P1": {
+    "buffer_s": 12,
+    "floor_ms": 16000,
+    "fps": 60,
+    "height": 2160,
+    "master_floor_pct": 30,
+    "max_ms": 48000,
+    "min_ms": 15000,
+    "target_ms": 24000,
+    "width": 3840
+   },
+   "P1.5": {
+    "buffer_s": 12,
+    "floor_ms": 16000,
+    "fps": 60,
+    "height": 3240,
+    "master_floor_pct": 30,
+    "max_ms": 40000,
+    "min_ms": 12000,
+    "target_ms": 20000,
+    "width": 5760
+   },
+   "P2": {
+    "buffer_s": 10,
+    "floor_ms": 13333,
+    "fps": 30,
+    "height": 2160,
+    "master_floor_pct": 30,
+    "max_ms": 48000,
+    "min_ms": 15000,
+    "target_ms": 24000,
+    "width": 3840
+   },
+   "P2.5": {
+    "buffer_s": 10,
+    "floor_ms": 13333,
+    "fps": 60,
+    "height": 3240,
+    "master_floor_pct": 30,
+    "max_ms": 40000,
+    "min_ms": 12000,
+    "target_ms": 20000,
+    "width": 5760
+   },
+   "P3": {
+    "buffer_s": 8,
+    "floor_ms": 10667,
+    "fps": 60,
+    "height": 1080,
+    "master_floor_pct": 30,
+    "max_ms": 54000,
+    "min_ms": 17000,
+    "target_ms": 27000,
+    "width": 1920
+   },
+   "P3.5": {
+    "buffer_s": 10,
+    "floor_ms": 13333,
+    "fps": 60,
+    "height": 3240,
+    "master_floor_pct": 30,
+    "max_ms": 40000,
+    "min_ms": 12000,
+    "target_ms": 20000,
+    "width": 5760
+   },
+   "P4": {
+    "buffer_s": 10,
+    "floor_ms": 13333,
+    "fps": 30,
+    "height": 720,
+    "master_floor_pct": 30,
+    "max_ms": 60000,
+    "min_ms": 19000,
+    "target_ms": 30000,
+    "width": 1280
+   },
+   "P4.5": {
+    "buffer_s": 10,
+    "floor_ms": 13333,
+    "fps": 60,
+    "height": 3240,
+    "master_floor_pct": 30,
+    "max_ms": 40000,
+    "min_ms": 12000,
+    "target_ms": 20000,
+    "width": 5760
+   },
+   "P5": {
+    "buffer_s": 5,
+    "floor_ms": 6667,
+    "fps": 30,
+    "height": 480,
+    "master_floor_pct": 30,
+    "max_ms": 34000,
+    "min_ms": 11000,
+    "target_ms": 17000,
+    "width": 854
+   },
+   "P5.5": {
+    "buffer_s": 12,
+    "floor_ms": 16000,
+    "fps": 60,
+    "height": 3240,
+    "master_floor_pct": 30,
+    "max_ms": 40000,
+    "min_ms": 12000,
+    "target_ms": 20000,
+    "width": 5760
+   }
+  },
+  "rule": "floor_ms = master.profiles[slot].settings.playerBuffer; RAISE_BUFFER(buffer_target_ms=floor_ms) solo con medicion fresca por debajo del piso"
+ },
+ "canvas_cells": [
+  {
+   "objective": "7680×4320",
+   "profile": "P0",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P0",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P0",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P0",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P0",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P0.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P0.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P0.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P0.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P0.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P1",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P1",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P1",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P1",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P1",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P1.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P1.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P1.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P1.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P1.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P2",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P2",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P2",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P2",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P2",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P2.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P2.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P2.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P2.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P2.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P3",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P3",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P3",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P3",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P3",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P3.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P3.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P3.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P3.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P3.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P4",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P4",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P4",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P4",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P4",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P4.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P4.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P4.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P4.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P4.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "7680×4320",
+   "profile": "P5.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "5760×3240",
+   "profile": "P5.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "3840×2160",
+   "profile": "P5.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "2560×1440",
+   "profile": "P5.5",
+   "state": "NOT_VERIFIED"
+  },
+  {
+   "objective": "1920×1080",
+   "profile": "P5.5",
+   "state": "NOT_VERIFIED"
+  }
+ ],
+ "counts": {
+  "canvas_cells": 60,
+  "codec_cascade": 13,
+  "decisions": 12,
+  "levers": 9,
+  "norms": 13,
+  "profiles": 12,
+  "stages": 84
+ },
+ "delivery": {
+  "filters": "not_applied",
+  "flag": "APE_BRAIN_VPP_WRITE",
+  "flag_default": 0,
+  "ott_parser": {
+   "evidence": "A5/t7 2026-12-09: literal video-filter ausente en las 2.289 entradas del APK y en los 4 DEX",
+   "exthttp_keys": [
+    "http-origin",
+    "http-referrer",
+    "http-user-agent",
+    "sub-file"
+   ],
+   "exthttp_other_keys": "ignored",
+   "exthttp_video_filter": "ignored",
+   "kodiprop": "closed"
+  },
+  "real_filter_path": "vpp_native_phase2 | own_player_omega",
+  "stages_are_reference": true,
+  "video_filter_emitted": false,
+  "vpp_phase": 1
+ },
+ "fallback": {
+  "audio_route": {
+   "decision": "HOLD_AUDIO_ROUTE",
+   "osd_state": "AUDIO_ROUTE"
+  },
+  "cascade": [
+   {
+    "capacity": "8192x4320 @ 120fps",
+    "fps": 120.0,
+    "height": 4320,
+    "level": 6.2,
+    "tier": 1,
+    "width": 8192
+   },
+   {
+    "capacity": "8192x4320 @ 60fps",
+    "fps": 60.0,
+    "height": 4320,
+    "level": 6.1,
+    "tier": 2,
+    "width": 8192
+   },
+   {
+    "capacity": "8192x4320 @ 30fps",
+    "fps": 30.0,
+    "height": 4320,
+    "level": 6.0,
+    "tier": 3,
+    "width": 8192
+   },
+   {
+    "capacity": "4096x2160 @ 120fps",
+    "fps": 120.0,
+    "height": 2160,
+    "level": 5.2,
+    "tier": 4,
+    "width": 4096
+   },
+   {
+    "capacity": "4096x2160 @ 60fps",
+    "fps": 60.0,
+    "height": 2160,
+    "level": 5.1,
+    "tier": 5,
+    "width": 4096
+   },
+   {
+    "capacity": "4096x2160 @ 30fps",
+    "fps": 30.0,
+    "height": 2160,
+    "level": 5.0,
+    "tier": 6,
+    "width": 4096
+   },
+   {
+    "capacity": "2048x1080 @ 60fps",
+    "fps": 60.0,
+    "height": 1080,
+    "level": 4.1,
+    "tier": 7,
+    "width": 2048
+   },
+   {
+    "capacity": "1920x1080 @ 50fps",
+    "fps": 50.0,
+    "height": 1080,
+    "level": 4.1,
+    "tier": 8,
+    "width": 1920
+   },
+   {
+    "capacity": "2048x1080 @ 30fps",
+    "fps": 30.0,
+    "height": 1080,
+    "level": 4.0,
+    "tier": 9,
+    "width": 2048
+   },
+   {
+    "capacity": "1280x720 @ 60fps",
+    "fps": 60.0,
+    "height": 720,
+    "level": 3.1,
+    "tier": 10,
+    "width": 1280
+   },
+   {
+    "capacity": "1280x720 @ 33.7fps",
+    "fps": 33.7,
+    "height": 720,
+    "level": 3.1,
+    "tier": 11,
+    "width": 1280
+   },
+   {
+    "capacity": "854x480 @ 30fps",
+    "fps": 30.0,
+    "height": 480,
+    "level": 3.0,
+    "tier": 12,
+    "width": 854
+   },
+   {
+    "capacity": "720x480 @ 30fps",
+    "fps": 30.0,
+    "height": 480,
+    "level": 3.0,
+    "tier": 13,
+    "width": 720
+   }
+  ],
+  "codec_rank": {
+   "av01": 1,
+   "av1": 1,
+   "avc1": 2,
+   "avc3": 2,
+   "dvh1": 0,
+   "dvhe": 0,
+   "h264": 2,
+   "h265": 0,
+   "hev1": 0,
+   "hevc": 0,
+   "hvc1": 0
+  },
+  "freeze": {
+   "decision": "RECOVER_ZAP",
+   "reason_code": "FREEZE_DETECTED",
+   "settings": {
+    "guard_enabled": true,
+    "zap_max_attempts": 2,
+    "zap_window_s": 30
+   }
+  },
+  "hls_chain_unplayable": {
+   "decision": "FAILOVER_TS",
+   "segment_status": "4xx",
+   "settings": {
+    "retry_attempts": 1,
+    "retry_backoff_ms": 500
+   },
+   "ts_status": "2xx"
+  },
+  "source_4xx": {
+   "attempts_below": 2,
+   "backoff_formula": "base * 2^attempt",
+   "backoff_ms_base": 1000,
+   "decision": "RETRY_BACKOFF",
+   "persistent_decision": "FAILOVER_SOURCE",
+   "persistent_settings": {
+    "retry_attempts": 1,
+    "retry_backoff_ms": 2000
+   }
+  }
+ },
+ "generated_by": "devices/unified-700/make-quality-master.py",
+ "integrity": {
+  "self_sha256": "eb5a667c461fa054a74d65e68564a0d01e784e7b288520ee1ef937792b2ca2e2"
+ },
+ "levers": {
+  "allowlist": {
+   "buffer_target_ms": {
+    "max": 900000,
+    "min": 0,
+    "type": "int"
+   },
+   "guard_enabled": {
+    "type": "bool"
+   },
+   "osd_state": {
+    "regex": "[A-Z_]{1,32}",
+    "type": "string"
+   },
+   "player_hint": {
+    "regex": "(?:ape|ott|native)",
+    "type": "string"
+   },
+   "profile_id": {
+    "regex": "P[0-5](?:\\.5)?",
+    "type": "string"
+   },
+   "retry_attempts": {
+    "max": 5,
+    "min": 0,
+    "type": "int"
+   },
+   "retry_backoff_ms": {
+    "max": 60000,
+    "min": 0,
+    "type": "int"
+   },
+   "zap_max_attempts": {
+    "max": 3,
+    "min": 0,
+    "type": "int"
+   },
+   "zap_window_s": {
+    "max": 120,
+    "min": 1,
+    "type": "int"
+   }
+  },
+  "decisions": [
+   "HOLD",
+   "OBSERVE",
+   "RAISE_BUFFER",
+   "RETRY_BACKOFF",
+   "FAILOVER_TS",
+   "FAILOVER_SOURCE",
+   "DOWNGRADE_PROFILE",
+   "RECOVER_ZAP",
+   "HOLD_AUDIO_ROUTE",
+   "HOLD_NATIVE",
+   "SURFACE_ERROR",
+   "TRIAGE"
+  ],
+  "forbidden_system": [
+   "pq_*",
+   "ai_*",
+   "aipq_*",
+   "aisr_*",
+   "com.amazon.tv.*",
+   "match_content_frame_rate",
+   "hdr_conversion_mode"
+  ],
+  "mapping": {
+   "buffer_target_ms": {
+    "component": "com.ape.crystalagent.PlaybackPolicy",
+    "lever": "buffer_min_s",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "live"
+   },
+   "guard_enabled": {
+    "component": "com.ape.crystalagent.quality.PlaybackGuard",
+    "lever": "watchdog_enabled",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "live"
+   },
+   "osd_state": {
+    "component": "com.ape.crystalagent.OttOsdStatus",
+    "lever": "osd_state",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "declared"
+   },
+   "player_hint": {
+    "component": "com.ape.crystalagent.PlayerHub",
+    "lever": "player_hint",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "declared"
+   },
+   "profile_id": {
+    "component": "com.ape.crystalagent.PrismaProfile",
+    "lever": "profile_slot",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "live"
+   },
+   "retry_attempts": {
+    "component": "com.ape.fluid.core.PlaybackGuard",
+    "lever": "Config.maxRecoveryAttempts",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "declared"
+   },
+   "retry_backoff_ms": {
+    "component": "com.ape.fluid.core.PlaybackGuard",
+    "lever": "Config.baseBackoffMs",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "declared"
+   },
+   "zap_max_attempts": {
+    "component": "com.ape.crystalagent.quality.PlaybackGuard",
+    "lever": "recovery_budget",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "live"
+   },
+   "zap_window_s": {
+    "component": "com.ape.crystalagent.quality.PlaybackGuard",
+    "lever": "recovery_window_s",
+    "surface": "app",
+    "system_settings": false,
+    "wired": "live"
+   }
+  },
+  "namespace": "ape.brain.app",
+  "settings_scope": "app_level"
+ },
+ "norms": [
+  {
+   "control": "Fuente · lado corto ≤1080",
+   "rule": "4K → 1440p → 1080p. Incluye 480p y 720p; para una fuente 1080p se elimina el objetivo igual."
+  },
+  {
+   "control": "Fuente · >1080 y ≤1440",
+   "rule": "6K → 4K."
+  },
+  {
+   "control": "Fuente · >1440 y ≤2160",
+   "rule": "8K → 6K."
+  },
+  {
+   "control": "Fuente · >2160",
+   "rule": "Evaluar 8K solo si es una ampliación estricta compatible. Nunca degradar la fuente."
+  },
+  {
+   "control": "Dimensiones nominales",
+   "rule": "8K 7680×4320; 6K 5760×3240; 4K 3840×2160; 1440p 2560×1440; 1080p 1920×1080."
+  },
+  {
+   "control": "Admisión por objetivo",
+   "rule": "Reconstrucción sintética obligatoria. Eliminar objetivos iguales o inferiores a la geometría activa; preservar aspecto y SAR; sin recortar, bajar resolución de fuente, recomprimir ni cambiar modo HDMI. Restaurar al tamaño nativo no es escalado."
+  },
+  {
+   "control": "Orden y protección",
+   "rule": "Evaluar el objetivo más alto elegible y continuar en orden solo si no supera las comprobaciones. Si ninguno acredita mejora sostenible, conservar nativo y declarar NOT_VERIFIED; no anunciar un objetivo activo."
+  },
+  {
+   "control": "Percepción A/B",
+   "rule": "Mismo fragmento, perfil, modo HDMI, panel y distancia habitual. Cada criterio de la matriz complementa, no sustituye, la ausencia de regresión en textura, legibilidad, color y movimiento. Los cinco criterios son comunes a los 12 perfiles."
+  },
+  {
+   "control": "Evidencia de ejecución",
+   "rule": "Misma fuente/sesión: distinguir resolución de entrada, raster interno completado y entrega HDMI. Un lienzo, un contador de efecto o salida 4K no acreditan raster interno. OMEGA propio no certifica OTT."
+  },
+  {
+   "control": "Continuidad",
+   "rule": "0 descartes, congelamientos, interrupciones, vaciados de búfer, cortes y repeticiones de segmentos adicionales atribuibles al LAB. Preservar FPS de origen. Falta de medición = N/D, no cero."
+  },
+  {
+   "control": "Antirregresión óptica",
+   "rule": "Overshoot de luma y croma ≤2%; contorno RMS ≤0,5 px; grano, parpadeo y realce de croma añadidos = 0; textura y legibilidad sin regresión."
+  },
+  {
+   "control": "Homologación",
+   "rule": "7.200 s de estabilidad, ≥20 zaps, objetivo poszap ≤10 s, margen de caudal ≥1,3 y tolerancia a múltiplo entero de 0,02 Hz cuando aplique. Un piloto no sustituye la homologación."
+  },
+  {
+   "control": "Alcance de esta edición",
+   "rule": "Se añaden dos hojas. Las etapas L1–L7 y las 12 marcas MEMC de v9.4.2 se preservan como referencia histórica; no indican que los filtros se estén ejecutando."
+  }
+ ],
+ "player": {
+  "canvas_nominal": [
+   [
+    "8K",
+    "7680x4320"
+   ],
+   [
+    "6K",
+    "5760x3240"
+   ],
+   [
+    "4K",
+    "3840x2160"
+   ],
+   [
+    "1440p",
+    "2560x1440"
+   ],
+   [
+    "1080p",
+    "1920x1080"
+   ]
+  ],
+  "cap": {
+   "generic": [
+    7680,
+    4320
+   ],
+   "ott": [
+    3840,
+    2160
+   ]
+  },
+  "dot5": "explicit_only",
+  "ladder": [
+   [
+    854,
+    480
+   ],
+   [
+    1280,
+    720
+   ],
+   [
+    1920,
+    1080
+   ],
+   [
+    2560,
+    1440
+   ],
+   [
+    3840,
+    2160
+   ],
+   [
+    5760,
+    3240
+   ],
+   [
+    7680,
+    4320
+   ]
+  ],
+  "never_upscale": true
+ },
+ "profiles": [
+  {
+   "class": "HDR (BT.2020/PQ)",
+   "fps": 30,
+   "id": "P0",
+   "name": "8K Master",
+   "stages": [
+    {
+     "filter": "nlmeans=s=3.0:p=7:r=15, gradfun=radius=16:strength=1.0",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P0.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full | Nota: solo perfiles BT.2020/PQ; SDR queda intacto",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.99,
+   "track": "7680x4320"
+  },
+  {
+   "class": "HDR (BT.2020/PQ)",
+   "fps": 60,
+   "id": "P1",
+   "name": "4K UHD Pro",
+   "stages": [
+    {
+     "filter": "nlmeans=s=3.0:p=7:r=15, gradfun=radius=16:strength=1.0",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P1.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full | Nota: solo perfiles BT.2020/PQ; SDR queda intacto",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.99,
+   "track": "3840x2160"
+  },
+  {
+   "class": "HDR (BT.2020/PQ)",
+   "fps": 30,
+   "id": "P2",
+   "name": "4K Balanced",
+   "stages": [
+    {
+     "filter": "nlmeans=s=2.8:p=6:r=13, gradfun=radius=14:strength=0.9",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P2.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full | Nota: solo perfiles BT.2020/PQ; SDR queda intacto",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.99,
+   "track": "3840x2160"
+  },
+  {
+   "class": "SDR (BT.709) + RIGOR v1",
+   "fps": 60,
+   "id": "P3",
+   "name": "FHD 1080p",
+   "stages": [
+    {
+     "filter": "nlmeans=s=2.5:p=5:r=11, gradfun=radius=12:strength=0.8",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P3.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "cas=strength=0.40, zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited | Nota: RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.98,
+   "track": "1920x1080"
+  },
+  {
+   "class": "SDR (BT.709) + RIGOR v1",
+   "fps": 30,
+   "id": "P4",
+   "name": "HD 720p",
+   "stages": [
+    {
+     "filter": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P4.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "cas=strength=0.40, zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited | Nota: RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.97,
+   "track": "1280x720"
+  },
+  {
+   "class": "SDR (BT.709) + RIGOR v1",
+   "fps": 30,
+   "id": "P5",
+   "name": "SD 480p",
+   "stages": [
+    {
+     "filter": "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P5.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "cas=strength=0.40, zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited | Nota: RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.95,
+   "track": "854x480"
+  },
+  {
+   "class": "HDR (BT.2020/PQ)",
+   "fps": 60,
+   "id": "P0.5",
+   "name": "6K Emulated (P0)",
+   "stages": [
+    {
+     "filter": "nlmeans=s=3.0:p=7:r=15, gradfun=radius=16:strength=1.0",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P0.5.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full | Nota: solo perfiles BT.2020/PQ; SDR queda intacto",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.99,
+   "track": "5760x3240"
+  },
+  {
+   "class": "HDR (BT.2020/PQ)",
+   "fps": 60,
+   "id": "P1.5",
+   "name": "6K Emulated (P1)",
+   "stages": [
+    {
+     "filter": "nlmeans=s=3.0:p=7:r=15, gradfun=radius=16:strength=1.0",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P1.5.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full | Nota: solo perfiles BT.2020/PQ; SDR queda intacto",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.99,
+   "track": "5760x3240"
+  },
+  {
+   "class": "HDR (BT.2020/PQ)",
+   "fps": 60,
+   "id": "P2.5",
+   "name": "6K Emulated (P2)",
+   "stages": [
+    {
+     "filter": "nlmeans=s=2.8:p=6:r=13, gradfun=radius=14:strength=0.9",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P2.5.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "zscale=transfer=st2084:primaries=bt2020:matrix=2020ncl:dither=error_diffusion:range=full | Nota: solo perfiles BT.2020/PQ; SDR queda intacto",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.99,
+   "track": "5760x3240"
+  },
+  {
+   "class": "SDR (BT.709) + RIGOR v1",
+   "fps": 60,
+   "id": "P3.5",
+   "name": "6K Emulated (P3)",
+   "stages": [
+    {
+     "filter": "nlmeans=s=2.5:p=5:r=11, gradfun=radius=12:strength=0.8",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P3.5.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "cas=strength=0.40, zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited | Nota: RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.98,
+   "track": "5760x3240"
+  },
+  {
+   "class": "SDR (BT.709) + RIGOR v1",
+   "fps": 60,
+   "id": "P4.5",
+   "name": "6K Emulated (P4)",
+   "stages": [
+    {
+     "filter": "hqdn3d=luma_spatial=2.0:chroma_spatial=1.5:luma_tmp=3.0:chroma_tmp=2.5",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P4.5.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "cas=strength=0.40, zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited | Nota: RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.97,
+   "track": "5760x3240"
+  },
+  {
+   "class": "SDR (BT.709) + RIGOR v1",
+   "fps": 60,
+   "id": "P5.5",
+   "name": "6K Emulated (P5)",
+   "stages": [
+    {
+     "filter": "hqdn3d=luma_spatial=3.0:chroma_spatial=2.0:luma_tmp=4.0:chroma_tmp=3.0",
+     "role": "L1 · Denoise (DNR OMEGA)",
+     "stage": "L1_dnr"
+    },
+    {
+     "filter": "atadenoise",
+     "role": "L2 · Deband",
+     "stage": "L2_deband"
+    },
+    {
+     "filter": "bwdif (heredado del Maestro, intacto)",
+     "role": "L3 · Deinterlace",
+     "stage": "L3_deinterlace"
+    },
+    {
+     "filter": "ref: profiles.P5.5.output_scale — lanczos contain + pad black (intacto por doctrina)",
+     "role": "L4 · Escalado al canvas",
+     "stage": "L4_scale_to_canvas"
+    },
+    {
+     "filter": "unsharp heredado del Maestro (por nivel de calidad)",
+     "role": "L5 · Sharpen",
+     "stage": "L5_sharpen"
+    },
+    {
+     "filter": "cas=strength=0.40, zscale=transfer=bt709:primaries=bt709:matrix=bt709:dither=error_diffusion:range=limited | Nota: RIGOR SDR v1: sharpening adaptativo al contraste (CAS, sin halos) + colorimetría bt709 con dither error_diffusion range=limited; equivalente propio del dither HDR",
+     "role": "L6 · Color science + dither",
+     "stage": "L6_hdr_colorspace_dither"
+    },
+    {
+     "filter": "minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:vsbmc=1:me=epzs:scd=5 | Nota: MEMC mci/aobmc/vsbmc; scd evita escena-cuts artificiales",
+     "role": "L7 · MEMC (interpolación)",
+     "stage": "L7_memc"
+    }
+   ],
+   "threshold": 0.95,
+   "track": "5760x3240"
+  }
+ ],
+ "schema": "ape.quality.master/1",
+ "slot": {
+  "default": "P3",
+  "escalation": {
+   "P0": "P0",
+   "P1": "P0",
+   "P2": "P1",
+   "P3": "P2",
+   "P4": "P3",
+   "P5": "P4"
+  },
+  "height_slot": [
+   [
+    4320,
+    "P0",
+    "8K"
+   ],
+   [
+    2160,
+    "P1",
+    "4K"
+   ],
+   [
+    1080,
+    "P3",
+    "FHD"
+   ],
+   [
+    720,
+    "P4",
+    "HD"
+   ],
+   [
+    1,
+    "P5",
+    "SD"
+   ]
+  ],
+  "measured_height_wins": true,
+  "premium_tokens": [
+   "DAZN",
+   "ESPN",
+   "SKY",
+   "HBO",
+   "UFC",
+   "NBA",
+   "F1",
+   "DISNEY",
+   "NETFLIX"
+  ],
+  "rules": [
+   [
+    "\\b(8K|4320)\\b",
+    "P0",
+    "8K"
+   ],
+   [
+    "\\b(4K|UHD|2160)\\b",
+    "P1",
+    "4K"
+   ],
+   [
+    "\\b(FHD|1080)\\b",
+    "P3",
+    "FHD"
+   ],
+   [
+    "\\b(HD|720)\\b",
+    "P4",
+    "HD"
+   ],
+   [
+    "\\b(SD|480|360|240)\\b",
+    "P5",
+    "SD"
+   ]
+  ]
+ },
+ "sources": [
+  {
+   "path": "server/LAB-Maestro-v9.4.2.json",
+   "sha256": "85100583d1ef485efce065a8147f4d1a9a6e91df718a5f217e6856c29ef1dd49"
+  },
+  {
+   "path": "server/APE-Fusion-Premium-OTT-API.json",
+   "sha256": "3ddc5387ed9b65ad08d0a7dd866e20ece13dece66bc9368a5f9c9688adcb0f7d"
+  },
+  {
+   "path": "server/channel_master.py",
+   "sha256": "58fe4e0318bd2596015fc148e91fd71e6bc2edc8c4c0ba7020665788841a286e"
+  },
+  {
+   "path": "server/quality_brain.py",
+   "sha256": "02dcd78b694810dce717ae4ca6744af41e1f33dff21a38df5e97faf377b7a9d9"
+  },
+  {
+   "path": "server/brain_advice.py",
+   "sha256": "f4b0678eb38bcc221d272130532d4d56dacd224e94be87ab29d7415f4f93a4a2"
+  }
+ ],
+ "version": "9.4.2-unified-700"
+}
