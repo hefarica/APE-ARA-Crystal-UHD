@@ -74,14 +74,14 @@ class MediaSessionBridge(unittest.TestCase):
                 return r.status,r.read()
         except HTTPError as e:return e.code,e.read()
 
-    def media(self,event="activated",title="COL┃ TELE CARIBE FHD",state=3,active=True,
+    def media(self,event="activated",title="COL┃ TELE CARIBE FHD",display_title=None,state=3,active=True,
               updated=1000,received=1100,sample_age=0,position=0,buffered=5024,token="a"*32,seq=None,**extra):
         self.seq=self.seq+1 if seq is None else seq
         session={"package":PACKAGE,"token_hash":token,"active":active,"state":state,
                  "state_name":"PLAYING" if state==3 else "NONE","actions":5,
                  "position_ms":position,"buffered_ms":buffered,"speed":1.0,
                  "updated_ms":updated,"received_ms":received,
-                 "metadata":{"title":title,"media_id":None,"artist":None,"album":None,"display_title":None}}
+                 "metadata":{"title":title,"media_id":None,"artist":None,"album":None,"display_title":display_title}}
         body={"schema":"ape.ott.media_session/1","device_id":self.device,"agent_session":self.agent,
               "seq":self.seq,"event":event,"sample_age_ms":sample_age,"session":session,"fixture":False}
         body.update(extra)
@@ -162,6 +162,12 @@ class MediaSessionBridge(unittest.TestCase):
         code,body=self.call("status/"+self.tokens["read"])
         self.assertEqual(code,200)
         self.assertEqual(json.loads(body)["ott"]["active_channel"]["name"],"COL┃ TELE CARIBE FHD")
+
+    def test_display_title_is_used_when_title_is_absent(self):
+        code,r=self.post(self.media(title=None,display_title="COL┃ TELE CARIBE FHD"))
+        self.assertEqual(code,200)
+        self.assertEqual(r["state"]["active_channel"]["name"],"COL┃ TELE CARIBE FHD")
+        self.assertEqual(r["state"]["active_provider"]["id"],"line.mytvtvone.com")
 
     def test_unknown_keys_are_rejected(self):
         self.assertEqual(self.post(self.media(extra="x"))[0],400)

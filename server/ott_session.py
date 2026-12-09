@@ -267,7 +267,7 @@ class MediaSessionState:
         payload = validate(payload)
         now = int(self.clock())
         s = payload["session"]
-        title = s["metadata"]["title"]
+        title = s["metadata"]["title"] or s["metadata"]["display_title"]
         with self.lock:
             # Ordering is per device+agent session; a new agent session restarts seq.
             same = (payload["device_id"] == self.data.get("last_device") and
@@ -306,6 +306,11 @@ class MediaSessionState:
                     "active": s["active"], "state": s["state"], "state_name": s["state_name"],
                     "actions": s["actions"], "position_ms": s["position_ms"],
                     "buffered_ms": s["buffered_ms"], "speed": s["speed"],
+                    "metadata": {"title": s["metadata"]["title"],
+                                 "display_title": s["metadata"]["display_title"],
+                                 "media_id": s["metadata"]["media_id"],
+                                 "artist": s["metadata"]["artist"],
+                                 "album": s["metadata"]["album"]},
                     "updated_ms": s["updated_ms"], "received_ms": s["received_ms"],
                     "publication_age_ms": publication_age,
                     "sample_age_ms": payload["sample_age_ms"],
