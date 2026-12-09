@@ -131,6 +131,7 @@ class Catalog:
         self.stamp = None
         self.by_title = {}
         self.by_stream = {}
+        self.account_ids = {}
         self.channels = 0
         self.accounts = {}
 
@@ -154,14 +155,19 @@ class Catalog:
             if stamp == self.stamp:
                 return True
             by_title, by_stream, accounts, count = {}, {}, {}, 0
+            prefixes = {}
             for name, attrs, url in self._read(path):
                 account = self._host(url)
                 if account is None:
                     continue
                 stream_id = self._stream_id(url)
-                entry = {"name": name, "tvg_id": attrs.get("tvg-id") or None,
+                tvg_id = attrs.get("tvg-id") or None
+                entry = {"name": name, "tvg_id": tvg_id,
                          "group": attrs.get("group-title") or None,
                          "account": account, "stream_id": stream_id}
+                prefix = self._tvg_prefix(tvg_id, stream_id)
+                if prefix:
+                    prefixes.setdefault(account, set()).add(prefix)
                 key = normalize(name)
                 if key and key not in by_title:
                     by_title[key] = entry
@@ -171,8 +177,19 @@ class Catalog:
                 count += 1
             self.by_title, self.by_stream = by_title, by_stream
             self.accounts, self.channels = accounts, count
+            self.account_ids = {host: next(iter(v)) for host, v in prefixes.items() if len(v) == 1}
             self.path, self.stamp = str(path), stamp
         return True
+
+    @staticmethod
+    def _tvg_prefix(tvg_id, stream_id):
+        """The catalogue generator embeds <account>-<stream> in tvg-id. Use it only
+        when the numeric suffix agrees with the URL, so a host can never be
+        relabelled by an unrelated channel."""
+        m = re.fullmatch(r"(.+)-(\d+)", tvg_id or "")
+        if not m or stream_id is None or int(m.group(2)) != stream_id:
+            return None
+        return m.group(1)
 
     @staticmethod
     def _read(path):
@@ -347,7 +364,8 @@ class MediaSessionState:
         for row in self._accounts():
             if row.get("base_url", "").find(account) >= 0:
                 return {"id": row.get("id"), "label": row.get("label"), "host": account}
-        return {"id": account, "label": account, "host": account}
+        label = self.catalog.account_ids.get(account) or account
+        return {"id": label, "label": label, "host": account}
 
     def _accounts(self):
         try:
@@ -362,9 +380,10 @@ class MediaSessionState:
         with self.lock:
             data = json.loads(_canonical(self.data))
         now = self.clock()
-        state_age = max(0.0, now - float(data.get("updated_at_unix", 0) or 0))
-        data["state_age_s"] = round(state_age, 1)
-        data["stale"] = state_age > 30.0
+        updated = float(data.get("updated_at_unix", 0) or 0)
+        state_age = max(0.0, now - updated) if updated else None
+        data["state_age_s"] = round(state_age, 1) if state_age is not None else None
+        data["stale"] = state_age is None or state_age > 30.0
         data["effective_playback"] = data.get("playback", "UNKNOWN") if not data["stale"] else "UNKNOWN"
         # Device timestamps are elapsedRealtime (since boot), never wall clock:
         # only device-reported ages are exposed, never a fabricated server age.

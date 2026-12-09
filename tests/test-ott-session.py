@@ -5,9 +5,9 @@ from urllib.request import ProxyHandler,Request,build_opener
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 PACKAGE="studio.scillarium.ottnavigator"
 CATALOG="""#EXTM3U x-tvg-url="" refresh="1800"
-#EXTINF:-1 tvg-id="telecaribe.co" tvg-name="COL┃ TELE CARIBE FHD" tvg-logo="" group-title="COL┃ COLOMBIA",COL┃ TELE CARIBE FHD
+#EXTINF:-1 tvg-id="principal-1234" tvg-name="COL┃ TELE CARIBE FHD" tvg-logo="" group-title="COL┃ COLOMBIA",COL┃ TELE CARIBE FHD
 http://line.mytvtvone.com/live/USER/PASS/1234.m3u8
-#EXTINF:-1 tvg-id="telecafe.co" tvg-name="COL┃ TELE CAFE HD" tvg-logo="" group-title="COL┃ COLOMBIA",COL┃ TELE CAFE HD
+#EXTINF:-1 tvg-id="principal-5678" tvg-name="COL┃ TELE CAFE HD" tvg-logo="" group-title="COL┃ COLOMBIA",COL┃ TELE CAFE HD
 http://line.mytvtvone.com/live/USER/PASS/5678.m3u8
 """
 
@@ -109,6 +109,13 @@ class MediaSessionBridge(unittest.TestCase):
         self.assertEqual(v["publication"]["buffer_ms"],5024)
         self.assertTrue(v["publication"]["measurement_fresh"])
         self.assertEqual(v["providers"]["line.mytvtvone.com"]["state"],"PLAYING")
+
+    def test_tvg_prefix_requires_matching_stream(self):
+        sys.path.insert(0,str(ROOT/"server"))
+        from ott_session import Catalog
+        self.assertEqual(Catalog._tvg_prefix("principal-1234",1234),"principal")
+        self.assertIsNone(Catalog._tvg_prefix("principal-9999",1234))
+        self.assertIsNone(Catalog._tvg_prefix("principal-1234",None))
 
     def test_unknown_title_is_never_guessed(self):
         code,r=self.post(self.media(title="X┃ CANAL INEXISTENTE"))
