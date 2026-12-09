@@ -362,11 +362,12 @@ class MediaSessionState:
         with self.lock:
             data = json.loads(_canonical(self.data))
         now = self.clock()
-        pub = data.get("publication")
-        if pub:
-            pub["age_ms"] = max(0, int(now * 1000) - int(pub["received_ms"])) if pub.get("received_ms") else None
-            # received_ms is elapsedRealtime on the device, not epoch: expose only
-            # the device-reported ages, never a fabricated wall-clock age.
+        state_age = max(0.0, now - float(data.get("updated_at_unix", 0) or 0))
+        data["state_age_s"] = round(state_age, 1)
+        data["stale"] = state_age > 30.0
+        data["effective_playback"] = data.get("playback", "UNKNOWN") if not data["stale"] else "UNKNOWN"
+        # Device timestamps are elapsedRealtime (since boot), never wall clock:
+        # only device-reported ages are exposed, never a fabricated server age.
         for row in data.get("providers", {}).values():
             age = max(0, now - float(row.get("last_seen_unix", now)))
             row["age_s"] = round(age, 1)
