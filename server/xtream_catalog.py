@@ -25,9 +25,11 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -115,6 +117,16 @@ def api(base, user, pwd, action=None, timeout=20):
         return None
 
 
+def sanitize_id(raw: str, account: str, sid: int) -> str:
+    """tvg-id valido para el JIT: ASCII, [A-Za-z0-9_.-], <=80, fallback estable."""
+    s = unicodedata.normalize("NFKD", raw or "").encode("ascii", "ignore").decode("ascii")
+    s = re.sub(r"[^A-Za-z0-9_.-]+", "-", s).strip("-.")
+    s = s[:80]
+    if not s:
+        s = f"{account}-{sid}"
+    return s
+
+
 def stream_url(acc: Account, sid: int) -> str:
     ext = "ts" if acc.output == "ts" else "m3u8"
     return (f"{acc.base_url}/live/{urllib.parse.quote(acc.username)}/"
@@ -133,6 +145,7 @@ def fetch_account(acc: Account) -> list:
             if isinstance(c, dict):
                 names[str(c.get("category_id"))] = str(c.get("category_name") or "").strip()
     out = []
+    used = set()
     if not isinstance(streams, list):
         return out
     for s in streams:
@@ -145,7 +158,11 @@ def fetch_account(acc: Account) -> list:
         name = str(s.get("name") or f"CANAL {sid}").strip()
         cid = str(s.get("category_id") or "")
         group = names.get(cid) or acc.label or acc.id
-        tvg = str(s.get("epg_channel_id") or "").strip() or f"{acc.id}-{sid}"
+        raw_id = str(s.get("epg_channel_id") or "").strip()
+        tvg = sanitize_id(raw_id, acc.id, sid)
+        while tvg in used:
+            tvg = sanitize_id(f"{tvg}-{sid}", acc.id, sid)
+        used.add(tvg)
         out.append(Entry(account=acc.id, stream_id=sid, name=name, group=group,
                          tvg_id=tvg, logo=str(s.get("stream_icon") or ""),
                          url=stream_url(acc, sid)))
