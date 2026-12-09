@@ -51,6 +51,7 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - `master/align` — `document_aligned: true`, `codec_capacity.fits: 12` y cero `gaps`; si falta, el libro y el despliegue no están alineados.
 - `brain/state` — servicio activo, advice fresco, presupuesto con remanente; `llm.used` solo en TRIAGE.
 - `bash -n vps/channel-bridge/install.sh vps/channel-bridge/rollback.sh vps/quality-brain/install.sh vps/quality-brain/rollback.sh vps/projection/install.sh vps/projection/rollback.sh vps/projection/ape-light-post.sh`.
+- **VPS por envoltorio (A0)**: `vps/projection` solo se activa con `vps/projection/activate-*.sh` (7 fases, recibos, rollback automático). `install.sh` directo y la edición manual del VPS quedan prohibidos. La excepción manual está en `docs/EXCEPCION-A0-2026-12-09.md` y caduca cuando CI/CD despliegue `vps/projection`.
 - Un HTTP 200, un ACK `observed`, un HUD verde o una salida 4K **no** prueban presentación ni filtros aplicados.
 
 ## 5. Agentes de dominio y no-bloqueo
