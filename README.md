@@ -124,3 +124,7 @@ Consultar [registro del ciclo 02](docs/APE-Ciclo-02.md) y [matriz de las 60 celd
 ## Ciclo 04 — HTTPS privado propio en VPS
 
 [Registro y matriz de cierre](docs/APE-Ciclo-04.md). VPS e6155ef acreditado AURE CONVERGED, ruta HTTPS privada de dos objetos probada y revocada (19/19 staging, 18/18 producción); sin servidor PC, sin nueva APK. OTT VOD presentó marcas ~30 FPS, pero SCOT state=6 por exclusión de VodPlayActivity, sin MediaSession vinculada ni marcador óptico comprobado. No certificar reproducción exacta ni actuación. Fuente OTV eliminada, enlace temporal oculto, VPS config SHA original restaurado y directo reanudado. PC exclusivamente ingeniería. Repetir solo mediante VPS autorizado y sin publicar grants. No cambiar gate ni APK en este ensayo.
+
+## Ciclo 06 — Diagnóstico por API bilateral (08-dic-2026)
+
+[Recibo y diagnóstico](docs/APE-Ciclo-06.md), [evidencia JSON](docs/ape-cycle06-api-receipt.json). Prohibido modificar o añadir listas/proveedores; ADB solo mantenimiento autorizado, nunca transporte operativo ni dependencia de pruebas de calidad. AURE CONVERGED e6155ef; 30,028 s de recepción API, 8 registros ACK observación consistentes, luma 16/sd 0/bordes y movimiento 0, buffer y geometría no publicados, hold_native y 0 ACK aplicados. No se acredita muestra óptica ni mejora. Sin cambios runtime ni APK ni nueva infraestructura.
