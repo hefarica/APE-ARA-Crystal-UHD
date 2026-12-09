@@ -40,6 +40,16 @@ MAX_PUBLICATION_AGE_MS = 2000
 PLAYBACK_TTL_MS = 12000
 HEX = re.compile(r"[a-f0-9]{16,64}\Z")
 TITLE_MAX = 200
+# t6: the player may publish the MediaSession error text. It is the only free
+# text in this contract, so it is redacted and capped here, at ingest.
+ERROR_MAX = 160
+SESSION_KEYS = frozenset({
+    "package", "token_hash", "active", "state", "state_name", "actions",
+    "position_ms", "buffered_ms", "speed", "updated_ms", "received_ms", "metadata"})
+SESSION_OPTIONAL = frozenset({"error"})
+_URL = re.compile(r"https?://[^\s\"'<>]+", re.I)
+_CREDENTIAL = re.compile(
+    r"(token|secret|password|authorization|cookie|bearer)\s*[:=]\s*[^\s,;]+", re.I)
 
 
 def _text(value, limit=TITLE_MAX):
@@ -56,6 +66,25 @@ def _int(value, low, high):
     if type(value) is not int or not low <= value <= high:
         raise ValueError("int")
     return value
+
+
+def sanitize_error(value):
+    """Bounded, credential-free MediaSession error text.
+
+    The brain decides on route keywords (audio route, 4xx, freeze), never on
+    provider detail, so the only free text of this contract is redacted here: URLs
+    and `token=...`-style assignments never reach the state file, the event log or
+    the brain. `None` means "the player published no error".
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("error")
+    text = _URL.sub("[url]", value)
+    text = _CREDENTIAL.sub(lambda match: match.group(1) + "=[redacted]", text)
+    text = "".join(c if ord(c) >= 32 and ord(c) != 127 else " " for c in text)
+    text = " ".join(text.split())
+    return text[:ERROR_MAX] or None
 
 
 def normalize(title):
@@ -84,9 +113,8 @@ def validate(payload):
     if payload["event"] not in EVENTS:
         raise ValueError("event")
     s = payload["session"]
-    if not isinstance(s, dict) or set(s) != {
-            "package", "token_hash", "active", "state", "state_name", "actions",
-            "position_ms", "buffered_ms", "speed", "updated_ms", "received_ms", "metadata"}:
+    if (not isinstance(s, dict) or not SESSION_KEYS <= set(s)
+            or set(s) - SESSION_KEYS - SESSION_OPTIONAL):
         raise ValueError("session")
     if s["package"] != PACKAGE:
         raise ValueError("package")
@@ -111,6 +139,8 @@ def validate(payload):
         raise ValueError("metadata")
     for k in m:
         _text(m[k])
+    # Optional in the 699 payload (absent => None); the 700 producer may send it.
+    s["error"] = sanitize_error(s.get("error"))
     return payload
 
 
@@ -248,11 +278,15 @@ class MediaSessionState:
 
     def _event_digest(self, payload):
         s = payload["session"]
-        return hashlib.sha256(_canonical({
+        material = {
             "device": payload["device_id"], "agent": payload["agent_session"],
             "seq": payload["seq"], "event": payload["event"], "state": s["state"],
             "active": s["active"], "title": s["metadata"]["title"],
-            "updated": s["updated_ms"], "received": s["received_ms"]})).hexdigest()[:32]
+            "updated": s["updated_ms"], "received": s["received_ms"]}
+        # 699 payloads (no error) keep their digest byte for byte.
+        if s.get("error"):
+            material["error"] = s["error"]
+        return hashlib.sha256(_canonical(material)).hexdigest()[:32]
 
     def _append_event(self, row):
         try:
@@ -304,6 +338,7 @@ class MediaSessionState:
                 "publication": {
                     "package": s["package"], "token_hash": s["token_hash"],
                     "active": s["active"], "state": s["state"], "state_name": s["state_name"],
+                    "error": s.get("error"),
                     "actions": s["actions"], "position_ms": s["position_ms"],
                     "buffered_ms": s["buffered_ms"], "speed": s["speed"],
                     "metadata": {"title": s["metadata"]["title"],
@@ -330,7 +365,8 @@ class MediaSessionState:
                             "playback": playback})
                 row["plays"] = int(row.get("plays", 0)) + (1 if payload["event"] == "activated" else 0)
                 state["providers"][account] = row
-            if previous.get("state") != s["state"] or previous.get("token_hash") != s["token_hash"]:
+            if (previous.get("state") != s["state"] or previous.get("token_hash") != s["token_hash"]
+                    or previous.get("error") != s.get("error")):
                 state["last_transition_unix"] = now
             else:
                 state["last_transition_unix"] = self.data.get("last_transition_unix", now)
@@ -340,7 +376,7 @@ class MediaSessionState:
             self._append_event({"at_unix": now, "digest": digest, "device_id": payload["device_id"],
                                 "seq": payload["seq"], "event": payload["event"],
                                 "playback": playback, "account": account,
-                                "title": title, "valid": fresh})
+                                "title": title, "valid": fresh, "error": s.get("error")})
             return {
                 "schema": "ape.ott.media_session.receipt/1",
                 "digest": digest, "accepted": True, "duplicate": False,

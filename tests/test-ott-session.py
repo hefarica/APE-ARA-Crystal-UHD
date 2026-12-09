@@ -178,6 +178,55 @@ class MediaSessionBridge(unittest.TestCase):
         self.assertEqual(code,200)
         self.assertIsNone(r["state"]["active_channel"])
 
+    def test_payload_699_without_error_is_still_valid(self):
+        code,r=self.post(self.media())
+        self.assertEqual(code,200)
+        self.assertIsNone(r["state"]["publication"]["error"])
+        raw=(pathlib.Path(self.tmp.name)/"store/ott-session-state.json").read_text(encoding="utf-8")
+        self.assertIn('"error":null',raw)
+
+    def test_payload_700_error_is_accepted_and_sanitized(self):
+        payload=self.media(state=7,active=False,event="state_change")
+        payload["session"]["state_name"]="ERROR"
+        payload["session"]["error"]=("Audio por Bluetooth desconectado "
+                                    "https://line.example/live/USER/PASS/1234.m3u8 token=abc123DEF")
+        code,r=self.post(payload)
+        self.assertEqual(code,200)
+        publication=r["state"]["publication"]
+        self.assertEqual(publication["state_name"],"ERROR")
+        self.assertEqual(publication["error"],
+                         "Audio por Bluetooth desconectado [url] token=[redacted]")
+        self.assertLessEqual(len(publication["error"]),160)
+        self.assertEqual(r["playback"],"INACTIVE")
+        storage=(pathlib.Path(self.tmp.name)/"store")
+        for name in ("ott-session-state.json","ott-session-events.jsonl"):
+            raw=(storage/name).read_text(encoding="utf-8")
+            self.assertNotIn("https://",raw,name)
+            self.assertNotIn("abc123DEF",raw,name)
+            self.assertNotIn("PASS/1234",raw,name)
+        body=json.dumps(r)
+        self.assertNotIn("https://",body)
+        self.assertNotIn("abc123DEF",body)
+
+    def test_error_must_be_text_and_is_bounded(self):
+        payload=self.media();payload["session"]["error"]=123
+        self.assertEqual(self.post(payload)[0],400)
+        payload=self.media();payload["session"]["error"]="x"*500
+        code,r=self.post(payload)
+        self.assertEqual(code,200)
+        self.assertEqual(len(r["state"]["publication"]["error"]),160)
+        payload=self.media();payload["session"]["error"]=""
+        code,r=self.post(payload)
+        self.assertEqual(code,200)
+        self.assertIsNone(r["state"]["publication"]["error"])
+
+    def test_unknown_session_key_is_still_rejected(self):
+        payload=self.media();payload["session"]["trace"]="x"
+        self.assertEqual(self.post(payload)[0],400)
+        payload=self.media();payload["session"]["error"]=None
+        payload["session"].pop("error")
+        self.assertEqual(self.post(payload)[0],200)
+
 
 if __name__=="__main__":
     unittest.main(verbosity=2)

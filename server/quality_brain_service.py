@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -77,6 +78,23 @@ def profile_for(title):
         return "P3"
 
 
+_CREDENTIAL = re.compile(
+    r"(token|secret|password|authorization|cookie|bearer)\s*[:=]\s*[^\s,;]+", re.I)
+
+
+def media_error(value):
+    """The player's error text as a bounded, URL- and credential-free fact (t6).
+
+    The ingest already redacts it; the brain does not trust its inputs and redacts
+    again, so no provider URL or secret can reach a fact digest or an LLM prompt.
+    """
+    if not isinstance(value, str) or not value:
+        return None
+    text = qb.sanitize(value)
+    text = _CREDENTIAL.sub(lambda match: match.group(1) + "=[redacted]", text)
+    return text or None
+
+
 def facts_from(state, master, platform=None):
     """Map the OTT session state to bounded brain facts. No URLs, no secrets.
 
@@ -105,7 +123,9 @@ def facts_from(state, master, platform=None):
         "session": {
             "package": str(publication.get("package") or ""),
             "state": str(publication.get("state_name") or ""),
-            "error": None,
+            # The 700 producer publishes the MediaSession error text; a 699 state
+            # file has no such key and the fact stays None (nothing is invented).
+            "error": media_error(publication.get("error")),
         },
         "probe": {},
         "player": {"path": "ott"},

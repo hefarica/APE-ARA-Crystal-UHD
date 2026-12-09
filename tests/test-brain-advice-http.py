@@ -23,6 +23,8 @@ sys.path.insert(0, str(ROOT / "server"))
 
 import brain_advice as ba  # noqa: E402
 import quality_brain as qb  # noqa: E402
+import quality_brain_service as svc  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
 
 MASTER = ROOT / "server" / "APE-Fusion-Premium-OTT-API.json"
 DEVICE = "16dcd7d0d9b046149c7c0391f467f40a"
@@ -226,6 +228,48 @@ class AdviceRoute(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(self.call("brain/state", auth="device")[0], 404)
         self.assertEqual(self.call("brain/state", auth="device", device=DEVICE)[0], 404)
+
+    def test_media_session_error_becomes_a_hold_audio_route_directive(self):
+        # 700 payload: MediaSession error travels ott-session -> brain -> advice.
+        payload = {
+            "schema": "ape.ott.media_session/1", "device_id": DEVICE,
+            "agent_session": uuid.uuid4().hex, "seq": 1, "event": "state_change",
+            "sample_age_ms": 0, "fixture": False,
+            "session": {"package": "studio.scillarium.ottnavigator",
+                        "token_hash": "b" * 32, "active": False, "state": 7,
+                        "state_name": "ERROR", "actions": 0, "position_ms": -1,
+                        "buffered_ms": -1, "speed": 0.0, "updated_ms": 1000,
+                        "received_ms": 1100,
+                        "error": "Audio por Bluetooth desconectado https://host/x token=abc",
+                        "metadata": {"title": "CANAL", "media_id": None, "artist": None,
+                                     "album": None, "display_title": None}}}
+        code, body, _ = self.call("ott-session", auth="device", device=DEVICE,
+                                  method="POST", body=json.dumps(payload).encode())
+        self.assertEqual(code, 200)
+        publication = json.loads(body)["state"]["publication"]
+        self.assertEqual(publication["state_name"], "ERROR")
+        self.assertEqual(publication["error"],
+                         "Audio por Bluetooth desconectado [url] token=[redacted]")
+        store = self.advice_dir.parent
+        args = SimpleNamespace(
+            ott_state=str(store / "ott-session-state.json"), master=str(MASTER),
+            lab=str(self.base / "lab.json"), out=str(store / "brain-state.json"),
+            budget=str(self.base / "budget.json"), advice_dir=str(self.advice_dir),
+            advice_ttl=60, interval=10, platform=False)
+        doc = svc.tick(args, 1)
+        self.assertEqual(doc["advice"]["decision"], "HOLD_AUDIO_ROUTE")
+        self.assertEqual(doc["advice"]["reason_code"], "AUDIO_ROUTE_ERROR")
+        self.assertEqual(doc["advice"]["settings"], {"osd_state": "AUDIO_ROUTE"})
+        self.assertEqual(doc["publication"]["state"], "PUBLISHED")
+        code, advice, _ = self.advice_json(auth="device", device=DEVICE)
+        self.assertEqual(code, 200)
+        self.assertEqual(advice["decision"], "HOLD_AUDIO_ROUTE")
+        self.assertEqual(advice["settings"], {"osd_state": "AUDIO_ROUTE"})
+        self.assertGreater(advice["ttl_s"], 0)
+        text = json.dumps(advice)
+        # The directive never echoes the player's error text or its URL.
+        self.assertNotIn("Bluetooth", text)
+        self.assertNotIn("http", text)
 
 
 if __name__ == "__main__":

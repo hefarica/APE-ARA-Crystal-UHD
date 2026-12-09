@@ -75,6 +75,30 @@ Recibo medido el 2026-12-09 20:5x UTC (solo lectura, sin desplegar nada):
 | `policy_deltas` | 27.61x filas; último `device-setting` id 27613 (`pq-profile-sync`, `firestick-cali`, prioridad 80): 28 settings, **13 aplicables** (levers VPP) y 15 descartados por el allowlist; 2 vigentes |
 | `APE_4K_BRIDGE_ENABLED` | `effective: true` (`www.conf:509`, `raw "1"`), `brain_process_env: null`: el cerebro **no** consume ese flag |
 
+### 2.2 `session.error` — el error de MediaSession como hecho (t6)
+
+El payload de `/ape/ott/ott-session` (`ape.ott.media_session/1`) acepta desde el build 700 una
+clave **opcional** `session.error`; un payload 699 sin ella sigue siendo válido y el hecho queda
+`null` (nunca se inventa). Con ella, `HOLD_AUDIO_ROUTE` y `TRIAGE` dejan de ser inalcanzables con
+datos reales.
+
+- Saneado **en el ingreso** (`server/ott_session.py:sanitize_error`): URLs → `[url]`,
+  asignaciones `token|secret|password|authorization|cookie|bearer = …` → `[redacted]`, se
+  eliminan caracteres de control y se colapsa el espacio; **máximo 160 caracteres**. `""` y
+  `null` quedan `None`. No es texto libre sin límite: es una pista de ruta.
+- Se persiste en `publication.error` del estado y en la fila `ott-session-events.jsonl`; el
+  digest del evento solo incorpora el error cuando existe (los digests 699 no cambian).
+- `quality_brain_service.facts_from` lo mapea a `session.error` y vuelve a redactar (defensa en
+  profundidad: no confía en su entrada) y `qb.sanitize` limita a 240 caracteres.
+  `session.state` ya lleva `state_name`, así que un `state_name="ERROR"` se ve como `ERROR`.
+- El `advice` **no** devuelve el texto del error: la directiva lleva decisión, `reason_code` y
+  settings app-level; el error no sale del VPS.
+- Pruebas: `tests/test-ott-session.py` (699 válido, 700 saneado, tipo/longitud, claves
+  desconocidas), `tests/test-quality-brain.py::SessionErrorFacts` (audio → `HOLD_AUDIO_ROUTE`,
+  desconocido → `TRIAGE`, sin fugas) y `tests/test-brain-advice-http.py`
+  (`test_media_session_error_becomes_a_hold_audio_route_directive`: payload 700 → estado →
+  cerebro → `GET /ape/ott/brain/advice` con `{"osd_state":"AUDIO_ROUTE"}`).
+
 ## 3. Reglas deterministas
 
 | Hecho | Decisión |

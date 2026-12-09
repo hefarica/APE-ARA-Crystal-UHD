@@ -256,5 +256,79 @@ class ServiceFacts(unittest.TestCase):
                          [disk["publication"]["device_id"] + ".json"])
 
 
+class SessionErrorFacts(unittest.TestCase):
+    """t6: the MediaSession error is a fact, so HOLD_AUDIO_ROUTE can fire."""
+
+    def state(self, error=None, state_name="ERROR"):
+        publication = {"state_name": state_name, "buffer_ms": None,
+                       "measurement_fresh": False, "publication_age_ms": 3000,
+                       "package": "studio.scillarium.ottnavigator",
+                       "state": 7, "metadata": {"title": "CANAL"}}
+        if error is not None:
+            publication["error"] = error
+        return {"last_device": "a" * 32, "playback": "INACTIVE",
+                "publication": publication}
+
+    def test_699_state_without_error_invents_nothing(self):
+        facts = svc.facts_from(self.state(state_name="UNKNOWN"), {})
+        self.assertIsNone(facts["session"]["error"])
+        self.assertEqual(qb.advise(facts, now=1000)["decision"], "OBSERVE")
+
+    def test_audio_route_error_produces_hold_audio_route(self):
+        facts = svc.facts_from(self.state("Audio por Bluetooth desconectado"), {})
+        self.assertEqual(facts["session"]["error"], "Audio por Bluetooth desconectado")
+        self.assertEqual(facts["session"]["state"], "ERROR")
+        self.assertEqual(facts["publication"]["state"], "ERROR")
+        doc = qb.advise(facts, now=1000)
+        self.assertEqual(doc["decision"], "HOLD_AUDIO_ROUTE")
+        self.assertEqual(doc["reason_code"], "AUDIO_ROUTE_ERROR")
+        self.assertEqual(doc["settings"], {"osd_state": "AUDIO_ROUTE"})
+
+    def test_unknown_error_produces_triage(self):
+        facts = svc.facts_from(self.state("decoder reset 0x8"), {})
+        doc = qb.advise(facts, now=1000)
+        self.assertEqual(doc["decision"], "TRIAGE")
+        self.assertEqual(doc["reason_code"], "UNCLASSIFIED_ERROR")
+
+    def test_urls_and_credentials_never_become_facts(self):
+        facts = svc.facts_from(
+            self.state("fallo https://user:pass@host/live/u/p/1.m3u8 token=abc123"), {})
+        text = json.dumps(facts) + qb.build_llm_prompt(facts, qb.advise(facts, now=1000))
+        self.assertNotIn("https://", text)
+        self.assertNotIn("pass@host", text)
+        self.assertNotIn("abc123", text)
+        self.assertIn("fallo", facts["session"]["error"])
+
+    def test_error_text_is_capped(self):
+        facts = svc.facts_from(self.state("e" * 400), {})
+        self.assertLessEqual(len(facts["session"]["error"]), 240)
+
+    def test_tick_maps_the_error_into_the_advice(self):
+        from types import SimpleNamespace
+        tmp = tempfile.TemporaryDirectory(prefix="ape-brain-error-")
+        self.addCleanup(tmp.cleanup)
+        base = pathlib.Path(tmp.name)
+        (base / "state.json").write_text(json.dumps(
+            {"last_device": "a" * 32, "playback": "INACTIVE",
+             "publication": {"state_name": "ERROR", "state": 7,
+                             "measurement_fresh": False,
+                             "error": "Audio por Bluetooth desconectado",
+                             "metadata": {"title": "CANAL FHD"}}}), encoding="utf-8")
+        args = SimpleNamespace(ott_state=str(base / "state.json"),
+                               master=str(base / "missing-master.json"),
+                               lab=str(base / "missing-lab.json"),
+                               out=str(base / "brain-state.json"),
+                               budget=str(base / "budget.json"),
+                               advice_dir=str(base / "brain-advice"),
+                               advice_ttl=30, interval=10)
+        doc = svc.tick(args, 1)
+        self.assertEqual(doc["advice"]["decision"], "HOLD_AUDIO_ROUTE")
+        self.assertEqual(doc["advice"]["settings"], {"osd_state": "AUDIO_ROUTE"})
+        published = pathlib.Path(args.advice_dir) / (doc["publication"]["device_id"] + ".json")
+        self.assertTrue(published.is_file())
+        self.assertEqual(json.loads(published.read_text(encoding="utf-8"))["settings"],
+                         {"osd_state": "AUDIO_ROUTE"})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
