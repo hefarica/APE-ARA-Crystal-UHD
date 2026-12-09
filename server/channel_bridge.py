@@ -528,6 +528,7 @@ class Bridge:
                 "settings": settings, "sample": sample}
 
     def profile_catalog(self) -> dict:
+        lab = cm.load_lab(self.lab_path)
         settings = []
         for profile in self.profiles.values():
             settings.append({"id": profile.id, "name": profile.name,
@@ -539,8 +540,11 @@ class Bridge:
         digest = hashlib.sha256(
             json.dumps(settings, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
+        integrated = lab.get("integrated") or {}
         return {"schema": "ape.channel.bridge.profiles/1",
                 "count": len(settings),
+                "version": lab.get("version"),
+                "source": (lab.get("sources") or [{}])[-1],
                 "variants_total": sum(len(p["stages"]) for p in settings),
                 "canvas_cells": sum(len(p["canvas"]) for p in settings),
                 "digest": digest, "idempotent": True,
@@ -548,6 +552,11 @@ class Bridge:
                            for pattern, profile, label in cm.PROFILE_RULES],
                 "premium_tokens": list(cm.PREMIUM_TOKENS),
                 "premium_escalation": dict(cm.ESCALATION),
+                "integrated": {
+                    "codec_cascade": integrated.get("codec_cascade", []),
+                    "premium_levels": integrated.get("premium_levels", []),
+                    "decisions": integrated.get("decisions", []),
+                    "gates": integrated.get("gates", [])},
                 "profiles": settings}
 
     def fragment(self, token: str) -> str:

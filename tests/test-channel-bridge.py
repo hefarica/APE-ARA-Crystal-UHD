@@ -334,6 +334,13 @@ class AutoSlots(BridgeCase):
         self.assertIn("DAZN", doc["premium_tokens"])
         self.assertTrue(doc["idempotent"])
         self.assertEqual(doc["digest"], bridge.profile_catalog()["digest"])
+        self.assertEqual(doc["version"], "9.4.2-integrated")
+        self.assertEqual(doc["source"]["sha256"],
+                         "4892103a2cbdd26cce8c1140def48e6690472f5a11496ca38bfb987c408f2aa8")
+        self.assertEqual(len(doc["integrated"]["codec_cascade"]), 13)
+        self.assertEqual(len(doc["integrated"]["premium_levels"]), 9)
+        self.assertEqual(len(doc["integrated"]["decisions"]), 7)
+        self.assertEqual(len(doc["integrated"]["gates"]), 7)
 
     def test_token_auto_resolves_the_slot(self):
         bridge = self.bridge()

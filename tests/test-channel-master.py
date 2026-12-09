@@ -44,7 +44,10 @@ class LabReference(unittest.TestCase):
         self.assertEqual(lab["counts"]["stage_variants"], 84)
         self.assertEqual(lab["counts"]["canvas_cells"], 60)
         self.assertEqual(lab["counts"]["norms"], 13)
-        self.assertEqual(len(lab["sources"]), 2)
+        self.assertEqual(len(lab["sources"]), 3)
+        self.assertEqual(lab["sources"][-1]["sha256"],
+                         "4892103a2cbdd26cce8c1140def48e6690472f5a11496ca38bfb987c408f2aa8")
+        self.assertEqual(lab["sources"][-1]["sheets"], 43)
         for source in lab["sources"]:
             self.assertRegex(source["sha256"], r"^[a-f0-9]{64}$")
 

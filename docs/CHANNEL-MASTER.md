@@ -7,7 +7,7 @@ Estado: **implementado y desplegado** (AURE CONVERGED). OTT no se toca; el prove
 | Pieza | Archivo | Papel |
 |---|---|---|
 | Ensamblador puro | `server/channel_master.py` | objetos `Channel/Variant/Profile/Recipe/Gate`; parseo de manifiestos; selección real; veto; token HMAC; fragmento mono-canal |
-| Referencia LAB | `server/LAB-Maestro-v9.4.2.json` | 12 perfiles, 84 variantes de etapa (L1–L7), 60 celdas de raster, 13 normas 9.5.1 |
+| Referencia LAB | `server/LAB-Maestro-v9.4.2.json` | ingerido del libro **APE - Maestro integrado de calidad sintética** (43 hojas, sha256 `4892103a…`): 12 perfiles, 84 variantes de etapa (L1–L7) con cadena completa, 60 celdas de raster (NOT_VERIFIED), 13 normas 9.5.1, cascada de códecs (13 tiers), niveles premium (9), decisiones (7) y puertas (7) |
 | Bridge root | `server/channel_bridge.py` | lee el registro 0600, sincroniza `player_api`, ensambla, sondea, acuña tokens; 127.0.0.1:8792 |
 | API pública | `server/server.py` | rutas `/ape/ott/master/*` (token de lectura), proxy loopback, sin URLs de proveedor |
 | Servicio/nginx | `vps/channel-bridge/` | unit systemd, snippet `location ^~ /ape/ch/`, `install.sh`, `rollback.sh` |
@@ -44,7 +44,7 @@ Los stages LAB (84) y las celdas de raster (60) son **referencia**: la entrega e
 
 - `GET /ape/ott/master/state` — cuentas, 26.525 canales, 12 perfiles, LAB 12/84/60/13.
 - `GET /ape/ott/master/slots` — **los 26.525 canales mapeados a su setting** sin red: conteo por perfil, canales premium, digest idempotente (mismo catálogo → mismo digest) y muestra.
-- `GET /ape/ott/master/profiles` — los **12 settings** con sus 84 variantes de etapa y 60 celdas, la escalera y los tokens premium.
+- `GET /ape/ott/master/profiles` — los **12 settings** con sus 84 variantes de etapa (cadena completa por etapa) y 60 celdas, la escalera, los tokens premium, la versión y procedencia del LAB y las secciones integradas (cascada de códecs, niveles premium, decisiones, puertas).
 - `GET /ape/ott/master/channels?offset&limit` — objetos canal sin URL.
 - `GET /ape/ott/master/channel/<id>` — receta + probe + `selection` (slot automático); `?p=P3` fija un perfil. Sin host del proveedor.
 - `GET /ape/ott/master/matrix?ids=&profiles=` — por defecto **10 canales repartidos por el catálogo, un slot por canal**; con `profiles=` explícitos compara esos perfiles. Un probe por canal (manifiesto + segmento + TS).
