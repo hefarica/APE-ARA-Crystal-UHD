@@ -1,0 +1,256 @@
+{
+ "artifact": {
+  "bytes": 68565510,
+  "debuggable": false,
+  "min_sdk": 26,
+  "name": "app-release.apk",
+  "package": "com.ape.crystalagent",
+  "sha256": "6d575171fdb11df0c8b25a5ac5703ed205d5702c741688cbc2df9729ab329c96",
+  "target_sdk": 34,
+  "version_code": 701,
+  "version_name": "4.0.9-unified-701-agent-service"
+ },
+ "asset": {
+  "counts": {
+   "canvas_cells": 60,
+   "codec_cascade": 13,
+   "decisions": 12,
+   "levers": 9,
+   "norms": 13,
+   "profiles": 12,
+   "stages": 84
+  },
+  "delivery": "not_applied",
+  "dex_entries": 3,
+  "private_sources_in_apk": 0,
+  "self_sha256": "cf86bd5d7b907ea2ad6ebb8c569f721d51495bc5bf982c223d831b8c3d626b01",
+  "self_sha256_recomputed": "cf86bd5d7b907ea2ad6ebb8c569f721d51495bc5bf982c223d831b8c3d626b01",
+  "sha256_in_apk": "93e60b8906a77339d13930410f14f4bdaa97a4ba43737e1da9abd92cd86633c4",
+  "sha256_in_repo": "93e60b8906a77339d13930410f14f4bdaa97a4ba43737e1da9abd92cd86633c4"
+ },
+ "generated_at": "2026-12-09T23:08:31+00:00",
+ "installed": false,
+ "manifest": {
+  "components": {
+   "activity": 7,
+   "activity-alias": 0,
+   "provider": 3,
+   "receiver": 1,
+   "service": 6
+  },
+  "permission_receive_boot_completed": true,
+  "receiver_boot_completed": true,
+  "receiver_declared": true,
+  "receiver_exported_true": true,
+  "receiver_quickboot": true,
+  "service_declared": true,
+  "service_exported_false": true,
+  "service_foreground_type_dataSync": true,
+  "service_foreground_type_raw": "0x00000001",
+  "service_stop_with_task_false": true,
+  "string_pool_utf16_agent_service": true,
+  "string_pool_utf16_boot_receiver": true
+ },
+ "notes": [
+  "El APK no se instala ni se publica: solo se mide; A0 autoriza la instalación.",
+  "T5-B1: AgentService y BootReceiver declarados; el daemon (y con él la médula) puede arrancar.",
+  "Firma = identidad debug pineada 1935b440…, la misma de 689..700 (sin downgrade, sin cambio de firma).",
+  "El asset quality-master.json viaja dentro y su self_sha256 se recalcula."
+ ],
+ "promoted_to_stable": false,
+ "published": false,
+ "repair": "T5-B1",
+ "schema": "ape.unified.build-evidence/1",
+ "signature": {
+  "certificate_dn": "C=US, O=Android, CN=Android Debug",
+  "certificate_sha256": [
+   "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2"
+  ],
+  "matches_pinned": true,
+  "pinned_sha256": "1935b44070faa3a59386ebe3c83aeedf5b834d4b0bd4bed0c256439adc08faf2",
+  "schemes": {
+   "v1": false,
+   "v2": true,
+   "v3": false
+  },
+  "verified": true
+ },
+ "source": {
+  "base_version_code": 700,
+  "base_version_name": "4.0.8-unified-700-quality-spine",
+  "candidate_version_code": 701,
+  "candidate_version_name": "4.0.9-unified-701-agent-service",
+  "changed_files": {
+   "app/build.gradle.kts": "2e42f8f8ac275577f35dc0e6c8e032b36972c3b2fa1b5a4b31c2807b340cb671",
+   "app/src/main/AndroidManifest.xml": "047440761f4ee74910946a83c866e4608223f6699bca4d77a543404ad684190b",
+   "app/src/main/java/com/ape/crystalagent/AgentService.kt": "15fc82b8aead9a8cd949d2bcf2f191ab9f6f9f3fcbb3aebaf714893afc274341",
+   "app/src/main/java/com/ape/crystalagent/AraStatus.kt": "da5a18a5fe100665bbc09a21b60a54cc10146666fac4705aa9b7cf403586e363",
+   "app/src/main/java/com/ape/crystalagent/OttCompanionMonitor.kt": "279e3fe59f2cad9922778916bd5ab0ca7a0c93a6c125486c261a08ff2a2713c6",
+   "app/src/main/java/com/ape/crystalagent/quality/PlaybackGuard.kt": "4645b62125c07ef34fcd31e3fac6ed15108220ba8f25d7d6efd940e7820c8775",
+   "app/src/main/java/com/ape/crystalagent/quality/PlaybackGuardRunner.kt": "ff9e547cd088b694e8c6f2aef5d6329a2972da5d7a140a19796b51188c8713da",
+   "app/src/test/java/com/ape/crystalagent/quality/PlaybackGuardTest.kt": "3a1177bc6b17dd6d569777f5750d66865340c7193144065060c117a1a086af61"
+  },
+  "declared_components": {
+   "permissions_added": [
+    "android.permission.RECEIVE_BOOT_COMPLETED"
+   ],
+   "receiver": "com.ape.crystalagent.BootReceiver (exported=true, BOOT_COMPLETED + QUICKBOOT_POWERON)",
+   "service": "com.ape.crystalagent.AgentService (exported=false, foregroundServiceType=dataSync, stopWithTask=false)"
+  },
+  "findings": {
+   "T5-B1": "AgentService (unico llamador de la medula) y BootReceiver sin declarar; RECEIVE_BOOT_COMPLETED ausente; sin disparador declarado el daemon nunca arranca",
+   "T5-B5": "PlaybackGuard.facts() metia at_unix en los hechos: facts_digest y digest del advice local cambiaban cada segundo y rompian 'facts sin reloj'"
+  },
+  "fixes": {
+   "T5-B1": [
+    "<service com.ape.crystalagent.AgentService exported=false dataSync>",
+    "<receiver com.ape.crystalagent.BootReceiver BOOT_COMPLETED+QUICKBOOT>",
+    "<uses-permission RECEIVE_BOOT_COMPLETED>",
+    "OttCompanionMonitor.onListenerConnected -> AgentService.ensureRunning",
+    "AgentService.start registra el fallo (E) y lo declara en AraStatus"
+   ],
+   "T5-B5": [
+    "PlaybackGuard.facts() sin at_unix y sin parametro nowUnix",
+    "PlaybackGuardRunner pasa el reloj al advice, no a los hechos",
+    "PlaybackGuardTest.factsHaveNoClockSoTheDigestIsStable (regresion)"
+   ]
+  },
+  "installed": false,
+  "medulla": {
+   "app/src/main/assets/quality-master.json": "93e60b8906a77339d13930410f14f4bdaa97a4ba43737e1da9abd92cd86633c4",
+   "app/src/test/resources/quality-master.json": "93e60b8906a77339d13930410f14f4bdaa97a4ba43737e1da9abd92cd86633c4",
+   "app/src/test/resources/quality-vectors.json": "8b259dee3d1c037db05fdd0deb2ea378ba1d7d415595e8af7b73560b514e74c7"
+  },
+  "medulla_asset_sha256": "93e60b8906a77339d13930410f14f4bdaa97a4ba43737e1da9abd92cd86633c4",
+  "no_apk_committed": true,
+  "repairs": [
+   "T5-B1",
+   "T5-B5"
+  ],
+  "schema": "ape.unified.agent-service.source/1",
+  "start_triggers": [
+   "BootReceiver.onReceive (BOOT_COMPLETED / QUICKBOOT_POWERON)",
+   "OttCompanionMonitor.onListenerConnected (listener ya declarado, reenganchado por el sistema)",
+   "AgentService.onStartCommand -> CaptureWatchdogService (no declarado; documentado)",
+   "UI: MainActivity / OttCompanionActivity no abren el daemon (no se toca la UI)"
+  ]
+ },
+ "surface": {
+  "candidate_components": {
+   "activity": 7,
+   "activity-alias": 0,
+   "provider": 3,
+   "receiver": 1,
+   "service": 6
+  },
+  "components_delta": {
+   "receiver": 1,
+   "service": 1
+  },
+  "justified": {
+   "components": {
+    "receiver": 1,
+    "service": 1
+   },
+   "permissions": [
+    "android.permission.RECEIVE_BOOT_COMPLETED"
+   ]
+  },
+  "permissions_added": [
+   "android.permission.RECEIVE_BOOT_COMPLETED"
+  ],
+  "permissions_removed": [],
+  "reference": {
+   "components": {
+    "activity": 7,
+    "activity-alias": 0,
+    "provider": 3,
+    "receiver": 0,
+    "service": 5
+   },
+   "path": "C:\\Users\\HFRC\\APE Unified 700 Candidate\\app\\build\\outputs\\apk\\release\\app-release.apk",
+   "permissions": 14,
+   "sha256": "c1702e8c2d8c52e4563fbf771d51e970eacc63c6dee476e235353d7d1edf361d",
+   "version_code": 700,
+   "version_name": "4.0.8-unified-700-quality-spine"
+  }
+ },
+ "tests": {
+  "available": true,
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "suites": [
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.crystalagent.AdaptiveObserverControlTest",
+    "skipped": 0,
+    "tests": 3
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.crystalagent.HomologationValidatorTest",
+    "skipped": 0,
+    "tests": 5
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.crystalagent.NativeCodecPriorityTest",
+    "skipped": 0,
+    "tests": 3
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.crystalagent.quality.AdviceValidatorTest",
+    "skipped": 0,
+    "tests": 7
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.crystalagent.quality.PlaybackGuardTest",
+    "skipped": 0,
+    "tests": 14
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.crystalagent.quality.QualityMasterTest",
+    "skipped": 0,
+    "tests": 10
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.crystalagent.quality.QualitySpineGoldenTest",
+    "skipped": 0,
+    "tests": 11
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.fluid.FramePacingMonitorTest",
+    "skipped": 0,
+    "tests": 4
+   },
+   {
+    "errors": 0,
+    "failures": 0,
+    "name": "com.ape.liveosd.OsdOwnershipTest",
+    "skipped": 0,
+    "tests": 9
+   }
+  ],
+  "tests": 66
+ },
+ "toolchain": {
+  "aapt2": "C:\\Users\\HFRC\\AppData\\Local\\Android\\Sdk\\build-tools\\34.0.0\\aapt2.exe",
+  "android_sdk": "C:\\Users\\HFRC\\AppData\\Local\\Android\\Sdk",
+  "apksigner": "C:\\Users\\HFRC\\AppData\\Local\\Android\\Sdk\\build-tools\\34.0.0\\apksigner.bat",
+  "java": "C:\\Users\\HFRC\\AppData\\Local\\Programs\\Microsoft\\jdk-17.0.10.7-hotspot"
+ }
+}
