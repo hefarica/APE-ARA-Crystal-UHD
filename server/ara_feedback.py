@@ -28,9 +28,12 @@ FIELDS={
  'display_width':(1,16384),'display_height':(1,16384),'display_hz':(1,1000),
  'last_pts_us':(0,2**53-1),'sample_age_ms':(0,120000),
  'schedule_samples':(0,120),'pts_median_fps':(1,240),'schedule_error_p95_ms':(0,10000)}
+VPP_KEYS=('pq_ai_sr_enable', 'ai_sr_level', 'ai_pq_mode', 'aipq_enable', 'pq_sharpness_enable', 'pq_ai_dnr_enable', 'pq_dnr_enable', 'pq_nr_enable', 'pq_ai_fbc_enable', 'pq_hdr_enable', 'pq_hdr_mode', 'match_content_frame_rate', 'minimal_post_processing_allowed')
+VPP_MASK_FIELDS=("vpp_global_mask","vpp_system_mask","vpp_secure_mask","vpp_uncertain_mask")
+FIELDS.update({k:(0,(1<<len(VPP_KEYS))-1) for k in VPP_MASK_FIELDS})
 FIELDS.update(SCOT_FIELDS)
 FIELDS.update(HUD_FIELDS)
-BOOLEAN={'playing','ready','hdr','hardware_decoder_observed','protected','fixture','local_protection','source_error'}
+BOOLEAN={'playing','ready','hdr','hardware_decoder_observed','protected','fixture','local_protection','source_error','vpp_secure_permission'}
 PHASES={'native','trial','enhanced','bypass','error','ended'}
 ACTIONS={'hold_native','pilot_spatial','keep_spatial','reduce_shader','hold_bypass'}
 OUTCOMES={'applied','rejected','observed','pending','adapted'}
@@ -43,6 +46,11 @@ def validate(obj,index):
  if pid is not None and (not isinstance(pid,str) or pid not in index):raise ValueError('Profile')
  obs=obj['observations']
  if not isinstance(obs,dict) or set(obs)-set(FIELDS)-BOOLEAN-{'source_codec'}:raise ValueError('Observation')
+ vpp_fields=set(VPP_MASK_FIELDS)|{'vpp_secure_permission'}
+ if vpp_fields & set(obs) and (not vpp_fields.issubset(obs) or
+     any(type(obs[k]) is not int for k in VPP_MASK_FIELDS) or
+     type(obs['vpp_secure_permission']) is not bool or obs.get('fixture') is not False):
+  raise ValueError('VPP presence report')
  for k,v in obs.items():
   if v is None:continue
   if k=='source_codec':
@@ -128,6 +136,14 @@ class Feedback:
   else:effective['control_scope']='synthetic_fixture'
   effective['rea_plan']=evaluate_rea(pid,o,effective)
   effective['scot_observation']=summarize_scot(o)
+  if effective['control_scope']=='ott_companion_observation':
+   effective['vpp_probe_contract']='ape.vpp.presence/1'
+   if all(k in o for k in VPP_MASK_FIELDS):
+    effective['vpp_presence']={
+      'namespaces':{k[4:-5]:[name for i,name in enumerate(VPP_KEYS) if o[k] & (1<<i)] for k in VPP_MASK_FIELDS},
+      'secure_settings_permission':o['vpp_secure_permission'],
+      'effect_verified':False
+    }
   effective['crystal_fidelity']=resolve_fidelity(self.fidelity,o,effective['scot_observation'])
   effective['live_acceptance']=evaluate_live_acceptance(o,effective['scot_observation'],effective['frame_pacing'])
   effective['live_segment_continuity']=live_segments_unavailable(effective['control_scope'])
