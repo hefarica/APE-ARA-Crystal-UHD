@@ -11,6 +11,7 @@ from codec_hardware import plan_variants
 from release_bridge import handle as unified_release
 from omega_renderer import Controller as OmegaController
 from aure_api import API as AureAPI
+from ott_session import MediaSessionState
 from urllib.parse import urlsplit
 
 os.umask(0o077)
@@ -62,6 +63,9 @@ if not AURE_TOKEN:
 if AURE_TOKEN and (not re.fullmatch(r'[A-Za-z0-9_-]{32,128}',AURE_TOKEN) or AURE_TOKEN in (W,R,A,ARA_TOKEN,OMEGA_TOKEN)):
     raise SystemExit('Invalid or reused AURE credential')
 AURE=AureAPI(ROOT,AURE_TOKEN,os.environ.get('APE_AURE_KEYS_FILE','/etc/ape-ott-aure-keys.json'))
+# MediaSession observation bridge: OTT playback -> catalogue channel -> account.
+# Deliberately separate from ARA so the numeric telemetry schema never changes.
+OTT=MediaSessionState(ROOT,os.environ.get('APE_CATALOG_DIR','/var/www/lists'))
 
 
 WRITE_LOCK=threading.Lock()
@@ -154,6 +158,27 @@ class Handler(BaseHTTPRequestHandler):
             except RuntimeError:return self.reply(409,b'Stale observation')
             except (ValueError,TypeError,RecursionError,TimeoutError):return self.reply(400,b'Invalid observation')
             except OSError:return self.reply(503,b'Telemetry persistence unavailable')
+        if self.path=='/ape/ott/ott-session':
+            scope=AURE.scope(self)
+            if not scope:return self.reply(404,b'Not found')
+            if self.headers.get('Transfer-Encoding'):return self.reply(400,b'Content-Length required')
+            try:n=int(self.headers.get('Content-Length',''))
+            except ValueError:return self.reply(411,b'Content-Length required')
+            if not 0<n<=8192:return self.reply(413,b'Observation size limit')
+            if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json':return self.reply(415,b'Expected JSON')
+            try:
+                body=self.rfile.read(n)
+                if len(body)!=n:return self.reply(400,b'Incomplete observation')
+                sample=json.loads(body)
+                if scope!='owner' and (not isinstance(sample.get('device_id'),str) or sample['device_id']!=scope or self.headers.get('X-APE-Device-ID')!=scope):
+                    return self.reply(403,b'Device scope')
+                result=OTT.ingest(sample)
+                view=result['state']
+                print('OTT_RECEIPT '+json.dumps({'device':view['last_device'][:8],'seq':sample.get('seq'),'event':sample.get('event'),'playback':result['playback'],'channel':(view.get('active_channel') or {}).get('name'),'account':(view.get('active_provider') or {}).get('id'),'buffer_ms':(view.get('publication') or {}).get('buffer_ms'),'fresh':(view.get('publication') or {}).get('measurement_fresh')},separators=(',',':')),flush=True)
+                return self.json(200,result)
+            except RuntimeError:return self.reply(409,b'Stale observation')
+            except (ValueError,TypeError,KeyError,RecursionError):return self.reply(400,b'Invalid observation')
+            except OSError:return self.reply(503,b'State persistence unavailable')
         p=self.parts()
         if len(p)==2 and p[0]=='codec-plan' and self.auth(p,A):
             if self.headers.get('Transfer-Encoding'):return self.reply(400,b'Content-Length required')
@@ -270,7 +295,8 @@ class Handler(BaseHTTPRequestHandler):
             if len(p)==2 and p[0]=='ara-summary':
                 with ARA_LOCK:return self.json(200,ARA.summary())
             if len(p)==2 and p[0]=='status':
-                v=latest();return self.json(200,{'schema':'ape.ott.status/1','master_sha256':hashlib.sha256(RAW).hexdigest(),'profile_count':len(DOC['profiles']),'native_backup_received':v is not None,'native_restore_tested':False,'latest':meta(v) if v else None,'versions':records(),'free_bytes':shutil.disk_usage(ROOT).free,'min_free_bytes':FREE})
+                v=latest();return self.json(200,{'schema':'ape.ott.status/1','master_sha256':hashlib.sha256(RAW).hexdigest(),'profile_count':len(DOC['profiles']),'native_backup_received':v is not None,'native_restore_tested':False,'latest':meta(v) if v else None,'versions':records(),'free_bytes':shutil.disk_usage(ROOT).free,'min_free_bytes':FREE,'ott':OTT.view()})
+            if len(p)==2 and p[0]=='ott-state':return self.json(200,OTT.view())
             if len(p)==3 and p[0]=='runtime':
                 with LIVE_LOCK: result=GOVERNOR.get(p[2])
                 return self.json(200,result) if result else self.reply(404,b'No fresh telemetry')
