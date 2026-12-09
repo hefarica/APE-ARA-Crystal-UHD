@@ -1,0 +1,265 @@
+import json
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "server"))
+
+import channel_master as cm  # noqa: E402
+
+CHANNEL = cm.Channel("ch-1", "principal", 1090736, "COL┃ TELE CARIBE FHD",
+                     "COL┃ COLOMBIA", "https://logo.example/x.png", "principal-1090736")
+
+MASTER = """#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=8000000,RESOLUTION=3840x2160,CODECS="hvc1.2.4.L153",FRAME-RATE=60.000,VIDEO-RANGE=PQ
+v4k.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=5200000,RESOLUTION=1920x1080,CODECS="avc1.640028",FRAME-RATE=60.000
+v1080avc.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=4000000,RESOLUTION=1920x1080,CODECS="av01.0.08M.08",FRAME-RATE=60.000
+v1080av1.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=2500000,RESOLUTION=1280x720,CODECS="avc1.4d401f",FRAME-RATE=30.000
+v720.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=9000000,RESOLUTION=7680x4320,CODECS="hvc1",FRAME-RATE=30.000
+v8k.m3u8
+"""
+
+MEDIA = """#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:6
+#EXTINF:6.000,
+seg0.ts
+#EXTINF:6.000,
+seg1.ts
+"""
+
+BASE = "https://provider.example/live/user/pass/1090736.m3u8"
+
+
+class LabReference(unittest.TestCase):
+    def test_lab_counts(self):
+        lab = cm.load_lab()
+        self.assertEqual(lab["schema"], "ape.lab.master/1")
+        self.assertEqual(lab["counts"]["profiles"], 12)
+        self.assertEqual(lab["counts"]["stage_variants"], 84)
+        self.assertEqual(lab["counts"]["canvas_cells"], 60)
+        self.assertEqual(lab["counts"]["norms"], 13)
+        self.assertEqual(len(lab["sources"]), 2)
+        for source in lab["sources"]:
+            self.assertRegex(source["sha256"], r"^[a-f0-9]{64}$")
+
+    def test_twelve_profiles(self):
+        profiles = cm.profiles()
+        self.assertEqual(len(profiles), 12)
+        self.assertEqual(tuple(profiles), cm.PROFILE_IDS)
+        p0, p3 = profiles["P0"], profiles["P3"]
+        self.assertEqual(p0.track, "7680x4320")
+        self.assertEqual(p0.fps, 30)
+        self.assertEqual(p0.threshold, 0.99)
+        self.assertIn("HDR", p0.cls)
+        self.assertEqual(len(p0.stages), 7)
+        self.assertEqual(len(p0.canvas), 5)
+        self.assertEqual(p3.track, "1920x1080")
+        self.assertEqual(p3.fps, 60)
+        self.assertEqual(p3.threshold, 0.98)
+        self.assertIn("SDR", p3.cls)
+        self.assertEqual(len(p3.stages), 7)
+
+    def test_stage_variants_are_reference_only(self):
+        profiles = cm.profiles()
+        stages = sum(len(p.stages) for p in profiles.values())
+        self.assertEqual(stages, 84)
+        for profile in profiles.values():
+            for stage in profile.stages:
+                self.assertEqual(set(stage), {"stage", "role", "filter", "source"})
+                self.assertTrue(stage["stage"].startswith("L"))
+
+
+class Playlists(unittest.TestCase):
+    def test_parse_master(self):
+        parsed = cm.parse_master(MASTER, BASE)
+        self.assertFalse(parsed.media_only)
+        self.assertEqual(len(parsed.variants), 5)
+        self.assertEqual(parsed.segments, 0)
+        first = parsed.variants[0]
+        self.assertEqual((first.width, first.height), (3840, 2160))
+        self.assertEqual(first.bandwidth, 8000000)
+        self.assertEqual(first.fps, 60.0)
+        self.assertEqual(first.hdr, "PQ")
+        self.assertEqual(first.uri, "https://provider.example/live/user/pass/v4k.m3u8")
+
+    def test_parse_media_playlist(self):
+        parsed = cm.parse_master(MEDIA, BASE)
+        self.assertTrue(parsed.media_only)
+        self.assertEqual(parsed.variants, ())
+        self.assertEqual(parsed.segments, 2)
+
+    def test_empty_playlist_is_failure(self):
+        parsed = cm.parse_master("", BASE)
+        self.assertTrue(parsed.media_only)
+        self.assertEqual(parsed.segments, 0)
+        recipe = cm.assemble(CHANNEL, cm.profiles()["P3"], parsed)
+        self.assertEqual(recipe.status, "ASSEMBLED_FAIL")
+        self.assertEqual(recipe.gates[0].id, "manifest")
+        self.assertEqual(recipe.gates[0].status, "FAIL")
+
+
+class Selection(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.profiles = cm.profiles()
+        cls.parsed = cm.parse_master(MASTER, BASE)
+
+    def test_best_variant_per_profile(self):
+        cases = {"P0": (3840, 2160), "P1": (3840, 2160), "P2": (3840, 2160),
+                 "P3": (1920, 1080), "P4": (1280, 720)}
+        for pid, expected in cases.items():
+            recipe = cm.assemble(CHANNEL, self.profiles[pid], self.parsed)
+            self.assertEqual(recipe.status, "ASSEMBLED", pid)
+            self.assertEqual((recipe.variant.width, recipe.variant.height), expected, pid)
+            self.assertEqual(recipe.delivery_height, expected[1], pid)
+
+    def test_profile_above_available_fails_closed(self):
+        for pid in ("P5", "P5.5"):
+            recipe = cm.assemble(CHANNEL, self.profiles[pid], self.parsed)
+            self.assertEqual(recipe.status, "ASSEMBLED_FAIL", pid)
+            self.assertIsNone(recipe.variant)
+            self.assertEqual(recipe.gates[1].id, "variant")
+            self.assertEqual(recipe.gates[1].status, "FAIL")
+
+    def test_codec_preference_hevc_av1_avc(self):
+        def build(codecs):
+            lines = ["#EXTM3U"]
+            for idx, codec in enumerate(codecs):
+                lines.append(f'#EXT-X-STREAM-INF:BANDWIDTH={9000000 - idx},RESOLUTION=3840x2160,CODECS="{codec}"')
+                lines.append(f"v{idx}.m3u8")
+            return cm.parse_master("\n".join(lines), BASE)
+
+        p1 = self.profiles["P1"]
+        hevc = cm.assemble(CHANNEL, p1, build(["hvc1.2.4.L153", "av01.0.08M.08", "avc1.640028"]))
+        self.assertEqual(hevc.variant.codec, "hvc1.2.4.L153")
+        av1 = cm.assemble(CHANNEL, p1, build(["av01.0.08M.08", "avc1.640028"]))
+        self.assertEqual(av1.variant.codec, "av01.0.08M.08")
+        avc = cm.assemble(CHANNEL, p1, build(["avc1.640028"]))
+        self.assertEqual(avc.variant.codec, "avc1.640028")
+
+    def test_delivery_never_upscales(self):
+        p5 = self.profiles["P5"]
+        recipe = cm.assemble(CHANNEL, p5, self.parsed)
+        self.assertIsNone(recipe.delivery_height)
+        self.assertEqual(recipe.track, "854x480")
+        self.assertEqual(recipe.player_cap, (3840, 2160))
+
+
+class Veto(unittest.TestCase):
+    def test_veto_is_strictly_above_and_never_self(self):
+        self.assertEqual(cm.veto("1920x1080"),
+                         "2560x1440,3840x2160,5760x3240,7680x4320")
+        self.assertEqual(cm.veto("7680x4320"), "")
+        p5 = cm.veto("854x480").split(",")
+        self.assertEqual(p5, ["1280x720", "1920x1080", "2560x1440",
+                              "3840x2160", "5760x3240", "7680x4320"])
+        for track in ("854x480", "1280x720", "1920x1080", "3840x2160", "7680x4320"):
+            self.assertNotIn(track, cm.veto(track).split(","))
+
+
+class RecipeContract(unittest.TestCase):
+    def test_filters_are_never_claimed(self):
+        profile = cm.profiles()["P3"]
+        parsed = cm.parse_master(MASTER, BASE)
+        obj = cm.assemble(CHANNEL, profile, parsed, headers={"User-Agent": "OTT"},
+                          buffer={"buffer_s": 8}, internal_url="https://x/ape/ch/token.m3u8").as_obj()
+        self.assertEqual(obj["schema"], "ape.channel.recipe/1")
+        self.assertEqual(obj["delivery"]["filters"], "not_applied")
+        self.assertEqual(obj["profile"]["stages"], 7)
+        self.assertEqual(obj["profile"]["canvas"], ["8K", "6K", "4K", "1440p", "1080p"])
+        self.assertEqual(obj["delivery"]["player_cap"], "3840x2160")
+        self.assertEqual(obj["delivery"]["track"], "1920x1080")
+        self.assertEqual(obj["headers"], {"User-Agent": "OTT"})
+        self.assertEqual(obj["buffer"], {"buffer_s": 8})
+        self.assertIn("bl_video_track", obj["delivery"])
+        self.assertEqual(obj["status"], "ASSEMBLED")
+        for gate in obj["gates"]:
+            self.assertIn(gate["status"], ("PASS", "FAIL", "N/D"))
+
+    def test_media_playlist_recipe(self):
+        profile = cm.profiles()["P3"]
+        parsed = cm.parse_master(MEDIA, BASE)
+        recipe = cm.assemble(CHANNEL, profile, parsed)
+        obj = recipe.as_obj()
+        self.assertEqual(recipe.source, "source_single")
+        self.assertEqual(obj["status"], "ASSEMBLED")
+        self.assertIsNone(obj["delivery"]["variant"])
+        self.assertIsNone(obj["delivery"]["delivery_height"])
+        self.assertEqual([g["status"] for g in obj["gates"] if g["id"] == "variant"], ["N/D"])
+
+
+class Fragments(unittest.TestCase):
+    def setUp(self):
+        profile = cm.profiles()["P3"]
+        parsed = cm.parse_master(MASTER, BASE)
+        self.recipe = cm.assemble(CHANNEL, profile, parsed,
+                                  headers={"User-Agent": "OTT", "Referer": "https://p/"})
+
+    def test_playlist_fragment_is_single_channel(self):
+        text = cm.fragment(self.recipe, "https://provider.example/live/u/p/1090736.m3u8")
+        self.assertEqual(text.count("#EXTM3U"), 1)
+        self.assertEqual(text.count("#EXTINF"), 1)
+        self.assertIn('video-track="1920x1080"', text)
+        self.assertIn('bl-video-track="2560x1440,3840x2160,5760x3240,7680x4320"', text)
+        self.assertIn("#EXTHTTP:", text)
+        urls = [line for line in text.splitlines() if line.startswith("http")]
+        self.assertEqual(len(urls), 1)
+
+    def test_attribute_fragment_has_no_header(self):
+        text = cm.fragment(self.recipe, "https://provider.example/live/u/p/1090736.m3u8",
+                           header=False)
+        self.assertEqual(text.count("#EXTM3U"), 0)
+        self.assertEqual(text.count("#EXTINF"), 1)
+
+
+class Tokens(unittest.TestCase):
+    KEY = b"k" * 32
+
+    def test_roundtrip(self):
+        token = cm.mint_token(self.KEY, CHANNEL, "P3", ttl=300, now=1000)
+        payload = cm.verify_token(self.KEY, token, now=1100)
+        self.assertEqual(payload, {"v": 1, "a": "principal", "s": 1090736,
+                                   "p": "P3", "e": 1300})
+
+    def test_expired(self):
+        token = cm.mint_token(self.KEY, CHANNEL, "P3", ttl=10, now=1000)
+        with self.assertRaises(cm.MasterError):
+            cm.verify_token(self.KEY, token, now=1011)
+
+    def test_tampered_and_wrong_key(self):
+        token = cm.mint_token(self.KEY, CHANNEL, "P3", ttl=300, now=1000)
+        with self.assertRaises(cm.MasterError):
+            cm.verify_token(self.KEY, token[:-2] + "AA", now=1000)
+        with self.assertRaises(cm.MasterError):
+            cm.verify_token(b"z" * 32, token, now=1000)
+        with self.assertRaises(cm.MasterError):
+            cm.verify_token(self.KEY, "not-a-token", now=1000)
+
+    def test_invalid_profile_and_small_key(self):
+        with self.assertRaises(cm.MasterError):
+            cm.mint_token(self.KEY, CHANNEL, "P9", now=1000)
+        with self.assertRaises(cm.MasterError):
+            cm.mint_token(b"short", CHANNEL, "P3", now=1000)
+
+    def test_token_has_no_credentials(self):
+        token = cm.mint_token(self.KEY, CHANNEL, "P3", ttl=300, now=1000)
+        self.assertNotIn("://", token)
+        self.assertNotIn("/live/", token)
+
+
+class Masking(unittest.TestCase):
+    def test_mask_provider_url(self):
+        masked = cm.mask_url("https://provider.example/live/USER/PASS/1090736.m3u8")
+        self.assertEqual(masked, "https://provider.example/live/***/***/1090736.m3u8")
+        self.assertNotIn("USER", masked)
+        self.assertNotIn("PASS", masked)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
