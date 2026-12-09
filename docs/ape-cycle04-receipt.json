@@ -1,0 +1,235 @@
+{
+  "schema": "ape.cycle04.receipt/1",
+  "date": "2026-12-08",
+  "vps": {
+    "schema": "ape.owned.lab.final/1",
+    "stage": {
+      "bytes": 67208282,
+      "checks": {
+        "cross_object_denied": true,
+        "directory_denied": true,
+        "expired_410": true,
+        "full_sha256": true,
+        "index_200": true,
+        "index_no_store": true,
+        "index_one_exact_object": true,
+        "mp4_head": true,
+        "post_denied": true,
+        "query_denied": true,
+        "range_206": true,
+        "range_invalid_416": true,
+        "revoked_both_404": true,
+        "staging_listener_closed": true,
+        "unknown_object_denied": true,
+        "unsigned_index_denied": true,
+        "unsigned_video_denied": true,
+        "video_no_store": true,
+        "wrong_signature_denied": true
+      },
+      "clip_sha256": "08bb98d6844d4a2a809e85d6593b19d7eba8a805d70f91c0fd73aa75e2508c7e",
+      "schema": "ape.owned.lab.staging/1",
+      "tls_verified": true
+    },
+    "https": {
+      "bytes": 67208282,
+      "checks": {
+        "cross_object_denied": true,
+        "directory_denied": true,
+        "existing_health_preserved": true,
+        "full_sha256": true,
+        "http_plain_denied": true,
+        "index_200": true,
+        "index_no_store": true,
+        "index_one_exact_object": true,
+        "mp4_head": true,
+        "post_denied": true,
+        "query_denied": true,
+        "range_206": true,
+        "range_invalid_416": true,
+        "unknown_object_denied": true,
+        "unsigned_index_denied": true,
+        "unsigned_video_denied": true,
+        "video_no_store": true,
+        "wrong_signature_denied": true
+      },
+      "clip_sha256": "08bb98d6844d4a2a809e85d6593b19d7eba8a805d70f91c0fd73aa75e2508c7e",
+      "expires_unix": 1796777595,
+      "schema": "ape.owned.lab.https/1",
+      "tls_verified": true
+    },
+    "revocation": {
+      "old_urls_404": true,
+      "original_vhost_sha256": "0c34f3e5a767087d9732c584d5db29a3b406ab0239f29d26c78d094920538eff",
+      "original_restored": true,
+      "route_removed": true,
+      "clip_removed": true
+    },
+    "aure": {
+      "commit": "e6155ef41bde2c0f7d55449fecb107b7bfabc326",
+      "content_id": "c2e6d8c02844db43998e0e1eef5c3f2c00d322c3f7fc7634292046e88023b4df",
+      "state": "CONVERGED",
+      "master_normalized_verified": true,
+      "services": {
+        "ape-grain-x": "active",
+        "ape-ott-api": "active",
+        "nginx": "active"
+      },
+      "https": {
+        "ape_api": true,
+        "grain": true
+      },
+      "error": null,
+      "artifacts": {
+        "aure": true,
+        "omega": true,
+        "osd": true,
+        "unified": true,
+        "unified_candidate": true
+      },
+      "age_s": 14.21,
+      "manifest_commit": "e6155ef41bde2c0f7d55449fecb107b7bfabc326",
+      "manifest_content_id": "c2e6d8c02844db43998e0e1eef5c3f2c00d322c3f7fc7634292046e88023b4df",
+      "server_drift": [],
+      "grain_drift": []
+    },
+    "nginx_config_test": true,
+    "temporary_directory_removed": true
+  },
+  "vod": {
+    "schema": "ape.owned.ott.presentation/1",
+    "clip_sha256": "08bb98d6844d4a2a809e85d6593b19d7eba8a805d70f91c0fd73aa75e2508c7e",
+    "windows": [
+      {
+        "window": 1,
+        "elapsed_s": 10.44,
+        "presentations": 221,
+        "possible_ring_gaps": 0,
+        "fps": 29.7671,
+        "p95_ms": 50.0497,
+        "max_gap_ms": 66.733,
+        "marker": {
+          "nearest_reference_time_s": 7.0,
+          "normalized_rgb_mae": 0.393,
+          "screen_px": [
+            1920,
+            1080
+          ]
+        },
+        "media_session": [],
+        "server": {
+          "age_s": 0.87,
+          "at_unix": 1796777391,
+          "directive": "hold_native",
+          "observations": {
+            "display_width": 3840,
+            "display_height": 2160,
+            "display_hz": 59.940059661865234,
+            "local_protection": true,
+            "sample_age_ms": 25,
+            "scot_state": 6
+          },
+          "scot_summary": "paused_outside_ott"
+        },
+        "same_session_proven": false
+      },
+      {
+        "window": 2,
+        "elapsed_s": 10.38,
+        "presentations": 399,
+        "possible_ring_gaps": 1,
+        "fps": 30.0077,
+        "p95_ms": 50.0496,
+        "max_gap_ms": 50.05,
+        "marker": {
+          "nearest_reference_time_s": 7.0,
+          "normalized_rgb_mae": 0.393,
+          "screen_px": [
+            1920,
+            1080
+          ]
+        },
+        "media_session": [],
+        "server": {
+          "age_s": 2.68,
+          "at_unix": 1796777404,
+          "directive": "hold_native",
+          "observations": {
+            "display_width": 3840,
+            "display_height": 2160,
+            "display_hz": 59.940059661865234,
+            "local_protection": true,
+            "sample_age_ms": 16,
+            "scot_state": 6
+          },
+          "scot_summary": "paused_outside_ott"
+        },
+        "same_session_proven": false
+      },
+      {
+        "window": 3,
+        "elapsed_s": 10.81,
+        "presentations": 392,
+        "possible_ring_gaps": 1,
+        "fps": 30.0084,
+        "p95_ms": 33.3669,
+        "max_gap_ms": 50.0499,
+        "marker": {
+          "nearest_reference_time_s": 7.0,
+          "normalized_rgb_mae": 0.393,
+          "screen_px": [
+            1920,
+            1080
+          ]
+        },
+        "media_session": [],
+        "server": {
+          "age_s": 0.66,
+          "at_unix": 1796777422,
+          "directive": "hold_native",
+          "observations": {
+            "display_width": 3840,
+            "display_height": 2160,
+            "display_hz": 59.940059661865234,
+            "local_protection": true,
+            "sample_age_ms": 21,
+            "scot_state": 6
+          },
+          "scot_summary": "paused_outside_ott"
+        },
+        "same_session_proven": false
+      }
+    ],
+    "scope": "owned_VOD_diagnostic",
+    "scot_same_session_verified": false
+  },
+  "device_after": {
+    "package": "com.ape.crystalagent",
+    "version_code": 692,
+    "foreground": "studio.scillarium.ottnavigator/.PlayerActivity",
+    "new_presentations": 56,
+    "scot_state": 2,
+    "capture_fps": 25.0,
+    "analysis_p95_ms": 8.838,
+    "playing": true,
+    "buffer_fresh": false,
+    "protect": true,
+    "display_hz": 50.0
+  },
+  "cleanup": {
+    "otv_source_count": 0,
+    "direct_entry_visible_count": 0,
+    "direct_entry_action": "hidden_not_storage_deletion",
+    "pc_port_listeners": 0,
+    "temporary_root_tool_removed": true,
+    "route_revoked": true
+  },
+  "scope": {
+    "new_apk_installed": false,
+    "provider_settings_changed": false,
+    "native_live_restored": true,
+    "exact_provider_channel_identity_verified": false,
+    "scot_owned_video_verified": false,
+    "content_marker_match_verified": false,
+    "live_filter_execution_verified": false
+  }
+}
