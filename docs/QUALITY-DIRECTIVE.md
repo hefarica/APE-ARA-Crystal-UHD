@@ -2,6 +2,8 @@
 
 **Estado:** doctrina de ingeniería. Esta directiva integra el mapa de repos por dominio, la asignación de agentes, los límites, las licencias y el orden de ejecución en **un solo documento normativo**. No sustituye `AGENTS.md` (prohibición de listas y contrato de la maestra): lo complementa para todo lo que implique leer, portar o medir filtros, códecs, manifiestos y VPP.
 
+**Versión:** v1.1 — 2026-12-09. Changelog en §10. La v1.1 añade el protocolo recursivo sin bloqueo (§16) y convierte la puerta óptica en condición de cierre.
+
 ## 0. Propósito y dos preguntas abiertas
 
 Objetivo: pasar de “se ve mejor” a **capacidad demostrada** con evidencia reproducible. La primera fase responde, por código y sin la TV, dos preguntas:
@@ -103,6 +105,157 @@ Forks abandonados de `tv_grab_*`; firmware con blobs (gigas sin código legible)
 6. Espacio de trabajo fuera del repo de producción.
 7. Nota de origen si se copia código; si no, solo cita.
 
+## 10. Versión y changelog
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| v1.0 | 2026-12-09 | Mapa de 15 bloques, asignación A1–A8, licencias, prohibiciones y orden inicial (bloques 2 y 9). |
+| **v1.1** | **2026-12-09** | Añade §16 (protocolo recursivo sin bloqueo), topes de recursión por agente, certificación de la puerta óptica por A7, arranque de A5/A1 en paralelo y G4d en `GATES.md`. |
+
+## §16 — Protocolo recursivo sin bloqueo
+
+> Numeración reservada: §11–§15 quedan para anexos posteriores. §16 es el bloque aprobado en v1.1.
+
+### 16.1 Ley de no-bloqueo
+
+El bucle no se detiene: **se sustituye**. "No se puede" no es un estado válido. Un parte de bloqueo solo se acepta si trae al menos dos rutas alternativas ya probadas o encoladas con su sonda escrita.
+
+Cuatro movimientos, en orden, antes de diferir:
+
+1. **Reformular**: cambiar el ángulo de la misma hipótesis.
+2. **Sustituir**: bajar un peldaño de la escalera del dominio.
+3. **Simular**: reproducir el fenómeno fuera del dispositivo para aislar la variable.
+4. **Diferir con deuda**: registrar qué falta, quién lo desbloquea y qué se mide al volver.
+
+Diferir no cierra el nodo. Lo deja abierto con deuda y fecha.
+
+### 16.2 Escalera de sustitución
+
+Cada dominio tiene su escalera escrita. Se baja de una en una, sin saltos.
+
+**D2 · Ejecución de filtros**
+
+| Peldaño | Sonda | Si falla |
+|---|---|---|
+| 1. ¿OTT pasa la opción a libVLC? | `logcat` filtrado por `vlc`, `video-filter`, `avfilter` al abrir canal con `codec=vlc` | Bajar |
+| 2. ¿VLC acepta la cadena aislado? | mismo VLC del APK con el mismo `:video-filter`, archivo local | Bajar |
+| 3. ¿Acepta otro nombre de opción? | `:video-filter=`, `:avfilter`, `:postproc` | Bajar |
+| 4. ¿La cadena se reduce a lo que sí entra? | recortar filtro a filtro hasta que uno funcione | Bajar |
+| 5. Reproductor propio como externo | Media3 + `setVideoEffects` con el mismo efecto | Bajar |
+| 6. Overlay + shader sobre captura | MediaProjection + `setTrustedOverlay` | Bajar |
+| 7. Nativo + VPP | `hold_native` con la cadena en el maestro | Fin: deuda declarada |
+
+**D3 · Semántica de fallo del bus**
+
+| Peldaño | Sonda |
+|---|---|
+| 1. Traza ascendente de `o53.e` | ¿hay `.catch`, `CoroutineExceptionHandler`, `Handler`? |
+| 2. Si propaga: ¿degrada o mata el zap? | zap con 500 forzado |
+| 3. Blindaje en el resolver | el resolver **nunca** falla: 200 con la URL original |
+| 4. Si aun así mata: perfil en `codec` en lugar de en URL | probar |
+
+**D5 · Actuador**
+
+| Peldaño | Sonda |
+|---|---|
+| 1. `settings global` con `WRITE_SECURE_SETTINGS` | escritura + lectura + A/B |
+| 2. `amvecm` si es escribible | escritura de un nodo + lectura |
+| 3. Servicio binder de vendor | `service list` + `dumpsys` |
+| 4. Sin actuador | `hold_native`, GPU-only |
+
+### 16.3 Recursión
+
+Cada sonda puede abrir hasta **3 hijos**. Profundidad máxima **D3**.
+
+- **Huella** por nodo: `sha1(dominio|hipótesis|parámetros)`. Nodo con huella repetida no se re-ejecuta: se enlaza.
+- **Convergencia**: se poda la rama con dos hijos consecutivos sin ganancia marginal (sin cambio de estado medible).
+- **Herencia**: todo hijo hereda L1–L12 y la obligación de puerta óptica. La recursión no relaja nada.
+- **Anti-deriva**: un hijo no amplía alcance sin declararlo en su línea de registro.
+
+### 16.4 Oficio: las cinco condiciones de una sonda
+
+Una sonda que no cumple las cinco no se ejecuta:
+
+1. **Reproducible**: script en `work/`, no comandos a mano.
+2. **Falsable**: control negativo que debe fallar.
+3. **Acotada**: ≤15 minutos y un solo parámetro variable.
+4. **Medible**: salida numérica o binaria, no impresión.
+5. **Cerrada en imagen**: termina en §16.5.
+
+### 16.5 Puerta óptica obligatoria
+
+Ninguna iteración cierra con log. Cierra con fotograma.
+
+Cadena de captura, por admisibilidad:
+
+| Vía | Admisible cuando | Límite |
+|---|---|---|
+| `scrcpy` frame | Sin DRM | Puede no capturar capa segura |
+| `screencap` | UI y HUD | No captura SurfaceView de vídeo |
+| Captura HDMI | Cualquier caso, incluido DRM | Requiere capturadora |
+| Cámara al panel | Última instancia | Ruido y moiré; solo comparativo |
+
+Captura válida exige: contenido congelado, misma fuente, mismo perfil, misma marca de tiempo relativa, y **tres ROIs** —césped o textura fina, objeto en movimiento, marcador o texto— más un fotograma de referencia nativo en la misma sesión.
+
+Sin par nativo/candidato en la misma sesión, la comparación no se admite.
+
+### 16.6 Tercera vía
+
+Tras dos intentos convencionales fallidos, es obligatorio generar **una vía no obvia**: transferencia de otro dominio. Ejemplos válidos: tomar el control de escalado de `libplacebo` para portarlo a GLSL; usar el broadcast de playback de OTT como disparador de perfil; leer `TvProvider` para identidad sin OCR.
+
+La tercera vía se registra aunque no se ejecute. Es material de la siguiente iteración.
+
+### 16.7 Deuda
+
+Formato de deuda, obligatorio al diferir:
+
+```
+deuda: <id>
+falta: <hecho concreto>
+desbloquea: <humano | credencial | hardware | versión>
+al volver: <sonda exacta>
+```
+
+Deuda sin sonda de retorno es abandono encubierto.
+
+### 16.8 Topes
+
+- 3 hijos por nodo, 3 niveles.
+- 2 ramas sin ganancia → poda.
+- 5 nodos por sesión de dispositivo.
+- Un solo parámetro por sonda.
+- Si el presupuesto de sesión se agota, se cierra con puerta óptica del último estado válido y se registra.
+
+### 16.9 Registro
+
+Árbol en `work/ott-rea/tree/<dominio>.jsonl`, fuera del repo de producción. Una línea por nodo: `id`, `parent`, `hipotesis`, `sonda`, `resultado`, `hijo`, `deuda`. Sin secretos.
+
+### Anexo consumible
+
+```yaml
+no_blocker:
+  ley: "se sustituye, no se detiene"
+  parte_valido_si: ">=2 alternativas probadas o encoladas"
+  movimientos: [reformular, sustituir, simular, diferir_con_deuda]
+recursion:
+  max_hijos: 3
+  max_profundidad: 3
+  dedupe: "sha1(dominio|hipotesis|params)"
+  poda: "2 hijos sin ganancia"
+  herencia: [L1..L12, puerta_optica]
+sonda:
+  condiciones: [reproducible, falsable, acotada_15m, medible, cierra_en_imagen]
+  un_parametro: true
+optica:
+  cadena: [scrcpy, screencap, hdmi, camara]
+  exige: [congelado, misma_fuente, mismo_perfil, roi_x3, par_nativo]
+tercera_via:
+  disparo: "2 intentos convencionales fallidos"
+  obligatorio_registrar: true
+deuda:
+  campos: [falta, desbloquea, al_volver]
+```
+
 ---
 
-**Esta directiva es única y prevalece sobre listas sueltas de repos.** Cualquier excepción se justifica por escrito y se revisa contra las puertas de §5.
+**Esta directiva es única y prevalece sobre listas sueltas de repos.** Cualquier excepción se justifica por escrito y se revisa contra las puertas de §5. La v1.1 añade que un cierre sin puerta óptica (§16.5) no es cierre: es deuda.

@@ -49,3 +49,13 @@ Este archivo se lee al inicio de cualquier sesión sobre APE. No es una recomend
 - `brain/state` — servicio activo, advice fresco, presupuesto con remanente; `llm.used` solo en TRIAGE.
 - `bash -n vps/channel-bridge/install.sh vps/channel-bridge/rollback.sh vps/quality-brain/install.sh vps/quality-brain/rollback.sh`.
 - Un HTTP 200, un ACK `observed`, un HUD verde o una salida 4K **no** prueban presentación ni filtros aplicados.
+
+## 5. Agentes de dominio y no-bloqueo
+
+La directiva `docs/QUALITY-DIRECTIVE.md` (§3, §16) nombra A1–A8 y sus límites. Reglas operativas:
+
+- **Presupuesto de recursión**: 3 nodos por agente, 1 nivel; dedupe por huella `sha1(dominio|hipotesis|params)`; poda a los 2 hijos sin ganancia.
+- **Sonda válida** solo si declara las cinco condiciones de §16.4 (reproducible, falsable, ≤15 min, medible, cierra en imagen). Sin declaración no se ejecuta.
+- **A7 certifica la puerta óptica** (§16.5): fotograma congelado, misma fuente/perfil, tres ROIs y par nativo/candidato en la misma sesión. A7 puede rechazar una captura no admisible; sin ella el resultado es **N/D** aunque el log esté limpio.
+- **A1 y A5 arrancan en paralelo** a los carriles t1/t2: A1 solo semántica de `video-filter` en VLC/FFmpeg; A5 solo parser de opciones de OTT y manejo de excepciones. No se bloquean entre sí.
+- **Registro** en `work/ott-rea/tree/<dominio>.jsonl` (fuera del repo); deuda con sonda de retorno obligatoria (§16.7).
