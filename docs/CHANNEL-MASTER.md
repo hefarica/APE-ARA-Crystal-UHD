@@ -77,7 +77,8 @@ El reproductor pide el TS al proveedor desde su propia IP; el bridge no proxya m
 
 - `master/state`: 26.525 canales, cuenta `principal`, 12 perfiles, LAB 12/84/60/13, sin error.
 - **Los 26.525 canales tienen slot** (`master/slots`, sin red): P0 584 · P1 964 · P2 1.447 · P3 14.934 · P4 8.458 · P5 138; **2.642 canales premium**; digest `65e66e23a6da…` idéntico en dos llamadas consecutivas (idempotencia del catálogo).
-- **12 settings con sus variantes**: `/profiles` devuelve 12 perfiles, **84 variantes de etapa (12×7)** y **60 celdas de raster (12×5)**, la escalera y los 9 tokens premium.
+- **12 settings con sus variantes**: `/profiles` devuelve 12 perfiles, **84 variantes de etapa (12×7)** con cadena completa por etapa, **60 celdas de raster (12×5)** todas `NOT_VERIFIED`, **13 normas 9.5.1**, la escalera, los 9 tokens premium y las secciones integradas (13 tiers de cascada de códecs HEVC Main 10 hasta L6.2/8K@120, 9 niveles premium, 7 decisiones, 7 puertas). Digest `c2bf977d…`, estable y sin cambio respecto a la maestra anterior: la ingesta añade referencia y procedencia, no altera la selección.
+- **Maestro integrado ingerido**: `APE - Maestro integrado de calidad sintética.xlsx`, **43 hojas**, sha256 `4892103a2cbd…`; `master/profiles` publica `version: 9.4.2-integrated`, esa procedencia y el digest.
 - Matriz por defecto: **10 canales repartidos por todo el catálogo, un slot por canal**, **10/10 `ASSEMBLED` `provider_ts`** (5,87 s y 8,15 s en dos corridas; P4/P3/P2 según cada canal). No es una muestra fija ni canales replicados. Un canal muerto (`100nltv.nl-392229`, 8K+) da `ASSEMBLED_FAIL`: fail-closed.
 - Canales reales resueltos: `100nltv.nl` HD→P4; `espn3.nl-1084610` ESPN HD→**P3** (base P4, escalado por premium); `principal-1090736` FHD→P3; `principal-859395` →P2.
 - **Cadena HLS del proveedor no reproducible (medido)**: el `.m3u8` responde 200 (media playlist, 6 segmentos) pero el primer segmento responde **403 (CDN PROXY SERVICE)** con cualquier UA/Referer, desde el VPS **y desde la IP residencial del operador**. El endpoint TS del mismo canal responde **200 `video/mp2t` con sync `0x47`** desde ambos.
@@ -88,7 +89,7 @@ El reproductor pide el TS al proveedor desde su propia IP; el bridge no proxya m
 - Canal con manifiesto inaccesible: `ASSEMBLED_FAIL` con probe `HTTPError` (fail-closed).
 - API pública: `slots` 200 (0,30 s, 24.652 B), `profiles` 200 (0,03 s, 18.861 B), `channel` auto 200 (1,71 s), `matrix` 200 (6,56 s). Sin host del proveedor ni `/live/`.
 - Auditoría completa: 37 módulos, 346 pruebas, 0 fallos.
-- AURE `CONVERGED` en `2fdb551`, 54 ficheros de servidor sin drift; bridge reiniciado y activo. Evidencia del slot en `work/channel-master/slots-20261209.json`.
+- AURE `CONVERGED` en `eac3ec4`, 54 ficheros de servidor sin drift; bridge reiniciado y activo. Evidencia del slot en `work/channel-master/slots-20261209.json`.
 
 ## 9. No-objetivos
 
