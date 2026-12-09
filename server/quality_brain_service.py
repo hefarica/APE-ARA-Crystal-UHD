@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import quality_brain as qb  # noqa: E402
 import brain_advice as advice_pub  # noqa: E402
+import platform_facts as pf  # noqa: E402
 
 try:
     import channel_master as cm  # noqa: E402
@@ -76,15 +77,20 @@ def profile_for(title):
         return "P3"
 
 
-def facts_from(state, master):
-    """Map the OTT session state to bounded brain facts. No URLs, no secrets."""
+def facts_from(state, master, platform=None):
+    """Map the OTT session state to bounded brain facts. No URLs, no secrets.
+
+    `platform` is the read-only platform observation (`platform_facts.platform_facts`).
+    It is clock-free on purpose: the same files must produce the same facts digest so
+    the LLM cooldown and the device advice dedupe keep working.
+    """
     state = state if isinstance(state, dict) else {}
     publication = state.get("publication") or {}
     metadata = publication.get("metadata") or {}
     title = metadata.get("title") or metadata.get("display_title") or state.get("unresolved_title")
     playback = str(state.get("playback") or "UNKNOWN")
     profile_id = profile_for(title)
-    return {
+    facts = {
         "schema": qb.SCHEMA_FACTS,
         "device_id": str(state.get("last_device") or ""),
         "playback": playback,
@@ -106,6 +112,9 @@ def facts_from(state, master):
         "profile": {"id": profile_id},
         "buffer_floor_ms": buffer_floor_ms(master, profile_id),
     }
+    if isinstance(platform, dict):
+        facts["platform"] = platform
+    return facts
 
 
 def write_state(path, doc):
@@ -145,7 +154,8 @@ def tick(args, ticks: int) -> dict:
     state = read_json(args.ott_state, {})
     master = read_json(args.master, {})
     lab = read_json(args.lab, {})
-    facts = facts_from(state, master)
+    platform = pf.from_args(args)
+    facts = facts_from(state, master, platform=platform)
     advice = qb.advise(facts)
     budget = qb.Budget(args.budget)
     prompt = qb.build_llm_prompt(facts, advice, lab)
@@ -170,6 +180,15 @@ def tick(args, ticks: int) -> dict:
     # The only output surface: one app-level, device-scoped advice file per tick.
     # policy_deltas and every system/PQ setting stay untouched (phase 1).
     publication = publish_advice(args, facts, governed, now)
+    # Clock-derived view (devstate age, reconciliation age, valid deltas). It lives
+    # next to the facts, never inside them: facts stay digest-stable.
+    try:
+        platform_view = pf.derive_view(platform, now=now,
+                                       device_id=facts.get("device_id"),
+                                       device_name=getattr(args, "device_name", None))
+    except Exception:  # noqa: BLE001 - observing must never break the loop
+        platform_view = {"schema": pf.SCHEMA_PLATFORM_VIEW, "as_of_unix": now,
+                         "status": pf.ND, "reason": "VIEW_ERROR"}
     doc = {
         "schema": "ape.brain.state/1",
         "at_unix": now,
@@ -178,6 +197,7 @@ def tick(args, ticks: int) -> dict:
         "budget": budget.view(),
         "llm": llm_info,
         "publication": publication,
+        "platform": platform_view,
         "service": {"pid": os.getpid(), "interval_s": args.interval,
                     "llm_enabled": llm_enabled, "ticks": ticks,
                     "state_source": str(args.ott_state),
@@ -200,6 +220,7 @@ def main() -> int:
     parser.add_argument("--advice-ttl", type=int, default=DEFAULT_ADVICE_TTL_S)
     parser.add_argument("--interval", type=int, default=10)
     parser.add_argument("--once", action="store_true")
+    pf.add_arguments(parser)
     args = parser.parse_args()
     if not advice_pub.MIN_TTL_S <= args.advice_ttl <= advice_pub.MAX_TTL_S:
         print(f"advice ttl outside [{advice_pub.MIN_TTL_S},{advice_pub.MAX_TTL_S}]",

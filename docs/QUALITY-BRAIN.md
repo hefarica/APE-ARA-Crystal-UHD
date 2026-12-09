@@ -5,15 +5,75 @@ Estado: **implementado y operativo** (servicio VPS `ape-quality-brain` + API de 
 ## 1. Frontera
 
 - Lee (solo lectura): estado OTT (`/var/lib/ape-ott-api/ott-session-state.json`), LAB integrado, maestro APE, inventario AURE, salud de `ape-pulse`/`ape-jit`/`resolve.php` cuando se conecte.
+- Lee (solo lectura, desde 2026-12-09): la **plataforma medida** — `resolve.php`, release de `ape-jit` y su `.reconciled`, `ape-pulse-wrap.js`, `/dev/shm/ape_devstate_*.json`, `policy_deltas` y el flag `APE_4K_BRIDGE_ENABLED` (§2.1, `server/platform_facts.py`).
 - Escribe: `brain-state.json` (su decisión) y su ledger de tokens. Nada más.
 - El APK no ejecuta PHP/Lua: esos módulos viven en el VPS y el cerebro los opera en solo lectura. Los filtros solo se aplican en la ruta propia OMEGA; sobre OTT no se filtran píxeles.
 
 ## 2. Contratos
 
-- `BrainFacts` `ape.brain.facts/1`: `playback`, `publication{buffer_ms, measurement_fresh, age_ms}`, `session{package,state,error}`, `probe{manifest_status,segment_status,ts_status}`, `player{path,freeze}`, `profile{id}`, `buffer_floor_ms`, `attempt`.
+- `BrainFacts` `ape.brain.facts/1`: `playback`, `publication{buffer_ms, measurement_fresh, age_ms}`, `session{package,state,error}`, `probe{manifest_status,segment_status,ts_status}`, `player{path,freeze}`, `profile{id}`, `buffer_floor_ms`, `attempt`, `platform` (§2.1).
 - `Advice` `ape.brain.advice/1`: `decision`, `reason_code`, `evidence[]`, `settings{}`, `deterministic`, `token_cost`, `facts_digest`, `digest`.
 - Decisiones: `HOLD`, `OBSERVE`, `RAISE_BUFFER`, `RETRY_BACKOFF`, `FAILOVER_TS`, `FAILOVER_SOURCE`, `DOWNGRADE_PROFILE`, `RECOVER_ZAP`, `HOLD_AUDIO_ROUTE`, `HOLD_NATIVE`, `SURFACE_ERROR`, `TRIAGE`.
 - Allowlist de settings: `profile_id`, `buffer_target_ms`, `guard_enabled`, `retry_attempts`, `retry_backoff_ms`, `zap_max_attempts`, `zap_window_s`, `osd_state`, `player_hint`. Cualquier otra clave se rechaza.
+
+### 2.1 `facts.platform` — lo que la plataforma sirve de verdad (`ape.brain.platform/1`)
+
+Observación de **solo lectura** (`server/platform_facts.py`): no escribe, no reinicia y no
+edita módulos; solo `stat`, `readlink`, lectura de bytes y SQLite en `mode=ro`. Lo verifica
+`tests/test-platform-facts.py` (árbol de fixtures intacto y fuente sin ninguna vía de escritura).
+
+| Hecho | Fuente medida (VPS) | Campos |
+|---|---|---|
+| `resolve_php` | `/var/www/html/resolve.php` | `sha256`, `size`, `mtime_ms`, `status`, `reason` |
+| `pulse_wrap` | `/opt/ape-pulse/ape-pulse-wrap.js` | `sha256`, `size`, `mtime_ms`, `status`, `reason` |
+| `jit` | `/opt/ape-jit/current` (symlink) y `/opt/ape-jit/.reconciled` | `release`, `release_dir`, `release_source` (`symlink`\|`meta.json`), `aligned`, `meta{version,channels,at,at_raw,size,mtime_ms}`, `reconciled{at,at_raw,release,list_path,list_size,list_mtime_ms,mtime_ms}` |
+| `devstate` | `/dev/shm/ape_devstate_<ip>.json` (log_by_lua de `/omega/open`, `ape_mesh.php:93-99`) + `/dev/shm/ape_dev_ip/<nombre>` | `ip`, `ip_source` (`device_ip`\|`ape_dev_ip`), `selection` (`device_ip`\|`ape_dev_ip`\|`freshest`), `ts`, `channel_id`, `codec_hint`, `resolution_hint`, `content_type`, `files_total`, `fresh_window_s` (300 s, `ape_mesh.php:95`) |
+| `policy` | `/opt/netshield/data/conviva.db` (`$CONVIVA_DB_PATH`), tabla `policy_deltas` (`ape_mesh.php:298-330`) | `db_path`, `ttl_default_s` (900), `allowlist_keys` (21, espejo de `ape_ff_settings_ns_map()`), `read_mode` (`ro`\|`ro+immutable`), `consistency` (`locked`\|`quiescent_snapshot`), `device_setting_rows_total`, `last_device_setting{id,created_at,expires_at,target_device_id,priority,source,settings_total,applicable[],dropped[],namespaces[]}` |
+| `flags.APE_4K_BRIDGE_ENABLED` | pool PHP-FPM (`/etc/php/8.3/fpm/pool.d/*.conf`) | `effective` (`raw == "1"`, como `ape-feedforward-stream.php:103`), `raw`, `conflict`, `occurrences[{file,line,raw}]`, `brain_process_env` |
+| `missing` | — | lista de secciones en `N/D` (p. ej. `["devstate"]`) |
+
+Reglas:
+
+- **N/D, nunca cero.** Cada sección trae `status` (`OBSERVED`\|`N/D`) y un `reason` tipado
+  (`missing`, `missing_root`, `missing_dir`, `no_files`, `no_file_for_ip`, `malformed_json`,
+  `file_too_large`, `flag_not_declared`, `conflicting_values`, `no_device_setting`, …). Un
+  fichero de 0 bytes **sí** es `OBSERVED` (existe y se mide).
+- **Sin reloj dentro de `facts`.** `facts_digest` solo cambia si cambian los ficheros o la
+  base: así el cooldown del gobernador LLM y el dedupe de la directiva siguen valiendo. La
+  edad y la vigencia se derivan con un `now` explícito en la **vista**
+  `ape.brain.platform.view/1` (`doc["platform"]` de `brain-state.json`):
+  `devstate{age_s,fresh}`, `jit{reconciled_age_s,aligned}`,
+  `policy{rows_total,by_type,vigentes_total,device_delta,matched_by}` y
+  `flags{effective,raw,brain_process_env}`.
+- **Vigencia = la consulta del SSE.** `policy_live()` replica `device-setting` + no expirado
+  + `target_device_id` global (`NULL`/`''`/`'*'`) o del device, `ORDER BY id DESC LIMIT 1`
+  (`ape_mesh.php:552-558`); `matched_by` declara si casó por `device_id`, `device_name` o
+  `global`.
+- **Correlación de device.** El productor `pq-profile-sync` etiqueta el delta con el **nombre
+  legacy** (`firestick-cali`), no con el id AURE de 32 hex, y la muestra de estado está keyed
+  por IP. El puente medido es `/dev/shm/ape_dev_ip/<nombre>` = `IP:ts`; el cerebro acepta
+  `--device-name` (y `--device-ip`) y, si no hay puente, declara `selection: freshest` en vez
+  de fingir que la muestra es de ese device.
+- **Unidades declaradas.** `meta.json` y `.reconciled` publican `at` en **milisegundos**
+  (coincide con `mtimeMs`): se normaliza a segundos en `at` y el crudo queda en `at_raw`.
+- **SQLite bajo `ProtectSystem=strict` (medido).** Con `/` en solo lectura, `mode=ro`
+  falla con `unable to open database file`: SQLite abre perezoso y el `O_RDWR` recibe
+  `EROFS` en la primera lectura. El lector prueba `mode=ro` con I/O real y, si no puede,
+  usa `immutable=1` **con guardas**: sin `-journal`/`-wal`/`-shm` de un escritor en curso
+  (`writer_active`) y con tamaño + `mtime_ns` idénticos antes y después
+  (`changed_during_read`). Si una guarda no se cumple: N/D, nunca una lectura a medias.
+  En la práctica el servicio lee `ro+immutable` / `quiescent_snapshot` y lo declara.
+
+Recibo medido el 2026-12-09 20:5x UTC (solo lectura, sin desplegar nada):
+
+| Dato | Valor |
+|---|---|
+| `resolve.php` desplegado | 8.728 B, `sha256 3369874f…` = `vps/production_mirror/resolve.php` (el APE 2.0 **sí** está desplegado; `docs/RESOLVE-APE.md` §7 dice «no desplegado» y el `31e13a03…` de 42.620 B ya no está) |
+| `ape-pulse-wrap.js` | 1.650 B, `sha256 dcee5d48…` |
+| `ape-jit` | release `20261209204158-7xky` (symlink) y, minutos después, `20261209210658-4jve`: 26.525 canales, `.reconciled` **alineado** (el JIT publica cada pocos minutos: por eso se mide, no se recuerda) |
+| `devstate` | `N/D` (`no_file_for_ip`): hay `ape_dev_ip/firestick-cali` → `181.63.176.21`, pero no `ape_devstate_181.63.176.21.json`; el device no está ruteando por `/omega/open` |
+| `policy_deltas` | 27.61x filas; último `device-setting` id 27613 (`pq-profile-sync`, `firestick-cali`, prioridad 80): 28 settings, **13 aplicables** (levers VPP) y 15 descartados por el allowlist; 2 vigentes |
+| `APE_4K_BRIDGE_ENABLED` | `effective: true` (`www.conf:509`, `raw "1"`), `brain_process_env: null`: el cerebro **no** consume ese flag |
 
 ## 3. Reglas deterministas
 
