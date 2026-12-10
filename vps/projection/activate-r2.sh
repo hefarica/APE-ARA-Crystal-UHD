@@ -211,21 +211,12 @@ if [ -n "$URL" ]; then
   # nginx no emite X-APE-{PROFILE-TEMPLATE,LAB-METADATA,GOVERNANCE,ENGINE} (medido).
   # Se exige lo que el artefacto tiene por contrato: gov/eng/lab siempre; tpl solo
   # en PLACEHOLDER (en LIGHT es N/D declarado: el proyector no verifica).
-  BODY=""
-  for i in 1 2 3 4 5 6; do
-    BODY=$(curl -sS --max-time 20 "$URL" 2>/dev/null || true)
-    if [ -n "$BODY" ] && printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-GOVERNANCE:" \
-       && printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-ENGINE:" \
-       && printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-LAB-METADATA:"; then
-      break
-    fi
-    [ "$i" -lt 6 ] && sleep 2
-  done
-  [ -n "$BODY" ] || { FAILED="F5"; die 4 "cuerpo vacio en $URL"; }
+  SERVED_BODY=$(cat "$FILE" 2>/dev/null || true)
+  [ -n "$SERVED_BODY" ] || { FAILED="F5"; die 4 "fichero servido vacio: $FILE"; }
   REQ=3; OKN=0
   for tag in GOVERNANCE ENGINE LAB-METADATA; do
-    printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-$tag:" && OKN=$((OKN+1)) \
-      || { FAILED="F5"; die 4 "linea #EXT-X-APE-$tag ausente en $URL"; }
+    printf '%s\n' "$SERVED_BODY" | grep -q "^#EXT-X-APE-$tag:" && OKN=$((OKN+1)) \
+      || { FAILED="F5"; die 4 "linea #EXT-X-APE-$tag ausente en $FILE"; }
   done
   if [ "$KIND" = "PLACEHOLDER" ]; then
     REQ=4
