@@ -101,6 +101,8 @@ public final class OmegaVariant {
         if (!VARIANT_ID.matcher(id).matches()) throw new IllegalArgumentException("variant_id");
         if (!PROFILE.matcher(profile).matches()) throw new IllegalArgumentException("profile");
         if (!STAGE.matcher(stage).matches()) throw new IllegalArgumentException("stage");
+        if (!id.contains("|" + profile + "|") || !id.endsWith("|" + stage))
+            throw new IllegalArgumentException("variant_id/profile/stage mismatch");
         if (!OPERATION.equals(root.getString("operation"))) throw new IllegalArgumentException("operation");
         String engine = root.getString("engine");
         String scaleMode = root.getString("scale_mode");
