@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the built APE Unified 700 APK and write its build evidence receipt.
+"""Verify the built APE Unified 700 APK (and optionally write its build evidence).
 
 Checks (all measured on the artifact, never declared from memory):
 
@@ -13,13 +13,33 @@ Checks (all measured on the artifact, never declared from memory):
      package identity.
   6. Unit-test results from the Gradle XML report are folded into the receipt.
 
+**Escribir el recibo es opt-in (D-05).** Por defecto este verificador solo mide e
+imprime: NO crea ni modifica `devices/unified-700/build-evidence.json`. Un runbook
+que lo ejecute sin flags no puede mutar el repositorio ni falsear la evidencia
+versionada (`build-evidence.json` es el recibo del APK instalado). Para persistir
+el recibo hay que pedirlo explícitamente:
+
+    --write-evidence        escribe en devices/unified-700/build-evidence.json
+    --out <ruta>            escribe en la ruta indicada (gana sobre --write-evidence)
+    --no-write              histórico: comportamiento por defecto, se mantiene aceptado
+
 It never installs, publishes or promotes anything: the receipt states
 `installed: false`, `published: false`, `promoted_to_stable: false`.
 
 Usage:
+    # medir sin escribir (por defecto, seguro para runbooks)
     python devices/unified-700/verify-700.py \
-        --apk "<path>" --tests-report "<app/build/test-results/testReleaseUnitTest>" \
-        --out devices/unified-700/build-evidence.json
+        --apk "<path>" --tests-report "<app/build/test-results/testReleaseUnitTest>"
+
+    # medir y persistir el recibo versionado (decisión explícita)
+    python devices/unified-700/verify-700.py \
+        --apk "<path>" --tests-report "<...>" \
+        --write-evidence
+
+    # medir y escribir en otra ruta (p. ej. un recibo nuevo de otra versión)
+    python devices/unified-700/verify-700.py \
+        --apk "<path>" --tests-report "<...>" \
+        --out devices/unified-701/build-evidence.json
 """
 from __future__ import annotations
 
@@ -233,14 +253,41 @@ def tests_summary(report: Path) -> dict:
             "skipped": skipped, "suites": suites}
 
 
+def evidence_destination(out, write_evidence, no_write, default=None):
+    """Dónde escribir el recibo. `None` = no escribir (comportamiento por defecto).
+
+    D-05 (inventario d0): escribir evidencia es **opt-in**. El recibo versionado
+    `devices/unified-700/build-evidence.json` describe el APK instalado; un runbook
+    que ejecutara el verificador no puede reescribirlo por accidente (t5 tuvo que
+    restaurarlo con `git checkout`). Reglas, en orden:
+
+      1. `--no-write` ⇒ nunca escribe (histórico, equivale al defecto).
+      2. `--out <ruta>` ⇒ escribe ahí (decisión explícita, gana sobre --write-evidence).
+      3. `--write-evidence` ⇒ escribe en [default] (el recibo versionado).
+      4. sin flags ⇒ `None`: solo mide e imprime.
+    """
+    if no_write:
+        return None
+    if out:
+        return Path(out).resolve()
+    if write_evidence:
+        return Path(default or (HERE / "build-evidence.json")).resolve()
+    return None
+
+
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apk", required=True)
     parser.add_argument("--tests-report")
-    parser.add_argument("--out", default=str(HERE / "build-evidence.json"))
+    parser.add_argument("--out",
+                        help="escribe el recibo en esta ruta (opt-in explícito)")
+    parser.add_argument("--write-evidence", action="store_true",
+                        help="escribe el recibo en devices/unified-700/build-evidence.json (opt-in)")
     parser.add_argument("--source-receipt", default=str(HERE / "quality-spine-source-receipt.json"))
     parser.add_argument("--reference-apk", help="APK de referencia (699) para comparar superficie")
-    parser.add_argument("--no-write", action="store_true")
+    parser.add_argument("--no-write", action="store_true",
+                        help="histórico: no escribe (es el comportamiento por defecto)")
     args = parser.parse_args(argv)
 
     apk = Path(args.apk).resolve()
@@ -328,11 +375,18 @@ def main(argv=None) -> int:
     }
     print(json.dumps({k: receipt[k] for k in ("artifact", "signature", "asset", "tests")},
                      indent=1, ensure_ascii=False)[:4000])
-    if not args.no_write:
-        out = Path(args.out)
-        out.write_text(json.dumps(receipt, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
-                       encoding="utf-8", newline="\n")
-        print(f"recibo: {out}")
+    destination = evidence_destination(args.out, args.write_evidence, args.no_write)
+    if destination is None:
+        # D-05: por defecto NO se escribe. Se dice explícitamente para que nadie
+        # asuma que el recibo versionado se ha actualizado.
+        print("sin escritura (por defecto, D-05): build-evidence.json NO se ha tocado; "
+              "usa --write-evidence o --out <ruta> para persistir el recibo")
+    else:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(json.dumps(receipt, indent=1, sort_keys=True,
+                                          ensure_ascii=False) + "\n",
+                               encoding="utf-8", newline="\n")
+        print(f"recibo: {destination}")
     return 0
 
 
