@@ -22,17 +22,24 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-if [ "$(id -u)" -ne 0 ]; then echo "root required" >&2; exit 1; fi
+if [ "${APE_SANDBOX:-0}" != 1 ] && [ "$(id -u)" -ne 0 ]; then
+  echo "root required (APE_SANDBOX=1 solo para el arnes de fixture)" >&2; exit 1; fi
 
 TS="$(date -u +%Y%m%dT%H%M%SZ)"
-BACKUP="/var/backups/ape-projection-$TS"
-GATE_TOOL=/opt/ape-pulse/gate_projection.py
-POST=/opt/ape-pulse/ape-light-post.sh
-GATE=/opt/ape-pulse/gate_ape_crystal_flow.sh
+# [t35] mismas rutas parametrizables que el envoltorio (defaults de produccion)
+PULSE="${APE_PULSE_DIR:-/opt/ape-pulse}"
+SYSTEMD="${APE_SYSTEMD_DIR:-/etc/systemd/system}"
+BACKUPS="${APE_BACKUPS_DIR:-/var/backups}"
+LISTS="${APE_LISTS_DIR:-/var/www/lists}"
+SANDBOX="${APE_SANDBOX:-0}"
+BACKUP="$BACKUPS/ape-projection-$TS"
+GATE_TOOL="$PULSE/gate_projection.py"
+POST="$PULSE/ape-light-post.sh"
+GATE="$PULSE/gate_ape_crystal_flow.sh"
 # [t32] proyector de plantillas: su falsa invariante (exthttp==extinf) hacia que
 # rechazara listas sin EXTHTTP aunque el cuerpo se reconstruyera byte a byte.
-PROJECTOR=/opt/ape-pulse/ape-profile-project.js
-DROPIN_DIR=/etc/systemd/system/ape-list-light.service.d
+PROJECTOR="$PULSE/ape-profile-project.js"
+DROPIN_DIR="$SYSTEMD/ape-list-light.service.d"
 DROPIN="$DROPIN_DIR/10-projection-post.conf"
 PATCH="$ROOT/vps/projection/patches/0001-gate-11-projection.patch"
 PATCH_PROJ="$ROOT/vps/projection/patches/0004-projector-exthttp.patch"
@@ -45,7 +52,9 @@ for file in "$ROOT/tools/projection/gate_projection.py" \
   [ -f "$file" ] || { echo "falta $file" >&2; exit 1; }
 done
 command -v python3 >/dev/null 2>&1 || { echo "python3 requerido" >&2; exit 1; }
-command -v systemctl >/dev/null 2>&1 || { echo "systemctl requerido" >&2; exit 1; }
+if [ "$SANDBOX" != 1 ]; then
+  command -v systemctl >/dev/null 2>&1 || { echo "systemctl requerido" >&2; exit 1; }
+fi
 
 verify_hash() { # path, nombre_en_SHA256SUMS
   local path="$1" name="$2" want got
@@ -60,7 +69,7 @@ verify_hash() { # path, nombre_en_SHA256SUMS
 }
 
 install -d -m 0700 "$BACKUP"
-install -d -m 0755 /opt/ape-pulse "$DROPIN_DIR"
+install -d -m 0755 "$PULSE" "$DROPIN_DIR"
 
 # 1) herramientas (una sola fuente: el repo)
 install -m 0644 "$ROOT/tools/projection/gate_projection.py" "$GATE_TOOL"
@@ -97,10 +106,14 @@ else
 fi
 
 # 4) systemd: solo recarga de unidades (necesaria para el drop-in)
-systemctl daemon-reload
+if [ "$SANDBOX" != 1 ]; then systemctl daemon-reload; fi
 
 # 5) verificacion del cableado y del wrapper (el --check es read-only)
-ACT="$(systemctl show -p ExecStartPost --value ape-list-light.service 2>/dev/null || true)"
+if [ "$SANDBOX" = 1 ]; then
+  ACT="$(cat "$DROPIN" 2>/dev/null | tr "\n" " ")"
+else
+  ACT="$(systemctl show -p ExecStartPost --value ape-list-light.service 2>/dev/null || true)"
+fi
 case "$ACT" in
   *ape-light-post.sh*) echo "WIRING OK: $ACT" ;;
   *) echo "WIRING FAIL: ExecStartPost='$ACT'" >&2; exit 1 ;;
@@ -114,8 +127,12 @@ else
 fi
 
 if [ "${1:-}" = "--activate" ]; then
-  echo "activando UNA pasada: systemctl start ape-light-light.service -> corregido abajo"
-  systemctl start ape-list-light.service
+  if [ "$SANDBOX" = 1 ]; then
+    echo "SANDBOX: se omite systemctl start (el arnes ejecuta el post directamente)"
+    APE_LISTS_DIR="$LISTS" APE_GATE_PROJECTION="$GATE_TOOL" APE_POST_RECEIPT="$BACKUPS/post-sandbox.json" APE_POST_LOG="$BACKUPS/post-sandbox.log" "$POST" || true
+  else
+    systemctl start ape-list-light.service
+  fi
   "$POST" --check
   PENDING=0
 fi

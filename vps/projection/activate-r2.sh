@@ -83,8 +83,18 @@ GATE_TOOL="$ROOT/tools/projection/gate_projection.py"
 POST="$ROOT/vps/projection/ape-light-post.sh"
 INSTALL="$ROOT/vps/projection/install.sh"
 ROLLBACK="$ROOT/vps/projection/rollback.sh"
-DROPIN="/etc/systemd/system/ape-list-light.service.d/10-projection-post.conf"
-GATE11="/opt/ape-pulse/gate_ape_crystal_flow.sh"
+# [t35] rutas parametrizables: por defecto las de produccion; el arnes de
+# fixture (APE_SANDBOX=1) las apunta a un arbol temporal y no toca nada real.
+PULSE="${APE_PULSE_DIR:-/opt/ape-pulse}"
+SYSTEMD="${APE_SYSTEMD_DIR:-/etc/systemd/system}"
+BACKUPS="${APE_BACKUPS_DIR:-/var/backups}"
+LISTS="${APE_LISTS_DIR:-/var/www/lists}"
+SANDBOX="${APE_SANDBOX:-0}"
+DROPIN="$SYSTEMD/ape-list-light.service.d/10-projection-post.conf"
+GATE11="$PULSE/gate_ape_crystal_flow.sh"
+# el post/install/rollback heredan estas rutas (mismos defaults en produccion)
+export APE_PULSE_DIR="$PULSE" APE_SYSTEMD_DIR="$SYSTEMD" APE_BACKUPS_DIR="$BACKUPS"
+export APE_LISTS_DIR="$LISTS" APE_SANDBOX="$SANDBOX"
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 die() { local c="$1"; shift; log "FATAL[$c] $*"; exit "$c"; }
@@ -141,19 +151,26 @@ PY
 trap close_receipt EXIT
 
 log "═══ F1 PRECHEQUEO ═══"
-[ "$(id -u)" -eq 0 ] || die 2 "root requerido"
+if [ "$SANDBOX" = 1 ]; then
+  log "F1 SANDBOX: sin root/systemd reales; PULSE=$PULSE SYSTEMD=$SYSTEMD LISTS=$LISTS"
+  case "$PULSE$SYSTEMD$BACKUPS$LISTS" in
+    /opt/*|/etc/*|/var/*) die 2 "APE_SANDBOX=1 exige rutas no productivas" ;;
+  esac
+else
+  [ "$(id -u)" -eq 0 ] || die 2 "root requerido"
+  command -v systemctl >/dev/null || die 2 "systemctl requerido"
+  df -Pk /opt /etc /var >/dev/null 2>&1 || die 2 "no se pudo leer disco"
+  systemctl cat ape-list-light.service >/dev/null 2>&1 || die 2 "unidad ape-list-light.service ausente"
+fi
 [ -f "$INSTALL" ] || die 2 "falta $INSTALL"
 [ -f "$ROLLBACK" ] || die 2 "falta $ROLLBACK"
 [ -f "$GATE_TOOL" ] || die 2 "falta $GATE_TOOL"
 [ -f "$POST" ] || die 2 "falta $POST"
 command -v python3 >/dev/null || die 2 "python3 requerido"
-command -v systemctl >/dev/null || die 2 "systemctl requerido"
 command -v curl >/dev/null || die 2 "curl requerido (F5)"
 [ -x /bin/bash ] && [ "${BASH_VERSINFO[0]}" -ge 4 ] || die 2 "bash >= 4 requerido"
-df -Pk /opt /etc /var >/dev/null 2>&1 || die 2 "no se pudo leer disco"
 [ -f "$DROPIN" ] && log "drop-in previo presente (se respaldará)" || log "drop-in previo ausente"
-systemctl cat ape-list-light.service >/dev/null 2>&1 || die 2 "unidad ape-list-light.service ausente"
-log "F1 OK (root, bash, systemd, disco, ficheros)"
+log "F1 OK (bash, disco, ficheros)"
 
 log "═══ F2 RECIBO PREVIO ═══"
 for f in "${FILES[@]}"; do
@@ -164,13 +181,13 @@ done
 if [ -f "$ROOT/vps/projection/manifest.sha256" ]; then
   ( cd "$ROOT" && sha256sum -c vps/projection/manifest.sha256 ) >>"$LOG" 2>&1 \
     || die 2 "manifiesto r2 no coincide (¿edición no versionada de vps/projection?)"
-  log "manifiesto r2: 9/9 hashes OK"
+  log "manifiesto r2: $(grep -c . vps/projection/manifest.sha256)/$(grep -c . vps/projection/manifest.sha256) hashes OK"
 fi
-if [ -z "$FILE" ]; then
-  FILE=$(APE_LISTS_DIR="${APE_LISTS_DIR:-/var/www/lists}" python3 "$GATE_TOOL" --dir "${APE_LISTS_DIR:-/var/www/lists}" --json 2>/dev/null | python3 -c 'import json,sys
+[ -z "$FILE" ] && {
+  FILE=$(python3 "$GATE_TOOL" --dir "$LISTS" --json 2>/dev/null | python3 -c 'import json,sys
 try: print(json.load(sys.stdin).get("file") or "")
 except Exception: print("")' 2>/dev/null)
-fi
+}
 [ -n "$FILE" ] || die 2 "sin proyección *_CABLEADA_LIGHT.m3u8 (--file/APE_PLAYLIST_FILE)"
 [ -r "$FILE" ] || die 2 "proyección ilegible: $FILE"
 # [t31] mapeo URL -> fichero: si se pasa --url, su fichero DEBE ser el artefacto que
@@ -180,7 +197,7 @@ if [ -n "$URL" ]; then
   case "$URL_NAME" in
     ''|*/*) die 2 "URL sin nombre de fichero: $URL" ;;
   esac
-  URL_FILE="${APE_LISTS_DIR:-/var/www/lists}/$URL_NAME"
+  URL_FILE="$LISTS/$URL_NAME"
   if [ "$(readlink -f "$URL_FILE" 2>/dev/null)" != "$(readlink -f "$FILE")" ]; then
     die 2 "la URL no corresponde al artefacto: $URL -> $URL_FILE != $FILE"
   fi
@@ -189,7 +206,7 @@ fi
 GATE_BEFORE=$(python3 "$GATE_TOOL" --file "$FILE" --json 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("status","N/D"))' 2>/dev/null || echo N/D)
 KIND=$(python3 "$GATE_TOOL" --file "$FILE" --json 2>/dev/null | python3 -c 'import json,sys;print(json.load(sys.stdin).get("kind","UNKNOWN"))' 2>/dev/null || echo UNKNOWN)
 PLAYLIST_SHA=$(sha256sum "$FILE" | awk '{print $1}')
-BACKUP_DIR="/var/backups/ape-projection-$TS"
+BACKUP_DIR="$BACKUPS/ape-projection-$TS"
 mkdir -p "$BACKUP_DIR" || die 2 "no se pudo crear backup $BACKUP_DIR"
 cp -a "$DROPIN" "$BACKUP_DIR/" 2>/dev/null || true
 cp -a "$GATE11" "$BACKUP_DIR/" 2>/dev/null || true
@@ -202,9 +219,9 @@ if ! bash "$INSTALL" --activate >>"$LOG" 2>&1; then FAILED="F3"; die 2 "install.
 log "F3 OK"
 
 log "═══ F4 IDEMPOTENCIA ═══"
-h1=$(sha256sum /opt/ape-pulse/gate_projection.py /opt/ape-pulse/ape-light-post.sh "$DROPIN" 2>/dev/null | sha256sum | awk '{print $1}')
+h1=$(sha256sum "$PULSE/gate_projection.py" "$PULSE/ape-light-post.sh" "$DROPIN" 2>/dev/null | sha256sum | awk '{print $1}')
 if ! bash "$INSTALL" >>"$LOG" 2>&1; then FAILED="F4"; die 4 "segunda pasada falló"; fi
-h2=$(sha256sum /opt/ape-pulse/gate_projection.py /opt/ape-pulse/ape-light-post.sh "$DROPIN" 2>/dev/null | sha256sum | awk '{print $1}')
+h2=$(sha256sum "$PULSE/gate_projection.py" "$PULSE/ape-light-post.sh" "$DROPIN" 2>/dev/null | sha256sum | awk '{print $1}')
 [ "$h1" = "$h2" ] || { FAILED="F4"; die 4 "idempotencia rota: $h1 != $h2"; }
 log "F4 OK hashes=$h1"
 
@@ -231,12 +248,59 @@ if [ -n "$URL" ]; then
   elif [ "$KIND" = "LIGHT" ]; then
     log "F5 tpl=N/D declarado para LIGHT (no es proyeccion pura de su origen; ver t32-dictum.json)"
   fi
-  LAT_START=$(date +%s%3N)
-  curl -sS -o /dev/null --max-time 15 "$URL" 2>/dev/null || { FAILED="F5"; die 4 "smoke HTTP falló: $URL"; }
-  LAT_END=$(date +%s%3N)
-  LATENCY_MS=$((LAT_END - LAT_START))
+  # [t35] prueba de la URL PUBLICA por evidencia, sin descargar 21 MB: se piden
+  # solo los primeros 64 KiB (las directivas van al inicio), se comparan byte a
+  # byte con el fichero servido local y se cuentan las lineas del contrato EN LO
+  # SERVIDO. Asi una copia distinta en la URL (bug t31) falla aqui.
+  # La latencia se mide dentro de Python: `date +%s%3N` no es fiable en todos
+  # los hosts (medido en WSL: devuelve enteros corruptos).
+  PUB=""
+  for i in 1 2 3 4 5 6; do
+    PUB=$(python3 - "$URL" "$FILE" <<'PY' 2>/dev/null || true
+import hashlib, sys, time, urllib.request
+url, local = sys.argv[1], sys.argv[2]
+size = 65536
+head = open(local, "rb").read(size)
+t0 = time.monotonic()
+try:
+    with urllib.request.urlopen(url, timeout=20) as resp:
+        got = resp.read(size)
+except Exception as exc:  # red/404: se reintenta arriba
+    print("ERR %s" % type(exc).__name__)
+    raise SystemExit(0)
+ms = int((time.monotonic() - t0) * 1000)
+lines = got.decode("latin1").splitlines()
+count = lambda tag: sum(1 for line in lines if line.startswith(tag))
+same = hashlib.sha256(got).hexdigest() == hashlib.sha256(head).hexdigest()
+print("OK gov=%d eng=%d lab=%d tpl=%d bytes=%d same=%s ms=%d" % (
+    count("#EXT-X-APE-GOVERNANCE:"), count("#EXT-X-APE-ENGINE:"),
+    count("#EXT-X-APE-LAB-METADATA:"), count("#EXT-X-APE-PROFILE-TEMPLATE:"),
+    len(got), "si" if same else "no", ms))
+PY
+)
+    printf '%s' "$PUB" | grep -q '^OK ' && break
+    [ "$i" -lt 6 ] && sleep 2
+  done
+  printf '%s' "$PUB" | grep -q '^OK ' || { FAILED="F5"; die 4 "URL servida ilegible tras 6 intentos: $PUB"; }
+  SGOV=0; SENG=0; SLAB=0; STPL=0; SBYTES=0; SSAME=no; SMS="N/D"
+  for kv in $(printf '%s' "$PUB" | sed 's/^OK //'); do
+    case "$kv" in
+      gov=*) SGOV="${kv#gov=}" ;; eng=*) SENG="${kv#eng=}" ;;
+      lab=*) SLAB="${kv#lab=}" ;; tpl=*) STPL="${kv#tpl=}" ;;
+      bytes=*) SBYTES="${kv#bytes=}" ;; same=*) SSAME="${kv#same=}" ;;
+      ms=*) SMS="${kv#ms=}" ;;
+    esac
+  done
+  [ "${SGOV:-0}" -ge 1 ] 2>/dev/null || { FAILED="F5"; die 4 "URL sin #EXT-X-APE-GOVERNANCE (servidas gov=$SGOV)"; }
+  [ "${SENG:-0}" -ge 1 ] 2>/dev/null || { FAILED="F5"; die 4 "URL sin #EXT-X-APE-ENGINE (servidas eng=$SENG)"; }
+  [ "${SLAB:-0}" -ge 1 ] 2>/dev/null || { FAILED="F5"; die 4 "URL sin #EXT-X-APE-LAB-METADATA (servidas lab=$SLAB)"; }
+  if [ "$KIND" = "PLACEHOLDER" ]; then
+    [ "${STPL:-0}" -ge 1 ] 2>/dev/null || { FAILED="F5"; die 4 "URL sin #EXT-X-APE-PROFILE-TEMPLATE (placeholder, servidas tpl=$STPL)"; }
+  fi
+  [ "$SSAME" = "si" ] || { FAILED="F5"; die 4 "la URL no sirve los bytes del fichero servido (head distinto; $SBYTES B)"; }
+  LATENCY_MS="$SMS"
   HEADERS="$OKN/$REQ"
-  log "F5 OK gate=PASS lineas=$HEADERS kind=$KIND latency_ms=$LATENCY_MS"
+  log "F5 OK gate=PASS lineas=$HEADERS servidas=gov$SGOV/eng$SENG/lab$SLAB/tpl$STPL same=$SSAME kind=$KIND latency_ms=$LATENCY_MS"
 else
   HEADERS="N/D(sin --url)"
   log "F5 gate=PASS; cabeceras N/D (sin --url): la activación no podrá declararse PASS"

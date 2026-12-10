@@ -26,11 +26,19 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 set -uo pipefail
 
+PULSE="${APE_PULSE_DIR:-/opt/ape-pulse}"
+SANDBOX="${APE_SANDBOX:-0}"
 LISTS="${APE_LISTS_DIR:-/var/www/lists}"
-SYNC="${APE_SYNC_SCRIPT:-/opt/ape-pulse/ape-light-sync-image-module.sh}"
-GATE="${APE_GATE_PROJECTION:-/opt/ape-pulse/gate_projection.py}"
-RECEIPT="${APE_POST_RECEIPT:-/var/lib/ape/projection-post.json}"
-LOG="${APE_POST_LOG:-/var/log/ape-light-post.log}"
+SYNC="${APE_SYNC_SCRIPT:-$PULSE/ape-light-sync-image-module.sh}"
+GATE="${APE_GATE_PROJECTION:-$PULSE/gate_projection.py}"
+# [t35] en sandbox no se escribe en /var: recibo y log van al temporal
+if [ "$SANDBOX" = 1 ]; then
+  RECEIPT="${APE_POST_RECEIPT:-${APE_BACKUPS_DIR:-/tmp}/projection-post.json}"
+  LOG="${APE_POST_LOG:-${APE_BACKUPS_DIR:-/tmp}/ape-light-post.log}"
+else
+  RECEIPT="${APE_POST_RECEIPT:-/var/lib/ape/projection-post.json}"
+  LOG="${APE_POST_LOG:-/var/log/ape-light-post.log}"
+fi
 
 MODE=apply
 if [ "${1:-}" = "--check" ]; then MODE=check; shift; fi

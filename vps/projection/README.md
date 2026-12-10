@@ -186,3 +186,37 @@ Instalación: `install.sh` aplica el parche con **verificación de base** (sha25
 espejo `legacy/`), backup, `node --check` y marcador `t32 2026-12-09` (idempotente);
 `rollback.sh` restaura el proyector original. Evidencia completa:
 `vps/projection/legacy/t32-dictum.json` y `work/stability-console/t32/`.
+
+---
+
+## 10 · t35 · Linaje unificado y F5 resuelto por evidencia
+
+**Linaje.** `r2/activation` = `ab8a744` **ya contenía t31** (`7380649`) y tres
+seguimientos de A0: `a6ccf95` (reintento de la lectura del cuerpo), `7c7a6d7` (F5
+verifica el fichero servido mapeado y deja la URL para smoke) y `ab8a744` (F5 toma
+gov/eng/lab/tpl del **JSON del gate**, sin grep sobre 21 MB). t32 (`0e375fa`) nació
+de `7380649`, así que era **paralelo** a esos tres: de ahí la divergencia. Esta rama
+`t35/unified-projection` es `ab8a744` + `0e375fa` (cherry-pick sin conflictos) y
+resuelve F5 explícitamente.
+
+**Resolución de F5 (por evidencia, no por intuición).** Se conservan las dos mitades
+y cada una prueba algo distinto:
+
+1. **Medida local autoritativa**: el JSON del gate da los conteos exactos del
+   fichero servido (gov/eng/lab; tpl solo en PLACEHOLDER). Rápido y sin descargar.
+2. **Prueba de la URL pública**: se piden **solo los primeros 64 KiB** (las
+   directivas van al inicio), se comparan **byte a byte** con la cabeza del fichero
+   servido (`sha256`) y se cuentan las líneas del contrato **en lo servido**. Con
+   reintento (6 intentos, 2 s) del `a6ccf95`.
+
+Consecuencia: si la URL sirve **otra copia** (el fallo real de la F3 de A0), F5
+falla con «la URL no sirve los bytes del fichero servido» y F7 revierte. Sin
+descargar los 21 MB y sin confiar solo en la medida local.
+
+**Prueba F3/F4/F5 sin producción**: `APE_SANDBOX=1` + rutas parametrizadas
+(`APE_PULSE_DIR`, `APE_SYSTEMD_DIR`, `APE_BACKUPS_DIR`, `APE_LISTS_DIR`) permiten
+montar el envoltorio completo en un árbol temporal. El test
+`tests/test-activate-fixture.py` (3 casos) demuestra: F3 instala en el sandbox, F4
+es idempotente, F5 pasa con la URL probada (`same=si`, `lineas=3/3`), una URL con
+otra copia hace fallar F5 y dispara el rollback, y el sandbox **se niega** a usar
+rutas productivas (`/opt`, `/etc`, `/var`).
