@@ -29,18 +29,35 @@ BACKUP="/var/backups/ape-projection-$TS"
 GATE_TOOL=/opt/ape-pulse/gate_projection.py
 POST=/opt/ape-pulse/ape-light-post.sh
 GATE=/opt/ape-pulse/gate_ape_crystal_flow.sh
+# [t32] proyector de plantillas: su falsa invariante (exthttp==extinf) hacia que
+# rechazara listas sin EXTHTTP aunque el cuerpo se reconstruyera byte a byte.
+PROJECTOR=/opt/ape-pulse/ape-profile-project.js
 DROPIN_DIR=/etc/systemd/system/ape-list-light.service.d
 DROPIN="$DROPIN_DIR/10-projection-post.conf"
 PATCH="$ROOT/vps/projection/patches/0001-gate-11-projection.patch"
+PATCH_PROJ="$ROOT/vps/projection/patches/0004-projector-exthttp.patch"
+SUMS="$ROOT/vps/projection/legacy/SHA256SUMS"
 
 for file in "$ROOT/tools/projection/gate_projection.py" \
             "$ROOT/vps/projection/ape-light-post.sh" \
             "$ROOT/vps/projection/ape-list-light.service.d/10-projection-post.conf" \
-            "$PATCH"; do
+            "$PATCH" "$PATCH_PROJ" "$SUMS"; do
   [ -f "$file" ] || { echo "falta $file" >&2; exit 1; }
 done
 command -v python3 >/dev/null 2>&1 || { echo "python3 requerido" >&2; exit 1; }
 command -v systemctl >/dev/null 2>&1 || { echo "systemctl requerido" >&2; exit 1; }
+
+verify_hash() { # path, nombre_en_SHA256SUMS
+  local path="$1" name="$2" want got
+  want="$(grep -E "  ${name}\$" "$SUMS" | awk '{print $1}')"
+  [ -n "$want" ] || { echo "SHA256SUMS sin $name" >&2; exit 1; }
+  got="$(sha256sum "$path" | awk '{print $1}')"
+  if [ "$want" != "$got" ]; then
+    echo "BASE CAMBIO: $path (esperado $want, medido $got)" >&2
+    echo "  regenerar vps/projection/patches/0004-projector-exthttp.patch" >&2
+    exit 2
+  fi
+}
 
 install -d -m 0700 "$BACKUP"
 install -d -m 0755 /opt/ape-pulse "$DROPIN_DIR"
@@ -48,6 +65,20 @@ install -d -m 0755 /opt/ape-pulse "$DROPIN_DIR"
 # 1) herramientas (una sola fuente: el repo)
 install -m 0644 "$ROOT/tools/projection/gate_projection.py" "$GATE_TOOL"
 install -m 0755 "$ROOT/vps/projection/ape-light-post.sh" "$POST"
+
+# 1b) [t32] proyector: corregir la falsa invariante, verificada contra su base
+if [ ! -f "$PROJECTOR" ]; then
+  echo "AVISO: $PROJECTOR no existe; solo se instala el lado proyeccion" >&2
+elif grep -q 't32 2026-12-09' "$PROJECTOR"; then
+  echo "proyector: ya parcheado (t32)"
+else
+  command -v patch >/dev/null 2>&1 || { echo "patch requerido para el proyector" >&2; exit 1; }
+  verify_hash "$PROJECTOR" ape-profile-project.js
+  cp -a "$PROJECTOR" "$BACKUP/ape-profile-project.js"
+  patch -p1 -d / --forward --batch --no-backup-if-mismatch < "$PATCH_PROJ"
+  command -v node >/dev/null 2>&1 && { node --check "$PROJECTOR" || { echo "proyector parcheado NO es JS valido" >&2; exit 1; }; }
+  echo "proyector: parcheado (backup en $BACKUP/ape-profile-project.js)"
+fi
 
 # 2) drop-in del post-paso
 if [ -f "$DROPIN" ]; then cp -a "$DROPIN" "$BACKUP/"; fi

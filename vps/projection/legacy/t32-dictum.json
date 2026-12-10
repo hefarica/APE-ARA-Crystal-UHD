@@ -1,0 +1,33 @@
+{
+  "schema": "ape.projection.projector.dictum/1",
+  "at": "2026-12-09T23:5xZ",
+  "measured_on": "VPS 178.156.147.234, /tmp, sin tocar produccion",
+  "cause": "la condicion de exito de verifyLight exigia ott.exthttp === ott.extinf; una lista sin #EXTHTTP (0) nunca podia verificar aunque lineas_distintas=0",
+  "patch": "vps/projection/patches/0004-projector-exthttp.patch (exthttp <= extinf)",
+  "canonical_pair": {
+    "flow": "ape-list-project.sh <src_CABLEADA> -> <src>_CABLEADA_LIGHT.m3u8; projector light <light> --origin <src>",
+    "source_bytes": 9509841,
+    "canales": 26525,
+    "templates": 1,
+    "index": 1,
+    "lineas_distintas": 0,
+    "ok": true,
+    "verificado": true,
+    "legacy_ok": false,
+    "legacy_exit": 5,
+    "legacy_error": "reconstruccion_no_coincide"
+  },
+  "pipeline1_pair": {
+    "flow": "projector light <ape_jit_latest_CABLEADA_LIGHT.m3u8> --origin <ape_jit_latest_CABLEADA.m3u8>",
+    "light_bytes": 21128656,
+    "origin_bytes": 9509841,
+    "canales": 26525,
+    "canales_distintos": 26525,
+    "lineas_distintas": 26525,
+    "ok": false,
+    "verificado": false,
+    "error": "reconstruccion_no_coincide",
+    "note": "exactamente 1 linea distinta por canal: la LIGHT de pipeline 1 no es una proyeccion pura de su origen (el post/inyector anade gov/eng/lab y el wrap anade #EXTSHIMOTT); el proyector no puede reconstruir el origen desde ella"
+  },
+  "consequence": "Para 4/4 verificado sobre la URL publica hay que servir el PLACEHOLDER que produce list-publish.php (streamlink.m3u8), con el proyector ya parcheado. La LIGHT servida mantiene 3/3 (gov/eng/lab) + tpl N/D declarado."
+}

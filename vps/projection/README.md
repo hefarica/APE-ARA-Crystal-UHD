@@ -146,3 +146,43 @@ resolución servida, hash del espejo del inyector) y `tests/test-projection-serv
 añade gov/eng/lab y declara `tpl=N/D`; segunda pasada idempotente; placeholder sin
 plantillas falla; `streamlink` se resuelve a su destino y el enlace sobrevive;
 `APE_SERVED_URL` mapea al fichero correcto.
+
+---
+
+## 9 · t32 · Proyector de plantillas: la falsa invariante `exthttp == extinf`
+
+Medido en el VPS (flujo canonico en /tmp, sin tocar producción): el proyector
+**reconstruye el cuerpo byte a byte** (`lineas_distintas = 0`, sha256 por canal
+iguales en las 3 muestras) y aun así devolvía `ok:false` / exit 5 porque su
+condición de éxito exigía **un `#EXTHTTP` por canal**:
+
+```js
+ok: mismatches === 0 && ott.ape_fuera_cabecera === 0 && ott.extm3u_primera &&
+    ott.extinf === ott.shimott && ott.exthttp === ott.extinf && ott.urls === ott.extinf
+```
+
+Una lista sin `#EXTHTTP` (la de hoy: `exthttp = 0`) no podía verificar **nunca**.
+
+**Parche 0004** (`vps/projection/patches/0004-projector-exthttp.patch`, una línea):
+`ott.exthttp === ott.extinf` → `ott.exthttp <= ott.extinf`. El cuerpo ya se prueba
+canal a canal; 0 EXTHTTP es válido.
+
+Resultado medido (canónico: `ape-list-project.sh` → projector `light --origin`):
+
+| proyector | exit | ok | verificado | lineas_distintas | tpl |
+|---|---|---|---|---|---|
+| legacy | 5 | false | false | 0 | 1 |
+| **parcheado** | **0** | **true** | **true** | **0** | **1** (idx=1, 26.525 canales) |
+
+**Dictamen para la LIGHT servida** (medido): alimentar el proyector con la LIGHT
+de pipeline 1 y su `_CABLEADA` da `canales_distintos = lineas_distintas = 26.525`
+(exactamente **1 línea por canal**): esa LIGHT no es una proyección pura de su
+origen (lleva `#EXTSHIMOTT` añadido y gov/eng/lab del post), así que **no se puede
+verificar contra él**. Consecuencia: el **4/4 real** se consigue sirviendo el
+**PLACEHOLDER** que produce `list-publish.php` (`streamlink.m3u8`) con el proyector
+ya parcheado; la LIGHT servida mantiene **3/3 + tpl N/D declarado** (t31).
+
+Instalación: `install.sh` aplica el parche con **verificación de base** (sha256 del
+espejo `legacy/`), backup, `node --check` y marcador `t32 2026-12-09` (idempotente);
+`rollback.sh` restaura el proyector original. Evidencia completa:
+`vps/projection/legacy/t32-dictum.json` y `work/stability-console/t32/`.
