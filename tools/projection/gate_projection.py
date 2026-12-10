@@ -182,8 +182,9 @@ def evaluate(m: dict, *, now=None, max_age_s: int = DEFAULT_MAX_AGE_S,
                     f"{m['index']} #EXT-X-APE-PROFILE-INDEX (placeholder)")
     elif kind == LIGHT:
         check("profile-template", True,
-              "N/D: no aplica a la LIGHT; ape-profile-project.js no verifica "
-              "(reconstruccion_no_coincide, exit 5) - medido en t31",
+              "N/D: no aplica a la LIGHT; el proyector verifica su flujo canonico (t32) pero "
+              "la LIGHT de pipeline 1 no es proyeccion pura de su origen (1 linea/canal) "
+              "- ver t32-dictum.json; el 4/4 es por PLACEHOLDER",
               status="SKIP")
         check("profile-index", True, "N/D: no aplica a la LIGHT", status="SKIP")
     else:

@@ -1,0 +1,11 @@
+--- a/opt/ape-pulse/ape-profile-project.js
++++ b/opt/ape-pulse/ape-profile-project.js
+@@ -1959,7 +1959,7 @@
+       ott.ape_fuera_cabecera === 0 &&
+       ott.extm3u_primera &&
+       ott.extinf === ott.shimott &&
+-      ott.exthttp === ott.extinf &&
++      ott.exthttp <= ott.extinf &&  /* [t32 2026-12-09] 0 EXTHTTP es valido: el cuerpo se verifica canal a canal */
+       ott.urls === ott.extinf,
+     canales: channels,
+     lineas: lines,

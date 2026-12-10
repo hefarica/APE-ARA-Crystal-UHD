@@ -72,6 +72,11 @@ FILES=(
   "vps/projection/ape-list-light.service.d/10-projection-post.conf"
   "vps/projection/install.sh"
   "vps/projection/patches/0001-gate-11-projection.patch"
+  "vps/projection/patches/0004-projector-exthttp.patch"
+  "vps/projection/legacy/ape-profile-project.js"
+  "vps/projection/legacy/t32-dictum.json"
+  "vps/projection/legacy/SHA256SUMS"
+  "tests/test-projector-verified.py"
   "vps/projection/rollback.sh"
 )
 GATE_TOOL="$ROOT/tools/projection/gate_projection.py"
@@ -223,7 +228,7 @@ if [ -n "$URL" ]; then
     printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-PROFILE-TEMPLATE:" && OKN=$((OKN+1)) \
       || { FAILED="F5"; die 4 "linea #EXT-X-APE-PROFILE-TEMPLATE ausente en $URL (placeholder)"; }
   elif [ "$KIND" = "LIGHT" ]; then
-    log "F5 tpl=N/D declarado para LIGHT (ape-profile-project.js no verifica; t31)"
+    log "F5 tpl=N/D declarado para LIGHT (no es proyeccion pura de su origen; ver t32-dictum.json)"
   fi
   LAT_START=$(date +%s%3N)
   curl -sS -o /dev/null --max-time 15 "$URL" 2>/dev/null || { FAILED="F5"; die 4 "smoke HTTP falló: $URL"; }

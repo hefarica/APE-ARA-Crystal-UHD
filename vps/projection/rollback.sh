@@ -31,6 +31,12 @@ if [ -n "$BACKUP" ] && [ -f "$BACKUP/gate_ape_crystal_flow.sh" ]; then
 else
   echo "AVISO: sin backup del gate; si estaba parcheado, restaurar a mano desde el repo legacy" >&2
 fi
+# [t32] proyector de plantillas: restaurar el original si se parcheo
+PROJECTOR=/opt/ape-pulse/ape-profile-project.js
+if [ -n "$BACKUP" ] && [ -f "$BACKUP/ape-profile-project.js" ]; then
+  cp -a "$BACKUP/ape-profile-project.js" "$PROJECTOR"
+  echo "proyector restaurado desde $BACKUP/ape-profile-project.js"
+fi
 
 systemctl daemon-reload
 echo "rollback OK (la proyeccion servida no se toca)"

@@ -10,8 +10,9 @@
 #      copia con otra fecha que la URL publica.
 #   2) NO se ejecuta el proyector de plantillas: `ape-profile-project.js` mide
 #      `reconstruccion_no_coincide` (exit 5) sobre la LIGHT de los dos pipelines
-#      (medido en t31) y su propia doctrina es no declarar nada. Inyectar sus
-#      plantillas seria publicar metadata no verificada. `tpl` queda N/D declarado
+#      (medido en t31; corregido en t32: el proyector verifica su flujo canonico, pero
+#      la LIGHT de pipeline 1 no es proyeccion pura de su origen y no puede verificar).
+#      Inyectar sus plantillas seria metadata no verificada. `tpl` queda N/D declarado
 #      para la LIGHT; el PLACEHOLDER de `list-publish.php` si exige plantillas.
 #   3) El inyector legacy (ape-light-sync-image-module.sh) se sigue usando TAL CUAL,
 #      con la ruta explicita; el criterio del gate es el del artefacto.
