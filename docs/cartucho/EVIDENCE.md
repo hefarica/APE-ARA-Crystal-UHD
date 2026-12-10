@@ -201,8 +201,8 @@ Sin laguna abierta no hay trabajo: cada `G-xx` tiene sonda y dueño natural en e
 | `EVIDENCE.md` (este) | `docs/d5-evidence` | `25a826e` | escrito, sin fusionar |
 
 **Los cinco están escritos y commiteados** en sus ramas (d1 `7899269`, d2 `7390cae`, d3
-`500301b`, d4 `9841b65`, d5 `25a826e`), consolidados en `docs/cartucho-v1` (`c38f849`);
-lo único que falta es la **fusión** a `main`. En la rama consolidada los enlaces relativos
+`500301b`, d4 `9841b65`, d5 `25a826e`), consolidados en la rama `docs/cartucho-v1`
+(**sin pin de commit**); lo único que falta es la **fusión** a `main`. En la rama consolidada los enlaces relativos
 `./SSOT.md`, `./SOP.md`, `./GLOSSARY.md` y `./EVIDENCE.md` resuelven; en las ramas de origen
 no, y eso es un límite declarado, no un enlace roto por descuido.
 

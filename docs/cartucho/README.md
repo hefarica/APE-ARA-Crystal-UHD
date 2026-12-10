@@ -11,7 +11,7 @@
 
 > **Regla de la casa.** Recibir no es aplicar; escrito no es ejecutado; HTTP 200 no es fotograma; **N/D no es verde**. Cada afirmación se cita con `[ID]` del inventario d0, hash y nivel N0–N4 ([DOC-01]; d0 §1). Lo no medido se declara **N/D**.
 
-> **Nota de rama.** Este README vive en `docs/d3-readme` (base `44e2fd6`; corrección `500301b`). Los cinco hermanos están escritos y commiteados en sus ramas (d1 `7899269`, d2 `7390cae`, d3 `500301b`, d4 `9841b65` — 386 líneas —, d5 `25a826e`); consolidado en `docs/cartucho-v1` = `c38f849`; ninguno fusionado en `main`. Los enlaces `./SSOT.md`, `./SOP.md`, `./GLOSSARY.md` y `./EVIDENCE.md` resuelven en esta rama; hasta el merge usa los respaldos de §6.2.
+> **Nota de rama.** Este README vive en `docs/d3-readme` (base `44e2fd6`; corrección `500301b`). Los cinco hermanos están escritos y commiteados en sus ramas (d1 `7899269`, d2 `7390cae`, d3 `500301b`, d4 `9841b65` — 386 líneas —, d5 `25a826e`); consolidado en la rama `docs/cartucho-v1` (**sin pin de commit**); ninguno fusionado en `main`. Los enlaces `./SSOT.md`, `./SOP.md`, `./GLOSSARY.md` y `./EVIDENCE.md` resuelven en esta rama; hasta el merge usa los respaldos de §6.2.
 
 ---
 
@@ -192,7 +192,7 @@ Estas son garantías **de contrato**: describen lo que el sistema se obliga a ha
 
 | Área | Estado medido | Nivel | Fuente |
 |---|---|---|---|
-| Documentación del cartucho | Al inicio del ala **no existía** `docs/cartucho/` (G-01). Las cinco piezas están escritas y commiteadas en sus ramas: d1 `7899269`, d2 `7390cae`, d3 `500301b`, d4 `9841b65` (386 líneas), d5 `25a826e`; consolidadas en `c38f849` y ninguna fusionada en `main` | N0/N3 | [DOC-21]; d0 **G-01** |
+| Documentación del cartucho | Al inicio del ala **no existía** `docs/cartucho/` (G-01). Las cinco piezas están escritas y commiteadas en sus ramas: d1 `7899269`, d2 `7390cae`, d3 `500301b`, d4 `9841b65` (386 líneas), d5 `25a826e`; consolidadas en la rama `docs/cartucho-v1` y ninguna fusionada en `main` | N0/N3 | [DOC-21]; d0 **G-01** |
 | Maestra / slots | 26.525 canales con slot; 12 perfiles; LAB **12/84/60/13**; digest `65e66e23a6da…`; 10/10 `provider_ts` | N0 + N4 (snapshot 2026-12-09) | [DOC-07] §8; [RUN-01], [RUN-02] |
 | Resolver | `resolve.php` 8.728 B, sha256 `3369874f…`; 70/70 pruebas; desplegado; no probado contra el proveedor real ni con OTT | N0/N2 + N4 (despliegue medido) | [DOC-09]; [VPS-08] |
 | Proyección r2 | **Baseline `ab8a744` desplegada** el 2026-12-10T02:46:25Z: `gate_before/after PASS`, cabeceras 3/3, F5 PASS, F6 N/D, **sin rollback**; candidata `4ecfb3a` (t35) no desplegada; LIGHT servida 3/3 + `tpl N/D`; PLACEHOLDER no servido; `vps/projection/*` **no está en main**. El `ROLLED_BACK` (F3) es el intento **histórico** R2/t26 | N2/N3/N4 | `work/a0/vps-activation-2026-12-10T0246Z.json (81325bcc…)`; [EVD-01] R7; `EVIDENCE.md` EV-17…EV-19; [PRJ-04]; [PRJ-05]; [VPS-16]; d0 **G-02/G-06**; histórico [PRJ-03] |

@@ -359,7 +359,7 @@ Cuando un término depende de un artefacto que no está en `main`, se indica la 
 | rollback | — (no cubierto en SSOT) | §9 | §2 / §6 | §4.2 | VPS-10/11, PRJ-03 |
 | roll-forward | — (no cubierto en SSOT) | §13 | §5 | §3.1 | APK-06/07, DOC-04, D-08 |
 
-**Nota de acepción (D6-03).** Este glosario fija «cartucho» = **conjunto versionado** (SSOT §2.1) y «objeto mono-canal» = unidad servida, en línea con el README (`500301b`). El SOP `7390cae` §0.2 todavía usa «cartucho» para el objeto; esa divergencia queda declarada para t51/capitán y **no** se corrige aquí. El SSOT 1.0.1 (`7899269`) y el README citan el glosario como canónico.
+**Nota de acepción (D6-03).** Este glosario fija «cartucho» = **conjunto versionado** (SSOT §2.1) y «objeto mono-canal» = unidad servida, en línea con el README. El SOP base `7390cae` §0.2 quedó **alineado** en la rama consolidada `docs/cartucho-v1`: usa «cartucho» para el conjunto y «objeto mono-canal» para la unidad; **no queda ninguna discrepancia pendiente**. El SSOT 1.0.1 (`7899269`) y el README citan el glosario como canónico.
 
 ---
 
@@ -375,7 +375,7 @@ Cuando un término depende de un artefacto que no está en `main`, se indica la 
 - **No sustituye** al SSOT (contrato), al SOP (runbook) ni al README (entrada); los enlaza por sección y evita duplicar su contenido.
 - **No cierra** `N/D` ni `NOT_VERIFIED`: los nombres de estado se conservan tal cual.
 - **Sin credenciales** y **sin URLs de proveedor**: solo rutas internas, IDs y nombres de contrato.
-- **Estado de los enlaces:** los cinco hermanos existen y están commiteados en sus ramas —`./SSOT.md` (`7899269`, 1.0.1), `./SOP.md` (`7390cae`), `./README.md` (`500301b`), `./EVIDENCE.md` (`25a826e`) y este `GLOSSARY.md` (`9841b65`, 386 líneas)— y resuelven en la rama consolidada; el único pendiente es el merge a `main`, no la redacción.
+- **Estado de los enlaces:** los cinco hermanos existen y están commiteados en sus ramas —`./SSOT.md` (`7899269`, 1.0.1), `./SOP.md` (base `7390cae`; R2 en `docs/cartucho-v1`), `./README.md` (base `500301b`; normalización/R4 en `docs/cartucho-v1`), `./EVIDENCE.md` (`25a826e`) y este `GLOSSARY.md` (base `9841b65`, 386 líneas; R4 en `docs/cartucho-v1`)— y resuelven en la rama consolidada; el único pendiente es el merge a `main`, no la redacción.
 - **Cambios:** cualquier término nuevo o cambio de definición exige (a) fuente d0 o documento hermano, (b) nivel de autoridad, (c) actualización del mapa §6 y del índice §7, (d) registro en el changelog. Sin recibo, el cambio queda **N/D**.
 
 ## Changelog

@@ -6,7 +6,7 @@
 
 **Alcance.** Fija el contrato normativo de la **maestra/cartucho**: objetos, resolución por canal, perfiles/variantes/celdas/normas, cascada de códecs, entrega nativa y estados fail-closed, API read-only y autoridad de la evidencia. **No** es un runbook (d2), ni un README de entrada (d3), ni un índice de recibos (EVIDENCE, d5), ni el glosario canónico (d4): el apéndice C es solo una semilla.
 
-**Ala documental (estado a 2026-12-10).** Correcciones: d1 `@7899269` (SSOT 1.0.1, este documento) · d2 `@7390cae` (`docs/cartucho/SOP.md`) · d3 `@500301b` (`docs/cartucho/README.md`) · d4 `@9841b65` (`docs/cartucho/GLOSSARY.md`, 386 líneas) · d5 `@25a826e` (`docs/cartucho/EVIDENCE.md`). Consolidado publicado: `docs/cartucho-v1` = `@c38f849`. Los cinco están **escritos y commiteados en sus ramas**; **ninguno está fusionado en `main`**. Ese merge es el único estado pendiente del ala, no la redacción.
+**Ala documental (estado a 2026-12-10).** Correcciones: d1 `@7899269` (SSOT 1.0.1, este documento) · d2 `@7390cae` (`docs/cartucho/SOP.md`) · d3 `@500301b` (`docs/cartucho/README.md`) · d4 `@9841b65` (`docs/cartucho/GLOSSARY.md`, 386 líneas) · d5 `@25a826e` (`docs/cartucho/EVIDENCE.md`). Consolidado publicado en la rama `docs/cartucho-v1` (**sin pin de commit**: cada corrección editorial lo mueve). Los cinco están **escritos y commiteados en sus ramas**; **ninguno está fusionado en `main`**. Ese merge es el único estado pendiente del ala, no la redacción.
 
 **Fuentes primarias.** `AGENTS.md` [DOC-01], `SOP.md` [DOC-03], `docs/CHANNEL-MASTER.md` [DOC-07], `docs/RESOLVE-APE.md` [DOC-09], `docs/QUALITY-DIRECTIVE.md` v1.3 [DOC-05], `docs/BRAIN-ADVICE-CONTRACT.md` [DOC-08], `docs/QUALITY-BRAIN.md` [DOC-06], `server/channel_master.py` [API-01], `server/channel_bridge.py` [API-02], `server/server.py` [API-08], `server/brain_advice.py` [API-07], `server/quality_brain.py` [API-03], `server/LAB-Maestro-v9.4.2.json` [API-09], `devices/unified-700/quality-master.json` [APK-02]. Inventario y lagunas: `work/docs-wing/d0/INVENTORY.md` y `sources.json` (t35/d0).
 
@@ -401,8 +401,8 @@ IDs y hashes completos: `work/docs-wing/d0/sources.json` (t35/d0). Commit base d
 | MAT-03 | `work/visual-policy/matrix/matrix.json` | `ee35035444237166…` | N3 | matriz REA 290 filas (fuera de main) |
 | MAT-09 | `config/Quality-Directive-Policy.v1.json` (rama) | `44e7bc60… (git)` | N1 | política 1.0.0 (G-03) |
 | MAT-06/16 | `work/visual-policy/evidence/s5|s8/README.md` | `80c7ee79…` / `ca07a5c4…` | N3 | evidencia de contrato/decisión |
-| d2 | `docs/cartucho/SOP.md` (rama `docs/d2-sop`) | `9b3634fb…` | N0 | runbook hermano, corregido y commiteado `@7390cae`, no fusionado |
-| d3 | `docs/cartucho/README.md` (rama `docs/d3-readme`) | `e54cdfcd…` | N0 | entrada hermana, corregida y commiteada `@500301b` (publicada normalizada `b24e03e8…` en `@c38f849`), no fusionada |
+| d2 | `docs/cartucho/SOP.md` (rama `docs/d2-sop`) | `9b3634fb…` | N0 | runbook hermano, base `@7390cae`; R2 alineado en `docs/cartucho-v1`, no fusionado |
+| d3 | `docs/cartucho/README.md` (rama `docs/d3-readme`) | `e54cdfcd…` | N0 | entrada hermana, base `@500301b`; normalización/R4 en `docs/cartucho-v1`, no fusionada |
 | d4 | `docs/cartucho/GLOSSARY.md` (rama `docs/d4-glossary`) | `94b59aa8…` | N0 | glosario canónico (G-05, 386 líneas), corregido y commiteado `@9841b65`, no fusionado |
 | d5 | `docs/cartucho/EVIDENCE.md` (rama `docs/d5-evidence`) | `42bc245b…` | N1 | índice de evidencia (G-08), corregido y commiteado `@25a826e`, no fusionado |
 
