@@ -211,7 +211,16 @@ if [ -n "$URL" ]; then
   # nginx no emite X-APE-{PROFILE-TEMPLATE,LAB-METADATA,GOVERNANCE,ENGINE} (medido).
   # Se exige lo que el artefacto tiene por contrato: gov/eng/lab siempre; tpl solo
   # en PLACEHOLDER (en LIGHT es N/D declarado: el proyector no verifica).
-  BODY=$(curl -sS --max-time 20 "$URL" 2>/dev/null || true)
+  BODY=""
+  for i in 1 2 3 4 5 6; do
+    BODY=$(curl -sS --max-time 20 "$URL" 2>/dev/null || true)
+    if [ -n "$BODY" ] && printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-GOVERNANCE:" \
+       && printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-ENGINE:" \
+       && printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-LAB-METADATA:"; then
+      break
+    fi
+    [ "$i" -lt 6 ] && sleep 2
+  done
   [ -n "$BODY" ] || { FAILED="F5"; die 4 "cuerpo vacio en $URL"; }
   REQ=3; OKN=0
   for tag in GOVERNANCE ENGINE LAB-METADATA; do
@@ -231,7 +240,6 @@ if [ -n "$URL" ]; then
   LATENCY_MS=$((LAT_END - LAT_START))
   HEADERS="$OKN/$REQ"
   log "F5 OK gate=PASS lineas=$HEADERS kind=$KIND latency_ms=$LATENCY_MS"
-  log "F5 OK gate=PASS cabeceras=4/4 latency_ms=$LATENCY_MS"
 else
   HEADERS="N/D(sin --url)"
   log "F5 gate=PASS; cabeceras N/D (sin --url): la activación no podrá declararse PASS"
