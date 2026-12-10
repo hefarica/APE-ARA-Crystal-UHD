@@ -119,5 +119,41 @@ class Governor(unittest.TestCase):
             self.assertFalse(llm.enabled())
 
 
+
+class Privacy(unittest.TestCase):
+    """t41/B6: la frontera de datos del LLM no deja pasar device_id/IP/rutas."""
+
+    def setUp(self):
+        self.facts = {
+            "schema": qb.SCHEMA_FACTS, "device_id": "1" * 32, "playback": "INACTIVE",
+            "publication": {"measurement_fresh": False,
+                            "updated_at_unix": 1_800_000_000},
+            "session": {"package": "studio.scillarium.ottnavigator",
+                        "state": "ERROR",
+                        "error": "fallo en /var/www/html/ape/x.php desde 10.1.2.3"},
+            "probe": {}, "profile": {"id": "P3"}, "buffer_floor_ms": 4000,
+            "platform": {"devstate": {"ip": "181.63.176.21",
+                                      "path": "/dev/shm/ape_devstate_181.63.176.21.json"},
+                         "policy": {"db_path": "/opt/netshield/data/conviva.db"}},
+            "attempt": 0,
+        }
+        self.advice = qb.advise(self.facts, now=1_800_000_000)
+        self.prompt = qb.build_llm_prompt(self.facts, self.advice)
+
+    def test_private_values_never_reach_the_prompt(self):
+        for secret in ("1" * 32, "181.63.176.21", "10.1.2.3",
+                       "/dev/shm/", "/opt/netshield", "/var/www"):
+            self.assertNotIn(secret, self.prompt, secret)
+
+    def test_boundary_is_redacted_and_declared(self):
+        payload = json.loads(self.prompt)
+        self.assertEqual(payload["privacy"], qb.LLM_PRIVACY)
+        self.assertNotIn("platform", payload["facts"])
+        self.assertEqual(payload["facts"]["device_id"], "[device]")
+
+    def test_prompt_stays_bounded(self):
+        self.assertLessEqual(len(self.prompt), 24000)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

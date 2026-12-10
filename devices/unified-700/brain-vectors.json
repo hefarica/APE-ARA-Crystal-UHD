@@ -256,10 +256,10 @@
   },
   {
    "advice": {
-    "decision": "HOLD",
-    "digest": "64562f5069d4ae0697797e4c8e4bfc7c7c5a364f05c648cbf38d4f51889cbf55",
+    "decision": "OBSERVE",
+    "digest": "de74ff192b028282afd9ca43385d63ad97109cdb911af6e5c7859b3f382ab116",
     "facts_digest": "9d1930059a9e3e0b8a053de42fa387fb3059d2f1ac6a9e3c4fb95c27b84e4b4d",
-    "reason_code": "STEADY",
+    "reason_code": "NO_FRESH_MEASUREMENT",
     "settings": {}
    },
    "facts": {
@@ -288,7 +288,7 @@
    },
    "name": "no_fresh_measurement",
    "receipt": {
-    "advice_digest": "64562f5069d4ae0697797e4c8e4bfc7c7c5a364f05c648cbf38d4f51889cbf55",
+    "advice_digest": "de74ff192b028282afd9ca43385d63ad97109cdb911af6e5c7859b3f382ab116",
     "allowed_settings": [
      "buffer_target_ms",
      "guard_enabled",
@@ -301,16 +301,16 @@
      "zap_window_s"
     ],
     "at_unix": 1796849600,
-    "decision": "HOLD",
+    "decision": "OBSERVE",
     "dedupe": {
      "first_seen_unix": 1796849600,
-     "key": "4583fe8c4574a5b261a1a94c97211c67",
+     "key": "70260325e375f27306e150fb208a626d",
      "repeat": false,
      "seen": 1
     },
     "deterministic": true,
     "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
-    "digest": "baa0f64fdac23f9054e985e90da2810209f2543f4f89a56fcef79c3f4f8cdda8",
+    "digest": "40a7056c27b6b771b642b8114cacaecac772a16df35e6052d7606fc4bb152c76",
     "effect": {
      "device_scope": true,
      "flag": "APE_BRAIN_VPP_WRITE",
@@ -323,7 +323,7 @@
     "expires_at_unix": 1796849630,
     "facts_digest": "9d1930059a9e3e0b8a053de42fa387fb3059d2f1ac6a9e3c4fb95c27b84e4b4d",
     "issued_at_unix": 1796849600,
-    "reason_code": "STEADY",
+    "reason_code": "NO_FRESH_MEASUREMENT",
     "schema": "ape.brain.advice.receipt/1",
     "settings": {},
     "settings_namespace": "ape.brain.app",
@@ -1763,7 +1763,7 @@
  "sources": [
   {
    "path": "server/quality_brain.py",
-   "sha256": "02dcd78b694810dce717ae4ca6744af41e1f33dff21a38df5e97faf377b7a9d9"
+   "sha256": "4a7e60863706511c02dde40f96adc4ed542ec642b7656e2e68a29a2cf1c8fd9a"
   },
   {
    "path": "server/brain_advice.py",

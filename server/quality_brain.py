@@ -43,6 +43,13 @@ _AUDIO_ROUTE = re.compile(
 _URL = re.compile(r"https?://[^\s\"']+", re.I)
 _SECRET_KEYS = re.compile(r"(token|secret|password|authorization|cookie|bearer)", re.I)
 _FORBIDDEN_KEY = re.compile(r"(token_hash|credential|api[_-]?key)", re.I)
+# t41/B5: the device mirror adds `at_unix` to its facts. Facts are clock-free on
+# the server too (the clock lives in the advice and in the service view), so the
+# key is stripped before digesting: the digest must not change second to second.
+CLOCK_FACT_KEYS = frozenset({"at_unix"})
+# t41/B4: a measurement older than this is stale for the brain (same 30 s as the
+# OTT view). Stale facts never raise/retry: they observe and declare it.
+DEFAULT_MEASUREMENT_TTL_S = 30
 
 
 class BrainError(ValueError):
@@ -61,6 +68,11 @@ def _is_2xx(status) -> bool:
     return isinstance(status, int) and 200 <= status <= 299
 
 
+def _is_5xx(status) -> bool:
+    """t41/B2: 5xx is classified (TRIAGE) but no recovery is promised."""
+    return isinstance(status, int) and 500 <= status <= 599
+
+
 def sanitize(text) -> str:
     """Remove URLs from free text; the brain never needs a provider URL."""
     if not isinstance(text, str):
@@ -75,6 +87,8 @@ def sanitize_facts(facts: dict) -> dict:
     out = {}
     for key, value in facts.items():
         if not isinstance(key, str) or _SECRET_KEYS.search(key) or _FORBIDDEN_KEY.search(key):
+            continue
+        if key in CLOCK_FACT_KEYS:  # t41/B5: facts are clock-free
             continue
         if isinstance(value, dict):
             out[key] = sanitize_facts(value)
@@ -126,6 +140,31 @@ def _facts(facts: dict) -> dict:
     return clean
 
 
+def contract_violations(facts: dict) -> list:
+    """Terms of the facts contract this document breaks (empty = clean).
+
+    t41/B5: the contract is "facts sin reloj". `at_unix` is stripped by
+    `_facts`, so the digest stays stable; this helper reports the violation
+    so a producer can be fixed instead of silently accepted.
+    """
+    found = []
+
+    def walk(node, path=""):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in CLOCK_FACT_KEYS:
+                    found.append(f"{path}{key}:clock")
+                walk(value, f"{path}{key}.")
+        elif isinstance(node, list):
+            for index, value in enumerate(node[:32]):
+                walk(value, f"{path}{index}.")
+
+    walk(facts)
+    if isinstance(facts, dict) and facts.get("schema") not in (None, SCHEMA_FACTS):
+        found.append("schema")
+    return found
+
+
 def advise(facts: dict, *, now: float | None = None) -> dict:
     """Deterministic advice. Same facts -> same decision, reason and settings."""
     source = _facts(facts)
@@ -145,13 +184,23 @@ def advise(facts: dict, *, now: float | None = None) -> dict:
     if type(attempt) is not int or attempt < 0:
         attempt = 0
     error = str(session.get("error") or player.get("error") or "")
+    published_at = publication.get("updated_at_unix")
+    age_s = (max(0, at_unix - published_at)
+             if type(published_at) is int and published_at > 0 else None)
+    stale = age_s is not None and age_s > DEFAULT_MEASUREMENT_TTL_S
 
     decision, reason, settings = "HOLD", "STEADY", {}
     if player.get("freeze") is True:
         decision, reason = "RECOVER_ZAP", "FREEZE_DETECTED"
         settings = {"guard_enabled": True, "zap_max_attempts": 2, "zap_window_s": 30}
+    elif stale:
+        # t41/B4: la frescura se envejece con el reloj del servidor. Un estado
+        # viejo no manda subir buffer ni reintentar: se observa y se declara.
+        decision, reason = "OBSERVE", "STALE_MEASUREMENT"
     elif playback in ("PLAYING", "ACTIVE"):
-        if fresh and isinstance(buffer_ms, int) and floor is not None and buffer_ms < floor:
+        if not fresh:
+            decision, reason = "OBSERVE", "NO_FRESH_MEASUREMENT"
+        elif isinstance(buffer_ms, int) and floor is not None and buffer_ms < floor:
             decision, reason = "RAISE_BUFFER", "BUFFER_BELOW_FLOOR"
             settings = {"buffer_target_ms": floor}
         else:
@@ -160,6 +209,11 @@ def advise(facts: dict, *, now: float | None = None) -> dict:
         if error and _AUDIO_ROUTE.search(error):
             decision, reason = "HOLD_AUDIO_ROUTE", "AUDIO_ROUTE_ERROR"
             settings = {"osd_state": "AUDIO_ROUTE"}
+        elif (_is_5xx(probe.get("manifest_status")) or _is_5xx(probe.get("segment_status"))
+                or _is_5xx(probe.get("ts_status"))):
+            # t41/B2: 5xx se CLASIFICA (TRIAGE). No hay reintento ni failover
+            # cableados en la 700: no se emiten settings que prometan recuperacion.
+            decision, reason = "TRIAGE", "UPSTREAM_5XX"
         elif _is_4xx(probe.get("segment_status")) and _is_2xx(probe.get("ts_status")):
             decision, reason = "FAILOVER_TS", "HLS_CHAIN_UNPLAYABLE"
             settings = {"retry_attempts": 1, "retry_backoff_ms": 500}
@@ -200,8 +254,76 @@ def _evidence(decision: str, facts: dict) -> list:
     return out[:16]
 
 
+def reachability(facts: dict, *, now: float | None = None) -> dict:
+    """t41/B3 (F-2): qué decisiones puede alcanzar el productor vivo, y cuáles N/D.
+
+    El servicio no inventa `probe`/`player.freeze`: con el productor de hoy esas
+    ramas no se alcanzan. En vez de presentarlas como operativas, se declaran
+    N/D con una razón. `_measurement` viaja en el mismo bloque para que la edad
+    del hecho sea explícita (t41/B4).
+    """
+    source = _facts(facts)
+    at_unix = int(now if now is not None else time.time())
+    probe = source.get("probe") or {}
+    player = source.get("player") or {}
+    publication = source.get("publication") or {}
+    published_at = publication.get("updated_at_unix")
+    age_s = (max(0, at_unix - published_at)
+             if type(published_at) is int and published_at > 0 else None)
+    stale = age_s is not None and age_s > DEFAULT_MEASUREMENT_TTL_S
+
+    def measured(key: str) -> bool:
+        return isinstance(probe.get(key), int)
+
+    out = {}
+
+    def mark(decision: str, ok: bool, reason: str | None = None) -> None:
+        out[decision] = {"state": "reachable"} if ok else {"state": "N/D", "reason": reason}
+
+    mark("HOLD", True)
+    mark("OBSERVE", True)
+    mark("TRIAGE", True)
+    mark("HOLD_AUDIO_ROUTE", True)
+    mark("RAISE_BUFFER",
+         isinstance(publication.get("buffer_ms"), int)
+         and type(source.get("buffer_floor_ms")) is int,
+         "BUFFER_NOT_MEASURED")
+    mark("RECOVER_ZAP", isinstance(player.get("freeze"), bool),
+         "PLAYER_FREEZE_NOT_MEASURED")
+    source_seen = measured("manifest_status") or measured("segment_status")
+    mark("RETRY_BACKOFF", source_seen, "PROBE_NOT_MEASURED")
+    mark("FAILOVER_TS", source_seen and measured("ts_status"), "PROBE_NOT_MEASURED")
+    mark("FAILOVER_SOURCE", source_seen, "PROBE_NOT_MEASURED")
+    mark("DOWNGRADE_PROFILE", False, "NOT_IMPLEMENTED")
+    mark("HOLD_NATIVE", False, "LLM_TRIAGE_ONLY")
+    mark("SURFACE_ERROR", False, "GATE_ONLY")
+    out["_measurement"] = {"age_s": age_s, "ttl_s": DEFAULT_MEASUREMENT_TTL_S,
+                           "stale": stale}
+    return out
+
+
 def estimate_tokens(text: str) -> int:
     return (len(text) + 3) // 4
+
+
+# t41/B6: the LLM boundary. Device id, IPs, absolute paths and URLs never leave
+# the host; the platform block (device state, paths, IPs) is excluded entirely.
+_IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_ABS_PATH = re.compile(r"/(?:var|opt|etc|home|root|srv|data|usr)/[^\s\"']*")
+_HEX_ID = re.compile(r"\b[a-f0-9]{16,64}\b", re.I)
+LLM_PRIVACY = {"platform": "excluded", "device_id": "redacted",
+               "paths": "redacted", "ips": "redacted", "urls": "redacted"}
+
+
+def _redact_for_llm(value):
+    if isinstance(value, dict):
+        return {key: ("[device]" if key == "device_id" else _redact_for_llm(item))
+                for key, item in value.items()}
+    if isinstance(value, list):
+        return [_redact_for_llm(item) for item in value[:32]]
+    if isinstance(value, str):
+        return _IPV4.sub("[ip]", _ABS_PATH.sub("[path]", _HEX_ID.sub("[id]", value)))
+    return value
 
 
 def build_llm_prompt(facts: dict, advice_doc: dict, master: dict | None = None,
@@ -212,10 +334,13 @@ def build_llm_prompt(facts: dict, advice_doc: dict, master: dict | None = None,
         summary = {"profiles": master.get("counts", {}).get("profiles"),
                    "variants": master.get("counts", {}).get("stage_variants"),
                    "norms": master.get("counts", {}).get("norms")}
+    clean = dict(_facts(facts))
+    clean.pop("platform", None)  # t41/B6: platform never crosses the LLM boundary
     payload = {"task": "classify this unclassified OTT playback event and propose "
                        "only allow-listed settings; never touch modules",
                "master": summary,
-               "facts": _facts(facts),
+               "facts": _redact_for_llm(clean),
+               "privacy": LLM_PRIVACY,
                "deterministic_advice": {k: advice_doc.get(k) for k in
                                         ("decision", "reason_code", "settings")},
                "allowlist": sorted(SETTINGS_ALLOWLIST)}

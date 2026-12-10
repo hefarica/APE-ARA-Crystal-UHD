@@ -330,5 +330,203 @@ class SessionErrorFacts(unittest.TestCase):
                          {"osd_state": "AUDIO_ROUTE"})
 
 
+
+class ClockContract(unittest.TestCase):
+    """t41/B5: los hechos son sin reloj; el digest no cambia segundo a segundo."""
+
+    def test_at_unix_is_stripped_and_digest_is_stable(self):
+        one = qb.advise(facts(at_unix=1_800_000_000), now=1_800_000_000)
+        two = qb.advise(facts(at_unix=1_800_000_123), now=1_800_000_000)
+        self.assertEqual(one["facts_digest"], two["facts_digest"])
+        self.assertEqual(one["digest"], two["digest"])
+        self.assertNotIn("at_unix", qb._facts(facts(at_unix=1)))
+
+    def test_nested_clock_keys_are_stripped(self):
+        doc = qb.advise(facts(publication={"buffer_ms": 5000, "measurement_fresh": True,
+                                           "at_unix": 7}),
+                        now=1000)
+        self.assertEqual(doc["decision"], "HOLD")
+
+    def test_contract_violations_reports_clock_and_schema(self):
+        self.assertEqual(qb.contract_violations(facts()), [])
+        self.assertIn("at_unix:clock", qb.contract_violations(facts(at_unix=1)))
+        self.assertIn("schema", qb.contract_violations(facts(schema="otro")))
+
+
+class Freshness(unittest.TestCase):
+    """t41/B4: la frescura se envejece con el reloj del servidor."""
+
+    def test_stale_measurement_observes(self):
+        doc = qb.advise(facts(publication={"buffer_ms": 100,
+                                          "measurement_fresh": True,
+                                          "updated_at_unix": 1000 - 31}),
+                        now=1000)
+        self.assertEqual(doc["decision"], "OBSERVE")
+        self.assertEqual(doc["reason_code"], "STALE_MEASUREMENT")
+        self.assertEqual(doc["settings"], {})
+
+    def test_fresh_measurement_keeps_deciding(self):
+        doc = qb.advise(facts(publication={"buffer_ms": 100,
+                                          "measurement_fresh": True,
+                                          "updated_at_unix": 1000 - 5}),
+                        now=1000)
+        self.assertEqual(doc["decision"], "RAISE_BUFFER")
+
+    def test_stale_never_raises_even_with_low_buffer(self):
+        doc = qb.advise(facts(publication={"buffer_ms": 10,
+                                          "measurement_fresh": True,
+                                          "updated_at_unix": 1}),
+                        now=10_000)
+        self.assertEqual(doc["decision"], "OBSERVE")
+        self.assertEqual(doc["settings"], {})
+
+    def test_playing_without_fresh_measurement_observes(self):
+        doc = qb.advise(facts(publication={"measurement_fresh": False}), now=1000)
+        self.assertEqual(doc["decision"], "OBSERVE")
+        self.assertEqual(doc["reason_code"], "NO_FRESH_MEASUREMENT")
+
+
+class Server5xx(unittest.TestCase):
+    """t41/B2: 5xx se clasifica; no se promete recuperacion."""
+
+    def test_5xx_is_triage_without_recovery(self):
+        doc = qb.advise(facts(playback="INACTIVE",
+                              probe={"manifest_status": 502}),
+                        now=1000)
+        self.assertEqual(doc["decision"], "TRIAGE")
+        self.assertEqual(doc["reason_code"], "UPSTREAM_5XX")
+        self.assertEqual(doc["settings"], {})
+
+    def test_5xx_does_not_reuse_the_4xx_branches(self):
+        doc = qb.advise(facts(playback="INACTIVE", attempt=2,
+                              probe={"segment_status": 503, "ts_status": 200}),
+                        now=1000)
+        self.assertNotIn(doc["decision"], ("RETRY_BACKOFF", "FAILOVER_SOURCE", "FAILOVER_TS"))
+
+
+class Reachability(unittest.TestCase):
+    """t41/B3: 12/12 decisiones, vivas o N/D con razon (nunca fingidas)."""
+
+    def test_all_twelve_decisions_are_covered(self):
+        reach = qb.reachability(facts(), now=1000)
+        decisions = [key for key in reach if key != "_measurement"]
+        self.assertEqual(sorted(decisions), sorted(qb.DECISIONS))
+        self.assertEqual(len(decisions), 12)
+
+    def test_live_producer_leaves_seven_nodata(self):
+        reach = qb.reachability(facts(probe={}, player={}), now=1000)
+        nodata = {k: v["reason"] for k, v in reach.items()
+                  if k != "_measurement" and v["state"] == "N/D"}
+        self.assertEqual(nodata, {
+            "RECOVER_ZAP": "PLAYER_FREEZE_NOT_MEASURED",
+            "RETRY_BACKOFF": "PROBE_NOT_MEASURED",
+            "FAILOVER_TS": "PROBE_NOT_MEASURED",
+            "FAILOVER_SOURCE": "PROBE_NOT_MEASURED",
+            "DOWNGRADE_PROFILE": "NOT_IMPLEMENTED",
+            "HOLD_NATIVE": "LLM_TRIAGE_ONLY",
+            "SURFACE_ERROR": "GATE_ONLY",
+        })
+
+    def test_measured_probe_makes_the_branches_reachable(self):
+        reach = qb.reachability(facts(probe={"manifest_status": 403,
+                                             "segment_status": 403,
+                                             "ts_status": 200}), now=1000)
+        for decision in ("RETRY_BACKOFF", "FAILOVER_TS", "FAILOVER_SOURCE"):
+            self.assertEqual(reach[decision]["state"], "reachable", decision)
+
+    def test_measurement_block_declares_ttl_and_age(self):
+        reach = qb.reachability(facts(publication={"buffer_ms": 1,
+                                                   "measurement_fresh": True,
+                                                   "updated_at_unix": 1000 - 31}),
+                                now=1000)
+        self.assertEqual(reach["_measurement"]["ttl_s"], qb.DEFAULT_MEASUREMENT_TTL_S)
+        self.assertEqual(reach["_measurement"]["age_s"], 31)
+        self.assertTrue(reach["_measurement"]["stale"])
+
+
+class DocClaims(unittest.TestCase):
+    """t41/B2: §6 no puede prometer lo que el codigo no hace."""
+
+    def setUp(self):
+        self.doc = (ROOT / "docs" / "QUALITY-BRAIN.md").read_text(encoding="utf-8")
+        start = self.doc.index("## 6.")
+        end = self.doc.index("## 7.")
+        self.s6 = self.doc[start:end]
+
+    def test_forbidden_promises_are_gone(self):
+        for claim in ("100% clasificados", "máx. 2 reintentos + 1 failover",
+                      "recuperación iniciada ≤ 3 s", "se recuperan"):
+            self.assertNotIn(claim, self.s6, claim)
+
+    def test_measurements_and_nodata_are_declared(self):
+        for expected in ("N/D", "5xx", "wired:declared", "STALE_MEASUREMENT",
+                         "no se afirma", "objetivo, no SLO"):
+            self.assertIn(expected, self.s6, expected)
+
+    def test_5xx_branch_matches_the_doc(self):
+        doc = qb.advise(facts(playback="INACTIVE", probe={"manifest_status": 500}),
+                        now=1000)
+        self.assertEqual(doc["reason_code"], "UPSTREAM_5XX")
+
+
+
+class ServiceHonesty(unittest.TestCase):
+    """t41/B3, B4, B9: lo que el servicio publica y lo que NO inventa."""
+
+    def tick(self, state, *, now=None, platform=False):
+        tmp = tempfile.TemporaryDirectory()
+        base = pathlib.Path(tmp.name)
+        self.addCleanup(tmp.cleanup)
+        (base / "ott.json").write_text(json.dumps(state), encoding="utf-8")
+        (base / "master.json").write_text(json.dumps({
+            "profiles": {"P3": {"buffer_floor_ms": 10667}},
+            "counts": {"profiles": 12, "stage_variants": 84, "norms": 13}}),
+            encoding="utf-8")
+        (base / "lab.json").write_text(json.dumps({"version": "9.4.2", "counts": {
+            "profiles": 12, "stage_variants": 84, "norms": 13}}), encoding="utf-8")
+        args = type("Args", (), {
+            "ott_state": base / "ott.json", "master": base / "master.json",
+            "lab": base / "lab.json", "out": base / "brain-state.json",
+            "budget": base / "budget.json", "advice_dir": base / "advice",
+            "advice_ttl": 30, "interval": 10, "device_name": None,
+            "device_ip": None, "platform": platform, "ticks": 1})()
+        return svc.tick(args, 1)
+
+    def test_state_declares_last_device_only_scope(self):
+        doc = self.tick({"playback": "PLAYING", "updated_at_unix": int(__import__("time").time()),
+                         "last_device": "a" * 32, "publication": {
+                             "state_name": "PLAYING", "buffer_ms": 5000,
+                             "measurement_fresh": True}})
+        self.assertEqual(doc["advice_scope"], "LAST_DEVICE_ONLY")
+        self.assertIn("reachability", doc)
+
+    def test_facts_do_not_invent_probe_or_player(self):
+        doc = self.tick({"playback": "PLAYING", "last_device": "a" * 32,
+                         "publication": {"state_name": "PLAYING", "buffer_ms": 1,
+                                         "measurement_fresh": True}})
+        self.assertEqual(doc["facts"]["probe"], {})
+        self.assertNotIn("player", doc["facts"])
+
+    def test_stale_state_becomes_observe(self):
+        now = int(__import__("time").time())
+        doc = self.tick({"playback": "PLAYING", "updated_at_unix": now - 120,
+                         "last_device": "a" * 32,
+                         "publication": {"state_name": "PLAYING", "buffer_ms": 10,
+                                         "measurement_fresh": True}})
+        self.assertEqual(doc["advice"]["decision"], "OBSERVE")
+        self.assertEqual(doc["advice"]["reason_code"], "STALE_MEASUREMENT")
+
+    def test_reachability_covers_twelve_decisions(self):
+        now = int(__import__("time").time())
+        doc = self.tick({"playback": "PLAYING", "updated_at_unix": now,
+                         "last_device": "a" * 32,
+                         "publication": {"state_name": "PLAYING", "buffer_ms": 5000,
+                                         "measurement_fresh": True}})
+        reach = doc["reachability"]
+        self.assertEqual(len([k for k in reach if k != "_measurement"]), 12)
+        self.assertEqual(reach["RETRY_BACKOFF"]["state"], "N/D")
+        self.assertEqual(reach["RETRY_BACKOFF"]["reason"], "PROBE_NOT_MEASURED")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -109,6 +109,21 @@ datos reales.
   (`test_media_session_error_becomes_a_hold_audio_route_directive`: payload 700 → estado →
   cerebro → `GET /ape/ott/brain/advice` con `{"osd_state":"AUDIO_ROUTE"}`).
 
+### 2.3 Frescura, reloj y alcance (t41)
+
+- **Facts sin reloj.** `at_unix` se elimina de los hechos antes de digerir
+  (`_facts`): el `facts_digest` no cambia segundo a segundo. El reloj vive en el
+  `advice.at_unix` y en la vista del servicio. `contract_violations()` reporta la
+  violación para corregir al productor (el espejo del APK añade `at_unix`).
+- **Frescura envejecida.** `publication.updated_at_unix` llega en los hechos y el
+  cerebro calcula `age_s` con su reloj: edad > `DEFAULT_MEASUREMENT_TTL_S` (30 s)
+  → `OBSERVE`/`STALE_MEASUREMENT` (no se sube buffer ni se reintenta con datos
+  viejos). `measurement_fresh=false` → `OBSERVE`/`NO_FRESH_MEASUREMENT`.
+- **Alcance de publicación (T5-B9).** El servicio publica el fichero del **último
+  device que reportó** (`state.last_device`); el estado declara
+  `advice_scope: LAST_DEVICE_ONLY`. Con varios devices, los demás conservan su
+  fichero hasta que expire su TTL: es un límite declarado, no una promesa.
+
 ## 3. Reglas deterministas
 
 | Hecho | Decisión |
@@ -124,12 +139,41 @@ datos reales.
 
 Mismos hechos → mismo `facts_digest` → misma decisión. El búfer y los umbrales salen del maestro integrado; no se inventan.
 
+### 3.1 Matriz de alcanzabilidad (F-2 / t41)
+
+El productor vivo **no entrega** `probe` ni `player.freeze` (hoy: `probe={}` y sin
+`player`), así que las ramas que dependen de ellos no se alcanzan. La matriz se
+publica en `brain-state.json` (`reachability`) y `quality_brain.reachability()`
+la calcula; una decisión `N/D` **no se presenta como operativa**.
+
+| Decisión | Productor del hecho | Estado vivo |
+|---|---|---|
+| `HOLD`, `OBSERVE`, `TRIAGE`, `HOLD_AUDIO_ROUTE` | publicación/sesión | **vivo** |
+| `RAISE_BUFFER` | `publication.buffer_ms` + `buffer_floor_ms` | vivo si hay medición |
+| `RECOVER_ZAP` | `player.freeze` | **N/D** (`PLAYER_FREEZE_NOT_MEASURED`) |
+| `RETRY_BACKOFF`, `FAILOVER_TS`, `FAILOVER_SOURCE` | `probe.{manifest,segment,ts}_status` | **N/D** (`PROBE_NOT_MEASURED`) |
+| `DOWNGRADE_PROFILE` | perfil/medición de calidad | **N/D** (`NOT_IMPLEMENTED`) |
+| `HOLD_NATIVE` | TRIAGE del LLM gobernado | **N/D** (`LLM_TRIAGE_ONLY`) |
+| `SURFACE_ERROR` | puerta (no el cerebro) | **N/D** (`GATE_ONLY`) |
+
+Deuda: poblar `probe`/`player.freeze` con sonda medida (o retirar esas ramas del
+discurso operativo, que es lo que ya hace esta matriz).
+
 ## 4. LLM gobernado
 
 - Solo se consulta en `TRIAGE`, nunca en régimen estable.
 - Modelo `deepseek-chat` (endpoint y modelo configurables), clave leída de archivo 0600 (`/opt/ape-jit/llm-key.json` por defecto). Nunca se registra ni se devuelve.
 - Presupuesto: 60 llamadas/día y 40.000 tokens/día (configurable), cooldown 300 s, digest deduplicado, prompt saneado sin URLs ni credenciales, respuesta JSON validada contra la allowlist.
 - Si no hay presupuesto, falla o propone algo inválido: la decisión determinista sigue (nunca el modelo solo).
+
+### 4.1 Frontera de datos del LLM (t41/T5-B6)
+
+El prompt de TRIAGE **no** lleva: `platform` (se excluye entero), `device_id`
+(→ `[device]`), IPs (→ `[ip]`), rutas absolutas (→ `[path]`) ni URLs (→ `[url]`,
+desde `sanitize`). El payload declara `privacy` con esas cuatro fronteras. El
+destino sigue siendo externo: solo se llama en TRIAGE y dentro del presupuesto;
+sin clave o sin presupuesto, la decisión determinista sigue. `Privacy` en
+`tests/test-quality-llm.py` falla si un hecho privado reaparece en el prompt.
 
 ## 5. Servicio y API
 
@@ -148,13 +192,31 @@ Mismos hechos → mismo `facts_digest` → misma decisión. El búfer y los umbr
   por device, así que un segundo productor pisaría PQ sin aplicar nada. La escritura VPP es
   fase 2, flag `APE_BRAIN_VPP_WRITE` por defecto `0`, no implementada.
 
-## 6. SLO y límites
+## 6. SLO y límites (lo medido; lo no medido es N/D)
 
-- Régimen estable: 0 llamadas LLM; presupuesto nunca excedido.
-- Congelamiento: recuperación iniciada ≤ 3 s o estado visible; nunca silencio.
-- 4xx/5xx: 100% clasificados; máx. 2 reintentos + 1 failover.
-- Búfer ≥ suelo del perfil en ≥99% de muestras frescas (N/D si no hay medición).
-- No se garantiza eliminar 4xx/5xx del proveedor ni congelamientos internos de OTT (terceros); se detectan, se recuperan y se declaran.
+Esta sección sustituye a la anterior (t41/T5-B2), que prometía garantías que el
+código no cumple. Cada fila es lo que el código desplegado **hace hoy**, con la
+prueba que lo fija. Si algo no se mide, se dice **N/D**: prohibido prometer.
+
+| Capacidad | Estado real medido | Prueba |
+|---|---|---|
+| Régimen estable (sin TRIAGE) | 0 llamadas LLM; el presupuesto no se toca | `test_playing_fresh_is_hold_with_zero_tokens`, `Governor` |
+| 4xx de origen (manifiesto/segmento) | **detectado y clasificado**: `SOURCE_4XX` → `RETRY_BACKOFF` (1 s, 2 s) → `FAILOVER_SOURCE`; segmento 4xx + TS 2xx → `FAILOVER_TS` | `test_4xx_backoff_then_failover`, `test_hls_chain_unplayable_ts_reachable` |
+| 5xx de origen | **clasificado** como `TRIAGE`/`UPSTREAM_5XX`; **sin** rama de reintento ni failover (deuda declarada) | `test_5xx_is_triage_without_recovery` |
+| reintentos / failover | **declarados, no cableados** en la 700: el cerebro emite `retry_*`/`zap_*` de la allowlist y el consumidor 700 los marca `wired:declared` | t5-B2; README de la 700 |
+| congelamiento (`player.freeze`) | **detectado** si el productor lo reporta (`RECOVER_ZAP`); **no hay recuperación automática** (`PlaybackGuardRunner` no la ejecuta) y hoy el productor **no lo reporta** → `N/D` en la matriz | `test_freeze_recovers`, `reachability` |
+| frescura de la medición | **envejecida en el servidor** con `publication.updated_at_unix` + TTL 30 s: superado el TTL → `OBSERVE`/`STALE_MEASUREMENT`; sin medición → `OBSERVE`/`NO_FRESH_MEASUREMENT` | `Freshness`, `test_stale_is_observe_only` |
+| búfer ≥ suelo del perfil (≥99 % de muestras frescas) | **objetivo, no SLO**: no hay ventana ni recibo que lo mida. Con suelo y búfer por debajo → `RAISE_BUFFER` | t5-B2; `Buffer` |
+| 100 % de 4xx/5xx “clasificados” | **no se afirma**. 4xx y 5xx tienen rama determinista; un error no clasificado cae en `TRIAGE`/`UNCLASSIFIED_ERROR` (se declara, no se resuelve) | t41; `test_unknown_error_is_triage` |
+| recuperación ≤ 3 s | **no se afirma**: no existe recuperación automática medida (`freezeMs=4000`, el runner no recupera) | t5-B2 |
+| LLM gobernado | solo en TRIAGE y con presupuesto (60 llamadas / 40k tokens día); la frontera de datos excluye `platform` y redacta `device_id`, IPs, rutas y URLs | `test_prompt_is_bounded_and_clean`, `Privacy` |
+
+**Lo que no se garantiza** (terceros): eliminar los 4xx/5xx del proveedor ni los
+congelamientos internos de OTT. Se **detectan y se declaran**; la recuperación
+automática no está cableada en la 700 y no se promete.
+
+**SLO de búfer**: objetivo, sin ventana ni recibo → **N/D** hasta que exista un
+recibo con ventana y umbral medidos.
 
 ## 7. Siguiente
 
