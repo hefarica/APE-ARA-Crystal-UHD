@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ape.quality.decision/1",
+  "title": "APE quality decision v1",
+  "description": "Deterministic decision over the s5 policy/contract. Claims are closed: config delivery to AURE may be VERIFIED; OTT/player/filter application is always NOT_CLAIMED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "decision", "deterministic", "reason_codes", "reasons",
+               "policy", "contract", "directive", "contract_binding",
+               "capabilities", "freshness", "security", "user_agents", "claims",
+               "delivery", "http", "digest"],
+  "properties": {
+    "schema": {"const": "ape.quality.decision/1"},
+    "decision": {"enum": ["ALLOW", "DENY"]},
+    "deterministic": {"const": true},
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "reasons": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/reason"}
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "digest"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest"],
+      "properties": {"digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+    },
+    "directive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile", "variant", "digest"],
+      "properties": {
+        "profile": {"type": ["string", "null"]},
+        "variant": {"type": ["string", "null"]},
+        "digest": {"type": ["string", "null"]}
+      }
+    },
+    "contract_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perfil_variant", "http_variant", "profiles", "entries"],
+      "properties": {
+        "perfil_variant": {"type": ["string", "null"]},
+        "http_variant": {"type": ["string", "null"]},
+        "profiles": {"type": "integer", "minimum": 0},
+        "entries": {"type": "integer", "minimum": 0}
+      }
+    },
+    "capabilities": {"type": "object"},
+    "freshness": {"type": "object"},
+    "security": {"type": "object"},
+    "user_agents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api", "content", "mode", "distinct"],
+      "properties": {
+        "api": {"type": ["string", "null"]},
+        "content": {"type": ["string", "null"]},
+        "mode": {"const": "separate"},
+        "distinct": {"type": "boolean"}
+      }
+    },
+    "claims": {"$ref": "#/$defs/claims"},
+    "delivery": {"type": "object"},
+    "http": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema", "headers"],
+      "properties": {
+        "status": {"enum": [204, 404, 409]},
+        "schema": {"type": ["string", "null"]},
+        "headers": {
+          "type": "object",
+          "additionalProperties": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "severity", "detail"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["block", "info"]},
+        "detail": {"type": "string"}
+      }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["config_delivery_to_aure", "ott_application",
+                   "ott_application_verified", "player_application",
+                   "filter_application", "policy_deltas", "system_settings",
+                   "evidence_scope"],
+      "properties": {
+        "config_delivery_to_aure": {"enum": ["VERIFIED", "NOT_VERIFIED",
+                                             "REFUSED"]},
+        "ott_application": {"const": "NOT_CLAIMED"},
+        "ott_application_verified": {"const": false},
+        "player_application": {"const": "NOT_CLAIMED"},
+        "filter_application": {"const": "NOT_CLAIMED"},
+        "policy_deltas": {"const": "NOT_WRITTEN"},
+        "system_settings": {"const": "NOT_WRITTEN"},
+        "evidence_scope": {"const": "configuration_delivery_to_aure"}
+      }
+    }
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ape.quality.directive-contract/1",
+  "title": "APE quality directive contract v1",
+  "description": "Typed contract derived from the REA v1.2 matrix under the versioned quality directive policy. Field classes and translation states are closed enums; targets are symbolic ids declared by the policy, never free operator chains.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "policy", "source_matrix", "generated_by", "counts",
+               "matrix_shape", "entries", "composites"],
+  "properties": {
+    "schema": {"const": "ape.quality.directive-contract/1"},
+    "policy": {"$ref": "#/$defs/policy_ref"},
+    "source_matrix": {"$ref": "#/$defs/source_matrix"},
+    "generated_by": {"type": "string", "minLength": 1},
+    "counts": {"$ref": "#/$defs/counts"},
+    "matrix_shape": {"$ref": "#/$defs/matrix_shape"},
+    "entries": {
+      "type": "array",
+      "minItems": 290,
+      "maxItems": 290,
+      "items": {"$ref": "#/$defs/entry"}
+    },
+    "composites": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {"$ref": "#/$defs/composite"}
+    }
+  },
+  "$defs": {
+    "policy_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "policy_id", "policy_version", "sha256"],
+      "properties": {
+        "schema": {"const": "ape.quality.directive-policy/1"},
+        "policy_id": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "source_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "sha256", "path", "rows", "key_format", "counts",
+                   "by_kind"],
+      "properties": {
+        "schema": {"const": "ape.rea-matrix/1"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "path": {"type": "string", "minLength": 1},
+        "rows": {"type": "integer", "minimum": 290, "maximum": 290},
+        "key_format": {"const": "directiva|perfil|variante|etapa"},
+        "counts": {"$ref": "#/$defs/core_counts"},
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0},
+          "minProperties": 17
+        }
+      }
+    },
+    "core_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profiles", "stages", "combinations", "norms"],
+      "properties": {
+        "profiles": {"const": 12},
+        "stages": {"const": 84},
+        "combinations": {"const": 60},
+        "norms": {"const": 13}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries", "fields", "by_kind", "by_class", "by_state",
+                   "by_homologation", "composites"],
+      "properties": {
+        "entries": {"const": 290},
+        "fields": {"type": "integer", "minimum": 1},
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "by_class": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["http_header", "catalog_attribute", "actuator_parameter",
+                       "diagnostic"],
+          "properties": {
+            "http_header": {"type": "integer", "minimum": 0},
+            "catalog_attribute": {"type": "integer", "minimum": 0},
+            "actuator_parameter": {"type": "integer", "minimum": 0},
+            "diagnostic": {"type": "integer", "minimum": 0}
+          }
+        },
+        "by_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["exact", "approximation_pending_ab", "unsupported", "blocked"],
+          "properties": {
+            "exact": {"type": "integer", "minimum": 0},
+            "approximation_pending_ab": {"type": "integer", "minimum": 0},
+            "unsupported": {"type": "integer", "minimum": 0},
+            "blocked": {"type": "integer", "minimum": 0}
+          }
+        },
+        "by_homologation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["homologated", "not_homologated"],
+          "properties": {
+            "homologated": {"type": "integer", "minimum": 0},
+            "not_homologated": {"type": "integer", "minimum": 0}
+          }
+        },
+        "composites": {"const": 12}
+      }
+    },
+    "matrix_shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["columns", "kind_columns"],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "kind_columns": {
+          "type": "object",
+          "minProperties": 17,
+          "additionalProperties": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "directive", "profile", "variant", "stage",
+                   "order", "subject", "homologation", "fields"],
+      "properties": {
+        "key": {"type": "string", "pattern": "^[^|]+\\|[^|]+\\|[^|]+\\|[^|]+$"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "directive": {"type": "string", "minLength": 1},
+        "profile": {"$ref": "#/$defs/profile"},
+        "variant": {"type": "string", "minLength": 1},
+        "stage": {"type": "string", "minLength": 1},
+        "order": {"type": "integer", "minimum": 0},
+        "subject": {"enum": ["profile", "global"]},
+        "homologation": {"enum": ["homologated", "not_homologated"]},
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/field"}
+        }
+      }
+    },
+    "kind": {
+      "enum": ["perfil_def", "etapa", "combinacion", "norma", "http_perfil",
+               "http_contrato", "g5a", "configuracion", "biblioteca", "codec",
+               "premium", "decision", "puerta", "modulo", "jit_receta",
+               "rea_control", "apk_literal"]
+    },
+    "profile": {
+      "enum": ["P0", "P0.5", "P1", "P1.5", "P2", "P2.5", "P3", "P3.5", "P4",
+               "P4.5", "P5", "P5.5", "GLOBAL"]
+    },
+    "stage": {
+      "enum": ["L1_dnr", "L2_deband", "L3_deinterlace", "L4_scale_to_canvas",
+               "L5_sharpen", "L6_hdr_colorspace_dither", "L7_memc"]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "class", "translation_state", "target",
+                   "substitution", "application_status", "executable",
+                   "homologation", "rule"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "value": {"type": "string"},
+        "class": {"enum": ["http_header", "catalog_attribute",
+                           "actuator_parameter", "diagnostic"]},
+        "translation_state": {"enum": ["exact", "approximation_pending_ab",
+                                       "unsupported", "blocked"]},
+        "target": {"type": ["string", "null"]},
+        "substitution": {"enum": ["none", "declared"]},
+        "application_status": {"enum": ["measured", "not_verified",
+                                        "not_applicable"]},
+        "executable": {"type": "boolean"},
+        "homologation": {"enum": ["homologated", "not_homologated"]},
+        "rule": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1},
+        "ab_gate": {"type": "string", "minLength": 1},
+        "operators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/operator"}
+        }
+      }
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "params"],
+      "properties": {
+        "op": {"type": "string", "minLength": 1},
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        }
+      }
+    },
+    "composite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profile", "stage_order", "stages", "depends_on",
+                   "homologation", "reason"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^stage_chain\\.P"},
+        "profile": {"$ref": "#/$defs/profile"},
+        "stage_order": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/stage"}
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/composite_stage"}
+        },
+        "depends_on": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "homologation": {"enum": ["homologated", "not_homologated"]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "composite_stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "field", "operators", "typed", "order_preserved",
+                   "state", "reason"],
+      "properties": {
+        "stage": {"$ref": "#/$defs/stage"},
+        "field": {"type": "string", "minLength": 1},
+        "operators": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/operator"}
+        },
+        "typed": {"type": "boolean"},
+        "order_preserved": {"type": "boolean"},
+        "state": {"enum": ["exact", "approximation_pending_ab", "unsupported",
+                           "blocked"]},
+        "reason": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

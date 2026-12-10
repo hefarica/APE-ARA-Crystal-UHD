@@ -1,0 +1,4410 @@
+{
+ "composite_operators": {
+  "depends_on": [
+   "profile.class",
+   "profile.track",
+   "canvas",
+   "source_fps",
+   "source_height",
+   "profile.output_scale"
+  ],
+  "homologation_rule": "a chain is homologated only when every stage is a typed operator chain and the declared order and dependencies are encoded without prose references",
+  "id": "stage_chain",
+  "reason": "L4 output_scale is a prose reference in the matrix and the cross-stage dependencies (class, canvas, fps) are not encodable as a flat operator list; composites stay not_homologated",
+  "stage_order": [
+   "L1_dnr",
+   "L2_deband",
+   "L3_deinterlace",
+   "L4_scale_to_canvas",
+   "L5_sharpen",
+   "L6_hdr_colorspace_dither",
+   "L7_memc"
+  ]
+ },
+ "dialect_references": [
+  {
+   "class": "actuator_parameter",
+   "evidence": "A1/t8: chains are libavfilter grammar; A5/t7: OTT 1.7.6.1 discards #EXTVLCOPT:video-filter in the parser",
+   "executable": false,
+   "grammar": "libavfilter",
+   "id": "vlcopt.video-filter",
+   "reason": "correo muerto: se conserva como referencia de dialecto, nunca como emisión",
+   "reference_path": "lab/LAB_Maestro_APE_ARA_Crystal_UHD_v9.5.0_OMEGA_CRYSTAL_UPSCALE.json",
+   "translation_state": "blocked"
+  },
+  {
+   "class": "actuator_parameter",
+   "evidence": "A5/t7: #KODIPROP is another closed list in the OTT parser",
+   "executable": false,
+   "grammar": "closed",
+   "id": "kodiprop.video",
+   "reason": "cerrado en el parser; no se emite",
+   "reference_path": "docs/QUALITY-DIRECTIVE.md#16.2-D2",
+   "translation_state": "blocked"
+  }
+ ],
+ "doctrine": {
+  "decisions": [
+   "D2",
+   "D3"
+  ],
+  "document": "docs/QUALITY-DIRECTIVE.md",
+  "matrix_task": "t10 · s2 (work/visual-policy/matrix/matrix.json)",
+  "rule": "ningún resolver, lista o módulo emite #EXTVLCOPT:video-filter para OTT; es correo muerto",
+  "version": "v1.3"
+ },
+ "emitted_contract": {
+  "fields": [
+   {
+    "application_status": "not_verified",
+    "class": "catalog_attribute",
+    "executable": true,
+    "id": "catalog.video-track",
+    "target": "#EXTINF.video-track",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_verified",
+    "class": "catalog_attribute",
+    "executable": true,
+    "id": "catalog.bl-video-track",
+    "target": "#EXTINF.bl-video-track",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_verified",
+    "class": "http_header",
+    "executable": true,
+    "id": "http.exthttp.user-agent",
+    "target": "#EXTHTTP.User-Agent",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_verified",
+    "class": "http_header",
+    "executable": true,
+    "id": "http.exthttp.referer",
+    "target": "#EXTHTTP.Referer",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_verified",
+    "class": "http_header",
+    "executable": true,
+    "id": "http.exthttp.origin",
+    "target": "#EXTHTTP.Origin",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_verified",
+    "class": "http_header",
+    "executable": true,
+    "id": "http.extvlcopt.user-agent",
+    "target": "#EXTVLCOPT.http-user-agent",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_verified",
+    "class": "http_header",
+    "executable": true,
+    "id": "http.extvlcopt.referrer",
+    "target": "#EXTVLCOPT.http-referrer",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_verified",
+    "class": "http_header",
+    "executable": true,
+    "id": "http.extvlcopt.origin",
+    "target": "#EXTVLCOPT.http-origin",
+    "translation_state": "exact"
+   },
+   {
+    "application_status": "not_applicable",
+    "class": "catalog_attribute",
+    "executable": false,
+    "id": "catalog.codec",
+    "reason": "codec vocabulary is not verified as a per-channel attribute; the resolver omits it on purpose",
+    "target": null,
+    "translation_state": "unsupported"
+   },
+   {
+    "application_status": "not_applicable",
+    "class": "actuator_parameter",
+    "executable": false,
+    "id": "actuator.video-filter",
+    "reason": "dialect reference only: OTT ignores #EXTVLCOPT:video-filter",
+    "target": null,
+    "translation_state": "blocked"
+   },
+   {
+    "application_status": "not_applicable",
+    "class": "actuator_parameter",
+    "executable": false,
+    "id": "actuator.kodiprop",
+    "reason": "#KODIPROP is a closed list in the OTT parser; never emitted",
+    "target": null,
+    "translation_state": "blocked"
+   }
+  ],
+  "forbidden": [
+   "#EXTVLCOPT:video-filter",
+   "#KODIPROP",
+   "free-form operator chain as target",
+   "silent substitution"
+  ],
+  "required_forbidden": [
+   "#EXTVLCOPT:video-filter",
+   "#KODIPROP"
+  ],
+  "schema": "ape.quality.emitted-contract/1"
+ },
+ "enums": {
+  "application_status": [
+   "measured",
+   "not_verified",
+   "not_applicable"
+  ],
+  "field_class": [
+   "http_header",
+   "catalog_attribute",
+   "actuator_parameter",
+   "diagnostic"
+  ],
+  "homologation": [
+   "homologated",
+   "not_homologated"
+  ],
+  "substitution": [
+   "none",
+   "declared"
+  ],
+  "translation_state": [
+   "exact",
+   "approximation_pending_ab",
+   "unsupported",
+   "blocked"
+  ]
+ },
+ "field_rules": [
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.source",
+   "match": {
+    "field": "valor_original"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.hoja",
+   "match": {
+    "field": "hoja"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.celdas",
+   "match": {
+    "field": "celdas"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.unidades",
+   "match": {
+    "field": "unidades"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.estado",
+   "match": {
+    "field": "estado"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.condiciones",
+   "match": {
+    "field": "condiciones_entrada"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.color_pts",
+   "match": {
+    "field": "color_pts"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.ruta",
+   "match": {
+    "field": "ruta_candidata"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.prueba",
+   "match": {
+    "field": "prueba"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.evidencia",
+   "match": {
+    "field": "evidencia"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.razon",
+   "match": {
+    "field": "razon_bloqueo"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.procedencia",
+   "match": {
+    "field": "procedencia"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.description",
+   "match": {
+    "field": "descripcion"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "row.note",
+   "match": {
+    "field": "nota"
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "profile.name",
+   "match": {
+    "field": "nombre",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": "api.master.profiles.name",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "profile.class",
+   "match": {
+    "field": "clase",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": "api.master.profiles.class",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "profile.title",
+   "match": {
+    "field": "title",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": "api.master.profiles.name",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "profile.class_column",
+   "match": {
+    "field": "class",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": "api.master.profiles.class",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "profile.base_dnr",
+   "match": {
+    "field": "base_dnr",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "profile.engine",
+   "match": {
+    "field": "engine",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "profile.quality_threshold",
+   "match": {
+    "field": "quality_threshold",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "profile.sheet",
+   "match": {
+    "field": "profile_sheet",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "profile.full_chain",
+   "match": {
+    "field": "full_chain",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "reason": "composite reference chain; not typed and not executable outside the historical JIT route",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "class": "actuator_parameter",
+   "id": "profile.dnr",
+   "match": {
+    "field": "DNR",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "state_source": "operators"
+  },
+  {
+   "class": "actuator_parameter",
+   "id": "profile.memc",
+   "match": {
+    "field": "MEMC",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "state_source": "operators"
+  },
+  {
+   "class": "actuator_parameter",
+   "id": "profile.color",
+   "match": {
+    "field": "color",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "state_source": "operators"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "profile.threshold",
+   "match": {
+    "field": "threshold",
+    "kind": [
+     "perfil_def"
+    ]
+   },
+   "reason": "quality threshold is an internal decision input; it is not in the app-level settings allowlist and is never emitted",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "stage.name",
+   "match": {
+    "field": "etapa",
+    "kind": [
+     "etapa"
+    ]
+   },
+   "substitution": "none",
+   "target": "api.master.profiles.stages.stage",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "stage.role",
+   "match": {
+    "field": "rol",
+    "kind": [
+     "etapa"
+    ]
+   },
+   "substitution": "none",
+   "target": "api.master.profiles.stages.role",
+   "translation_state": "exact"
+  },
+  {
+   "class": "actuator_parameter",
+   "id": "stage.filter",
+   "match": {
+    "field": "filtro",
+    "kind": [
+     "etapa"
+    ]
+   },
+   "state_source": "operators"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "stage.source",
+   "match": {
+    "field": "fuente",
+    "kind": [
+     "etapa"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "ab_gate": "G5a-02/03",
+   "application_status": "not_verified",
+   "class": "http_header",
+   "executable": false,
+   "id": "http.ua_api",
+   "match": {
+    "field": "UA_API",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "reason": "OTT exposes one User-Agent slot per request scope; expressing both catalogue and content UA needs precedence measured in G5a",
+   "substitution": "declared",
+   "target": "#EXTHTTP.User-Agent",
+   "translation_state": "approximation_pending_ab"
+  },
+  {
+   "ab_gate": "G5a-02/03",
+   "application_status": "not_verified",
+   "class": "http_header",
+   "executable": false,
+   "id": "http.ua_content",
+   "match": {
+    "field": "UA_Content",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "reason": "same single UA slot; content UA cannot be guaranteed for catalogue requests until G5a measures precedence",
+   "substitution": "declared",
+   "target": "#EXTHTTP.User-Agent",
+   "translation_state": "approximation_pending_ab"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "http_header",
+   "executable": false,
+   "id": "http.attribute",
+   "match": {
+    "field": "atributo",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "substitution": "none",
+   "target": "#EXTHTTP.X-APE-LAB-REV",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "http_header",
+   "executable": false,
+   "id": "http.attribute_provider",
+   "match": {
+    "field": "atributo_proveedor",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "substitution": "none",
+   "target": "#EXTHTTP.X-APE-LAB-REV",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "http_header",
+   "executable": false,
+   "id": "http.m3u",
+   "match": {
+    "field": "M3U",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "substitution": "none",
+   "target": "#EXTHTTP",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_verified",
+   "class": "http_header",
+   "executable": false,
+   "id": "http.m3u_column",
+   "match": {
+    "field": "m3u_por_canal",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "substitution": "none",
+   "target": "#EXTHTTP",
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "http.meaning",
+   "match": {
+    "field": "significado",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "http.status",
+   "match": {
+    "field": "estado_http",
+    "kind": [
+     "http_perfil"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "g5a.observe",
+   "match": {
+    "field": "observar",
+    "kind": [
+     "g5a"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "g5a.abort",
+   "match": {
+    "field": "aprobado/aborto",
+    "kind": [
+     "g5a"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "codec.tier",
+   "match": {
+    "field": "tier",
+    "kind": [
+     "codec"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "codec.level",
+   "match": {
+    "field": "nivel",
+    "kind": [
+     "codec"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "codec.level_column",
+   "match": {
+    "field": "level",
+    "kind": [
+     "codec"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "codec.capacity",
+   "match": {
+    "field": "capacidad",
+    "kind": [
+     "codec"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "codec.capacity_column",
+   "match": {
+    "field": "capacity",
+    "kind": [
+     "codec"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "codec.role",
+   "match": {
+    "field": "role",
+    "kind": [
+     "codec"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "codec.profile",
+   "match": {
+    "field": "perfil",
+    "kind": [
+     "codec"
+    ]
+   },
+   "reason": "codec profile vocabulary is not verified as a per-channel M3U attribute; the resolver deliberately omits codec",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "codec.profile_column",
+   "match": {
+    "field": "profile",
+    "kind": [
+     "codec"
+    ]
+   },
+   "reason": "codec profile vocabulary is not verified as a per-channel M3U attribute; the resolver deliberately omits codec",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "codec.hvc1",
+   "match": {
+    "field": "hvc1",
+    "kind": [
+     "codec"
+    ]
+   },
+   "reason": "codec string is declaration metadata, not a verified channel attribute",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "catalog_attribute",
+   "executable": false,
+   "id": "codec.hev1",
+   "match": {
+    "field": "hev1",
+    "kind": [
+     "codec"
+    ]
+   },
+   "reason": "codec string is declaration metadata, not a verified channel attribute",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "premium.level",
+   "match": {
+    "field": "nivel",
+    "kind": [
+     "premium"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "premium.name",
+   "match": {
+    "field": "nombre",
+    "kind": [
+     "premium"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.input",
+   "match": {
+    "field": "entrada",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "raster target requires an actuator that OTT does not expose",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.output",
+   "match": {
+    "field": "salida",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "raster/output target requires an actuator that OTT does not expose",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.hdr",
+   "match": {
+    "field": "HDR",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "HDR handling belongs to the player/display; hdr_conversion_mode is a forbidden system setting",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.dv_hdr",
+   "match": {
+    "field": "DV/HDR",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "Dolby Vision handling belongs to the player/display; no contract parameter is allowed",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.dv_hdr_column",
+   "match": {
+    "field": "dv_hdr",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "Dolby Vision handling belongs to the player/display; no contract parameter is allowed",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.bits",
+   "match": {
+    "field": "bits",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "bit depth requires re-encode, an out-of-band route",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.chroma",
+   "match": {
+    "field": "croma",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "Excel coerces chroma to a time-of-day fraction (T-01); the authoritative intent is not established and must not be guessed",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "unsupported"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "premium.chroma_excel",
+   "match": {
+    "field": "chroma_excel",
+    "kind": [
+     "premium"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "premium.chroma_lab",
+   "match": {
+    "field": "chroma_lab",
+    "kind": [
+     "premium"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "premium.color",
+   "match": {
+    "field": "color",
+    "kind": [
+     "premium"
+    ]
+   },
+   "reason": "free-form colour statement, not a typed operator chain; the libavfilter route is dead for OTT",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "premium.result",
+   "match": {
+    "field": "resultado_visual",
+    "kind": [
+     "premium"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "jit.recipe",
+   "match": {
+    "field": "receta",
+    "kind": [
+     "jit_receta"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "jit.canvas",
+   "match": {
+    "field": "lienzo",
+    "kind": [
+     "jit_receta"
+    ]
+   },
+   "reason": "JIT re-encode route is historical and out of band",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "class": "actuator_parameter",
+   "id": "jit.detail",
+   "match": {
+    "field": "detalle",
+    "kind": [
+     "jit_receta"
+    ]
+   },
+   "state_source": "operators"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "jit.geometry",
+   "match": {
+    "field": "geometría",
+    "kind": [
+     "jit_receta"
+    ]
+   },
+   "reason": "geometry recipe applies inside the JIT re-encode, not on OTT",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "jit.geometry_column",
+   "match": {
+    "field": "geometria",
+    "kind": [
+     "jit_receta"
+    ]
+   },
+   "reason": "geometry recipe applies inside the JIT re-encode, not on OTT",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "jit.output",
+   "match": {
+    "field": "salida",
+    "kind": [
+     "jit_receta"
+    ]
+   },
+   "reason": "output codec/fps belongs to the JIT re-encode, not to OTT",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "jit.scope",
+   "match": {
+    "field": "alcance",
+    "kind": [
+     "jit_receta"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "rea.read",
+   "match": {
+    "field": "lectura",
+    "kind": [
+     "rea_control"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "rea.control",
+   "match": {
+    "field": "control",
+    "kind": [
+     "rea_control"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "rea.conversion",
+   "match": {
+    "field": "conversión",
+    "kind": [
+     "rea_control"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "rea.conversion_column",
+   "match": {
+    "field": "conversion",
+    "kind": [
+     "rea_control"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "rea.limit",
+   "match": {
+    "field": "limite",
+    "kind": [
+     "rea_control"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.binary",
+   "match": {
+    "field": "binario",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.sha256",
+   "match": {
+    "field": "sha256",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.entries",
+   "match": {
+    "field": "entradas",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.entries_zip",
+   "match": {
+    "field": "entradas_zip",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.dex",
+   "match": {
+    "field": "dex",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.matches",
+   "match": {
+    "field": "coincidencias",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.location",
+   "match": {
+    "field": "ubicación",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.location_column",
+   "match": {
+    "field": "ubicacion",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "apk.scope",
+   "match": {
+    "field": "alcance",
+    "kind": [
+     "apk_literal"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "combinator.comparator",
+   "match": {
+    "field": "comparador",
+    "kind": [
+     "combinacion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "combinator.criterion",
+   "match": {
+    "field": "criterio_12p",
+    "kind": [
+     "combinacion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "combinator.lab",
+   "match": {
+    "field": "estado_lab",
+    "kind": [
+     "combinacion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "combinator.evidence",
+   "match": {
+    "field": "evidencia_9_5_1",
+    "kind": [
+     "combinacion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "combinator.fallback",
+   "match": {
+    "field": "fallback",
+    "kind": [
+     "combinacion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "actuator_parameter",
+   "executable": false,
+   "id": "combinator.objective",
+   "match": {
+    "field": "objetivo_px",
+    "kind": [
+     "combinacion"
+    ]
+   },
+   "reason": "raster objective requires an actuator that OTT does not expose",
+   "substitution": "none",
+   "target": null,
+   "translation_state": "blocked"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "combinator.receipt",
+   "match": {
+    "field": "raster_recibo",
+    "kind": [
+     "combinacion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "norm.base",
+   "match": {
+    "field": "base",
+    "kind": [
+     "norma"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "http_contract.field",
+   "match": {
+    "field": "campo",
+    "kind": [
+     "http_contrato"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "http_contract.value",
+   "match": {
+    "field": "valor",
+    "kind": [
+     "http_contrato"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "http_contract.scope",
+   "match": {
+    "field": "ambito",
+    "kind": [
+     "http_contrato"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "http_contract.criterion",
+   "match": {
+    "field": "criterio_g5a",
+    "kind": [
+     "http_contrato",
+     "g5a"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "http_contract.reference",
+   "match": {
+    "field": "referencia",
+    "kind": [
+     "http_contrato"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "config.configuration",
+   "match": {
+    "field": "configuracion",
+    "kind": [
+     "configuracion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "config.id",
+   "match": {
+    "field": "id",
+    "kind": [
+     "configuracion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "config.provenance",
+   "match": {
+    "field": "proveniencia",
+    "kind": [
+     "configuracion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "config.surface",
+   "match": {
+    "field": "superficie",
+    "kind": [
+     "configuracion"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "library.theme",
+   "match": {
+    "field": "tema",
+    "kind": [
+     "biblioteca",
+     "decision"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "library.contribution",
+   "match": {
+    "field": "aporte",
+    "kind": [
+     "biblioteca"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "library.application",
+   "match": {
+    "field": "aplicacion",
+    "kind": [
+     "biblioteca"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "library.traceability",
+   "match": {
+    "field": "trazabilidad",
+    "kind": [
+     "biblioteca"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "decision.decision",
+   "match": {
+    "field": "decision",
+    "kind": [
+     "decision"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "gate.approval",
+   "match": {
+    "field": "aprobacion",
+    "kind": [
+     "puerta"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "gate.control",
+   "match": {
+    "field": "control",
+    "kind": [
+     "puerta"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "gate.abort",
+   "match": {
+    "field": "si_no",
+    "kind": [
+     "puerta"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "module.container",
+   "match": {
+    "field": "contenedor",
+    "kind": [
+     "modulo"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "module.member",
+   "match": {
+    "field": "miembro",
+    "kind": [
+     "modulo"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "module.type",
+   "match": {
+    "field": "tipo",
+    "kind": [
+     "modulo"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "module.symbol",
+   "match": {
+    "field": "simbolo",
+    "kind": [
+     "modulo"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  },
+  {
+   "application_status": "not_applicable",
+   "class": "diagnostic",
+   "executable": false,
+   "id": "module.line",
+   "match": {
+    "field": "linea",
+    "kind": [
+     "modulo"
+    ]
+   },
+   "substitution": "none",
+   "target": null,
+   "translation_state": "exact"
+  }
+ ],
+ "forbidden": {
+  "keys": [
+   "http-origin",
+   "http-referrer",
+   "http-user-agent",
+   "sub-file"
+  ],
+  "required": [
+   "#EXTVLCOPT:video-filter",
+   "#KODIPROP"
+  ],
+  "silent_substitution": false,
+  "targets": [
+   "#EXTVLCOPT:video-filter",
+   "#KODIPROP",
+   "free-form operator chain as target",
+   "any EXTVLCOPT key outside the 4-key allowlist"
+  ]
+ },
+ "gates": {
+  "approximation_requires": "declared substitution + A/B optical gate A7 + G5a transport receipt",
+  "execution_requires": "target.executable true and application_status measured at the receiver",
+  "homologation_requires": "typed operators with declared order and dependencies; no prose reference",
+  "no_silent_substitution": true
+ },
+ "identity": {
+  "global_subject": "GLOBAL",
+  "profiles": [
+   "P0",
+   "P0.5",
+   "P1",
+   "P1.5",
+   "P2",
+   "P2.5",
+   "P3",
+   "P3.5",
+   "P4",
+   "P4.5",
+   "P5",
+   "P5.5"
+  ],
+  "stage_order": [
+   "L1_dnr",
+   "L2_deband",
+   "L3_deinterlace",
+   "L4_scale_to_canvas",
+   "L5_sharpen",
+   "L6_hdr_colorspace_dither",
+   "L7_memc"
+  ]
+ },
+ "issued_utc": "2026-12-09",
+ "kind_fields": [
+  {
+   "column": "alcance",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "apk.scope"
+  },
+  {
+   "column": "binario",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "apk.binary"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "coincidencias",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "apk.matches"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "dex",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "apk.dex"
+  },
+  {
+   "column": "entradas_zip",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "apk.entries_zip"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "sha256",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "apk.sha256"
+  },
+  {
+   "column": "ubicacion",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "apk.location_column"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "apk_literal",
+   "rule": "row.source"
+  },
+  {
+   "column": "aplicacion",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "library.application"
+  },
+  {
+   "column": "aporte",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "library.contribution"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "tema",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "library.theme"
+  },
+  {
+   "column": "trazabilidad",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "library.traceability"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "biblioteca",
+   "rule": "row.source"
+  },
+  {
+   "column": "capacity",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "codec.capacity_column"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hev1",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "codec.hev1"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "hvc1",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "codec.hvc1"
+  },
+  {
+   "column": "level",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "codec.level_column"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "profile",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "codec.profile_column"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.razon"
+  },
+  {
+   "column": "role",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "codec.role"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "codec",
+   "rule": "row.source"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "comparador",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "combinator.comparator"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "criterio_12p",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "combinator.criterion"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.estado"
+  },
+  {
+   "column": "estado_lab",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "combinator.lab"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "evidencia_9_5_1",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "combinator.evidence"
+  },
+  {
+   "column": "fallback",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "combinator.fallback"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "objetivo_px",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "combinator.objective"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "raster_recibo",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "combinator.receipt"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "combinacion",
+   "rule": "row.source"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "configuracion",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "config.configuration"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "id",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "config.id"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "proveniencia",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "config.provenance"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "superficie",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "config.surface"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "configuracion",
+   "rule": "row.source"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "decision",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "decision.decision"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "tema",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "library.theme"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "decision",
+   "rule": "row.source"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "etapa",
+   "rule": "row.source"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "g5a",
+   "rule": "row.source"
+  },
+  {
+   "column": "ambito",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "http_contract.scope"
+  },
+  {
+   "column": "campo",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "http_contract.field"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "criterio_g5a",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "http_contract.criterion"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.razon"
+  },
+  {
+   "column": "referencia",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "http_contract.reference"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "http_contract.value"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "http_contrato",
+   "rule": "row.source"
+  },
+  {
+   "column": "atributo_proveedor",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "http.attribute_provider"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.estado"
+  },
+  {
+   "column": "estado_http",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "http.status"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "m3u_por_canal",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "http.m3u_column"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "significado",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "http.meaning"
+  },
+  {
+   "column": "ua_api",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "http.ua_api"
+  },
+  {
+   "column": "ua_content",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "http.ua_content"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "http_perfil",
+   "rule": "row.source"
+  },
+  {
+   "column": "alcance",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "jit.scope"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "detalle",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "jit.detail"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "geometria",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "jit.geometry_column"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "lienzo",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "jit.canvas"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.razon"
+  },
+  {
+   "column": "receta",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "jit.recipe"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "salida",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "jit.output"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "jit_receta",
+   "rule": "row.source"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "contenedor",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "module.container"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "linea",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "module.line"
+  },
+  {
+   "column": "miembro",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "module.member"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "simbolo",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "module.symbol"
+  },
+  {
+   "column": "tipo",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "module.type"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "modulo",
+   "rule": "row.source"
+  },
+  {
+   "column": "base",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "norm.base"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "norma",
+   "rule": "row.source"
+  },
+  {
+   "column": "base_dnr",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "profile.base_dnr"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "class",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "profile.class_column"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "engine",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "profile.engine"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "full_chain",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "profile.full_chain"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "profile_sheet",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "profile.sheet"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "quality_threshold",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "profile.quality_threshold"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "title",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "profile.title"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "perfil_def",
+   "rule": "row.source"
+  },
+  {
+   "column": "bits",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.bits"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "chroma_excel",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.chroma_excel"
+  },
+  {
+   "column": "chroma_lab",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.chroma_lab"
+  },
+  {
+   "column": "color",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.color"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "dv_hdr",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.dv_hdr_column"
+  },
+  {
+   "column": "entrada",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.input"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hdr",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.hdr"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "nivel",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.level"
+  },
+  {
+   "column": "nombre",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.name"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.razon"
+  },
+  {
+   "column": "resultado_visual",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.result"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "salida",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "premium.output"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "premium",
+   "rule": "row.source"
+  },
+  {
+   "column": "aprobacion",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "gate.approval"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "control",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "gate.control"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "si_no",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "gate.abort"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "puerta",
+   "rule": "row.source"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "control",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "rea.control"
+  },
+  {
+   "column": "conversion",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "rea.conversion_column"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.estado"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "lectura",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "rea.read"
+  },
+  {
+   "column": "limite",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "rea.limit"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.procedencia"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.razon"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "rea_control",
+   "rule": "row.source"
+  },
+  {
+   "column": "hoja",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.hoja"
+  },
+  {
+   "column": "celdas",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.celdas"
+  },
+  {
+   "column": "valor_original",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.source"
+  },
+  {
+   "column": "unidades",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.unidades"
+  },
+  {
+   "column": "estado",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.estado"
+  },
+  {
+   "column": "condiciones_entrada",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.condiciones"
+  },
+  {
+   "column": "color_pts",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.color_pts"
+  },
+  {
+   "column": "ruta_candidata",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.ruta"
+  },
+  {
+   "column": "prueba",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.prueba"
+  },
+  {
+   "column": "evidencia",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.evidencia"
+  },
+  {
+   "column": "razon_bloqueo",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.razon"
+  },
+  {
+   "column": "procedencia",
+   "include_in_contract": false,
+   "kind": "*",
+   "rule": "row.procedencia"
+  }
+ ],
+ "matrix_binding": {
+  "by_kind": {
+   "apk_literal": 8,
+   "biblioteca": 9,
+   "codec": 13,
+   "combinacion": 60,
+   "configuracion": 10,
+   "decision": 7,
+   "etapa": 84,
+   "g5a": 7,
+   "http_contrato": 10,
+   "http_perfil": 12,
+   "jit_receta": 6,
+   "modulo": 18,
+   "norma": 13,
+   "perfil_def": 12,
+   "premium": 9,
+   "puerta": 7,
+   "rea_control": 5
+  },
+  "counts": {
+   "combinations": 60,
+   "norms": 13,
+   "profiles": 12,
+   "stages": 84
+  },
+  "key_format": "directiva|perfil|variante|etapa",
+  "path": "work/visual-policy/matrix/matrix.json",
+  "rows": 290,
+  "schema": "ape.rea-matrix/1",
+  "sha256": "ee350354442371660bba308f7db23e5c66cd28899165871334e4829426139187",
+  "structured_kinds": [
+   "perfil_def",
+   "etapa",
+   "http_perfil",
+   "g5a",
+   "codec",
+   "premium",
+   "jit_receta",
+   "rea_control",
+   "apk_literal"
+  ]
+ },
+ "operator_registry": {
+  "free_chains": "forbidden",
+  "grammar": "libavfilter",
+  "operators": {
+   "atadenoise": {
+    "params": {
+     "0a": {
+      "max": 1,
+      "min": 0,
+      "type": "number"
+     },
+     "0b": {
+      "max": 1,
+      "min": 0,
+      "type": "number"
+     },
+     "1a": {
+      "max": 1,
+      "min": 0,
+      "type": "number"
+     },
+     "1b": {
+      "max": 1,
+      "min": 0,
+      "type": "number"
+     },
+     "2a": {
+      "max": 1,
+      "min": 0,
+      "type": "number"
+     },
+     "2b": {
+      "max": 1,
+      "min": 0,
+      "type": "number"
+     },
+     "s": {
+      "max": 32,
+      "min": 0,
+      "type": "int"
+     }
+    },
+    "reason": "libavfilter adaptive temporal denoiser; no OTT actuator",
+    "required": [],
+    "single_op_state": "blocked"
+   },
+   "bwdif": {
+    "ab_gate": "A7-optical-gate",
+    "params": {
+     "deint": {
+      "type": "enum",
+      "values": [
+       "all",
+       "interlaced"
+      ]
+     },
+     "mode": {
+      "type": "enum",
+      "values": [
+       "send_frame",
+       "send_field"
+      ]
+     },
+     "parity": {
+      "type": "enum",
+      "values": [
+       "auto",
+       "tff",
+       "bff"
+      ]
+     }
+    },
+    "reason": "player deinterlace is a candidate, not the libavfilter bwdif semantics; A/B required before any claim",
+    "required": [],
+    "single_op_state": "approximation_pending_ab",
+    "target": "own_player.deinterlace"
+   },
+   "cas": {
+    "ab_gate": "A7-optical-gate",
+    "params": {
+     "strength": {
+      "max": 1,
+      "min": 0,
+      "type": "number"
+     }
+    },
+    "reason": "contrast-adaptive sharpening has no exact player control; A/B required",
+    "required": [
+     "strength"
+    ],
+    "single_op_state": "approximation_pending_ab",
+    "target": "own_player.adaptive_sharpen"
+   },
+   "deblock": {
+    "params": {
+     "alpha": {
+      "max": 15,
+      "min": 0,
+      "type": "int"
+     },
+     "beta": {
+      "max": 15,
+      "min": 0,
+      "type": "int"
+     },
+     "block": {
+      "max": 64,
+      "min": 1,
+      "type": "int"
+     },
+     "filter": {
+      "type": "enum",
+      "values": [
+       "weak",
+       "strong"
+      ]
+     }
+    },
+    "reason": "deblocking is decoder-side; OTT exposes no per-item option",
+    "required": [],
+    "single_op_state": "blocked"
+   },
+   "gradfun": {
+    "params": {
+     "radius": {
+      "max": 64,
+      "min": 1,
+      "type": "int"
+     },
+     "strength": {
+      "max": 2,
+      "min": 0,
+      "type": "number"
+     }
+    },
+    "reason": "debanding has no OTT equivalent; re-encode is out of band",
+    "required": [
+     "radius",
+     "strength"
+    ],
+    "single_op_state": "blocked"
+   },
+   "hqdn3d": {
+    "params": {
+     "chroma_spatial": {
+      "max": 20,
+      "min": 0,
+      "type": "number"
+     },
+     "chroma_tmp": {
+      "max": 20,
+      "min": 0,
+      "type": "number"
+     },
+     "luma_spatial": {
+      "max": 20,
+      "min": 0,
+      "type": "number"
+     },
+     "luma_tmp": {
+      "max": 20,
+      "min": 0,
+      "type": "number"
+     }
+    },
+    "positional": [
+     "luma_spatial",
+     "chroma_spatial",
+     "luma_tmp",
+     "chroma_tmp"
+    ],
+    "reason": "libavfilter temporal denoiser; no OTT actuator",
+    "required": [
+     "luma_spatial",
+     "chroma_spatial",
+     "luma_tmp",
+     "chroma_tmp"
+    ],
+    "single_op_state": "blocked"
+   },
+   "minterpolate": {
+    "ab_gate": "A7-optical-gate",
+    "params": {
+     "fps": {
+      "max": 240,
+      "min": 1,
+      "type": "int"
+     },
+     "mc_mode": {
+      "type": "enum",
+      "values": [
+       "aobmc",
+       "obmc"
+      ]
+     },
+     "me": {
+      "type": "enum",
+      "values": [
+       "epzs",
+       "esa",
+       "tss"
+      ]
+     },
+     "mi_mode": {
+      "type": "enum",
+      "values": [
+       "mci",
+       "blend",
+       "dup"
+      ]
+     },
+     "scd": {
+      "max": 20,
+      "min": 0,
+      "type": "int"
+     },
+     "vsbmc": {
+      "max": 1,
+      "min": 0,
+      "type": "int"
+     }
+    },
+    "reason": "player motion compensation is not FFmpeg minterpolate; A/B required and scene-cut behaviour must be checked",
+    "required": [
+     "fps",
+     "mi_mode",
+     "mc_mode",
+     "vsbmc",
+     "me",
+     "scd"
+    ],
+    "single_op_state": "approximation_pending_ab",
+    "target": "own_player.motion_compensation"
+   },
+   "nlmeans": {
+    "params": {
+     "p": {
+      "max": 31,
+      "min": 1,
+      "type": "int"
+     },
+     "r": {
+      "max": 63,
+      "min": 1,
+      "type": "int"
+     },
+     "s": {
+      "max": 10,
+      "min": 0,
+      "type": "number"
+     }
+    },
+    "reason": "libavfilter-only denoiser; OTT has no filter actuator and the own/VPP routes are not built",
+    "required": [
+     "s",
+     "p",
+     "r"
+    ],
+    "single_op_state": "blocked"
+   },
+   "unsharp": {
+    "ab_gate": "A7-optical-gate",
+    "params": {
+     "chroma_amount": {
+      "max": 5,
+      "min": -2,
+      "type": "number"
+     },
+     "chroma_msize_x": {
+      "max": 23,
+      "min": 3,
+      "type": "int"
+     },
+     "chroma_msize_y": {
+      "max": 23,
+      "min": 3,
+      "type": "int"
+     },
+     "luma_amount": {
+      "max": 5,
+      "min": -2,
+      "type": "number"
+     },
+     "luma_msize_x": {
+      "max": 23,
+      "min": 3,
+      "type": "int"
+     },
+     "luma_msize_y": {
+      "max": 23,
+      "min": 3,
+      "type": "int"
+     }
+    },
+    "positional": [
+     "luma_msize_x",
+     "luma_msize_y",
+     "luma_amount",
+     "chroma_msize_x",
+     "chroma_msize_y",
+     "chroma_amount"
+    ],
+    "reason": "player sharpening cannot reproduce the FFmpeg unsharp kernel; A/B required before any claim",
+    "required": [],
+    "single_op_state": "approximation_pending_ab",
+    "target": "own_player.sharpen"
+   },
+   "zscale": {
+    "params": {
+     "dither": {
+      "type": "enum",
+      "values": [
+       "error_diffusion",
+       "none"
+      ]
+     },
+     "matrix": {
+      "type": "enum",
+      "values": [
+       "2020ncl",
+       "bt2020nc",
+       "bt709"
+      ]
+     },
+     "primaries": {
+      "type": "enum",
+      "values": [
+       "bt2020",
+       "bt709"
+      ]
+     },
+     "range": {
+      "type": "enum",
+      "values": [
+       "full",
+       "limited"
+      ]
+     },
+     "transfer": {
+      "type": "enum",
+      "values": [
+       "st2084",
+       "smpte2084",
+       "bt709"
+      ]
+     }
+    },
+    "reason": "colour science requires the libavfilter graph; OTT keeps native delivery and hdr_conversion_mode is a forbidden system setting",
+    "required": [
+     "transfer",
+     "primaries",
+     "matrix",
+     "dither",
+     "range"
+    ],
+    "single_op_state": "blocked"
+   }
+  },
+  "schema": "ape.quality.operator-registry/1"
+ },
+ "policy_id": "ape-quality-directive",
+ "policy_version": "1.0.0",
+ "receivers": [
+  {
+   "executable_surfaces": [
+    "#EXTINF",
+    "#EXTHTTP",
+    "#EXTVLCOPT"
+   ],
+   "id": "ott_navigator_1_7_6_1",
+   "kind": "player",
+   "measured": "A5/t7 2026-12-09: #EXTVLCOPT allowlist 4 keys, video-filter ignored, #KODIPROP closed"
+  },
+  {
+   "id": "api_ape_master",
+   "kind": "read_only_api",
+   "measured": "master/* read-only routes; no writing surface"
+  },
+  {
+   "id": "own_player_omega",
+   "kind": "planned_player",
+   "status": "not_built"
+  },
+  {
+   "id": "vpp_native",
+   "kind": "planned_native",
+   "status": "phase2_flag0"
+  },
+  {
+   "id": "jit_ffmpeg",
+   "kind": "out_of_band",
+   "status": "historical_reference"
+  }
+ ],
+ "row_diagnostics": [
+  "hoja",
+  "celdas",
+  "valor_original",
+  "unidades",
+  "estado",
+  "condiciones_entrada",
+  "color_pts",
+  "ruta_candidata",
+  "prueba",
+  "evidencia",
+  "razon_bloqueo",
+  "procedencia"
+ ],
+ "schema": "ape.quality.directive-policy/1",
+ "state_semantics": {
+  "approximation_pending_ab": "semantic equivalence is not proven; the substitution is declared and an A/B optical gate (A7) is required before any claim.",
+  "blocked": "measured dead route (#EXTVLCOPT:video-filter ignored, #KODIPROP closed, no filter actuator); emission is forbidden.",
+  "exact": "1:1 declared target, no loss and no substitution; executable only when the target is executable and the code path exists.",
+  "unsupported": "no receiver target exists; the field stays metadata and is never executed or silently dropped."
+ },
+ "status": "draft_pending_ab",
+ "targets": [
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "api.master.profiles.id",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "api.master.profiles.name",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "api.master.profiles.class",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "api.master.profiles.track",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "api.master.profiles.fps",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "api.master.profiles.stages.stage",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "api.master.profiles.stages.role",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "#EXTINF.video-track",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "#EXTINF.bl-video-track",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "#EXTINF.tvg-id",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "#EXTINF.tvg-name",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "#EXTINF.tvg-logo",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "catalog_attribute",
+   "id": "#EXTINF.group-title",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTHTTP",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTHTTP.User-Agent",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTHTTP.Referer",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTHTTP.Origin",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "http_header",
+   "id": "#EXTHTTP.X-APE-LAB-REV",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "candidate"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTVLCOPT.http-user-agent",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTVLCOPT.http-referrer",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTVLCOPT.http-origin",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": true,
+   "field_class": "http_header",
+   "id": "#EXTVLCOPT.sub-file",
+   "receiver": "ott_navigator_1_7_6_1",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "own_player.deinterlace",
+   "receiver": "own_player_omega",
+   "status": "candidate"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "own_player.sharpen",
+   "receiver": "own_player_omega",
+   "status": "candidate"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "own_player.adaptive_sharpen",
+   "receiver": "own_player_omega",
+   "status": "candidate"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "own_player.motion_compensation",
+   "receiver": "own_player_omega",
+   "status": "candidate"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "vpp.native_phase2",
+   "receiver": "vpp_native",
+   "status": "not_built"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.profile_id",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.buffer_target_ms",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.guard_enabled",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.retry_attempts",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.retry_backoff_ms",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.zap_max_attempts",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.zap_window_s",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.osd_state",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  },
+  {
+   "executable": false,
+   "field_class": "actuator_parameter",
+   "id": "app.settings.player_hint",
+   "receiver": "api_ape_master",
+   "status": "implemented"
+  }
+ ]
+}

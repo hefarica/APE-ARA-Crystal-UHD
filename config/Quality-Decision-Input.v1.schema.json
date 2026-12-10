@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ape.quality.decision-input/1",
+  "title": "APE quality decision input v1",
+  "description": "Typed input for the deterministic VPS/API decision core built on the s5 policy/contract. The directive is server-built; request only pins profile/variant and facts carry server-observed security, capabilities, freshness and AURE delivery proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "policy", "contract", "directive", "facts"],
+  "properties": {
+    "schema": {"const": "ape.quality.decision-input/1"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "digest"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest"],
+      "properties": {
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {"type": ["string", "null"]},
+        "variant": {"type": ["string", "null"]}
+      }
+    },
+    "directive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "profile", "variant", "ua_api", "ua_content",
+                   "settings", "config_revision", "lab_rev",
+                   "issued_at_unix", "expires_at_unix", "digest"],
+      "properties": {
+        "schema": {"const": "ape.quality.directive/1"},
+        "profile": {"type": "string",
+                    "pattern": "^P[0-5](\\.5)?$"},
+        "variant": {"type": "string", "minLength": 1},
+        "http_variant": {"type": "string", "minLength": 1},
+        "ua_api": {"type": "string", "minLength": 1, "maxLength": 128},
+        "ua_content": {"type": "string", "minLength": 1, "maxLength": 128},
+        "settings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "integer", "number", "boolean"]
+          }
+        },
+        "config_revision": {"type": "string", "minLength": 1, "maxLength": 32},
+        "lab_rev": {"type": "string", "minLength": 1, "maxLength": 32},
+        "issued_at_unix": {"type": "integer", "minimum": 0},
+        "expires_at_unix": {"type": "integer", "minimum": 0},
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["now_unix", "auth", "transport", "capabilities", "effects"],
+      "properties": {
+        "now_unix": {"type": "integer", "minimum": 0},
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["credential_present", "kind", "scope", "device_id",
+                       "header_device_id"],
+          "properties": {
+            "credential_present": {"type": "boolean"},
+            "kind": {"type": "string", "minLength": 1},
+            "scope": {"type": "string", "minLength": 1},
+            "device_id": {"type": "string"},
+            "header_device_id": {"type": "string"}
+          }
+        },
+        "transport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "scheme", "query"],
+          "properties": {
+            "method": {"type": "string", "minLength": 1},
+            "scheme": {"type": "string", "minLength": 1},
+            "query": {"type": "boolean"}
+          }
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_width", "max_height", "max_fps", "hdr", "codecs"],
+          "properties": {
+            "max_width": {"type": "integer", "minimum": 1},
+            "max_height": {"type": "integer", "minimum": 1},
+            "max_fps": {"type": "integer", "minimum": 1},
+            "hdr": {"type": "boolean"},
+            "codecs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vpp_write", "policy_deltas_write",
+                       "system_settings_write"],
+          "properties": {
+            "vpp_write": {"type": "boolean"},
+            "policy_deltas_write": {"type": "boolean"},
+            "system_settings_write": {"type": "boolean"}
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_skew_s": {"type": "integer", "minimum": 0, "maximum": 60},
+            "max_ttl_s": {"type": "integer", "minimum": 1, "maximum": 900}
+          }
+        },
+        "aure_delivery": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["status", "schema", "headers", "claimed_verified"],
+          "properties": {
+            "status": {"type": "integer"},
+            "schema": {"type": ["string", "null"]},
+            "headers": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {"type": "string"}
+              }
+            },
+            "claimed_verified": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  }
+}
