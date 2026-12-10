@@ -58,6 +58,7 @@ public final class OmegaActivity extends Activity {
     private int width,height; private float fps; private boolean hdr=true,protectedMedia=true;
     private long started; private int generation; private long lastTextureUpdate;
     private int renderedOffset,droppedOffset;
+    private OmegaVariant variant;
     private static final String MASTER_REVISION="753e075957d65d832a1bf334e5e3edc35d0b0a288cdd20e3c55328cab5f01174";
     private static final Pattern TOKEN=Pattern.compile("[A-Za-z0-9_-]{32,128}");
     @Override public void onCreate(Bundle b){
@@ -74,7 +75,9 @@ public final class OmegaActivity extends Activity {
                 credential=OmegaConfigActivity.readToken(this);
                 profile=getPreferencesForConfig().getString("profile","P4");
             }else{
-                endpoint="http://127.0.0.1:18789"+ROUTE;credential=i.getStringExtra("lab_token");profile="P4";
+                endpoint="http://127.0.0.1:18789"+ROUTE;credential=i.getStringExtra("lab_token");
+                // The typed variant is bound to P3; the untyped loopback fixture stays on P4.
+                profile=i.getBooleanExtra("variant",false)?"P3":"P4";
             }
             media=Uri.parse("asset:///synthetic.mp4");
         }else{
@@ -88,7 +91,16 @@ public final class OmegaActivity extends Activity {
             }
         }
         if(!validEndpoint(endpoint,fixture&&!vpsProbe)||credential==null||!TOKEN.matcher(credential).matches()||!profile.matches("P[0-5](\\.5)?")){finish();return;}
+        // Optional typed variant: strict asset, same profile, exact recipe. Off by default.
+        if(i.getBooleanExtra("variant",false)){
+            try{
+                variant=OmegaVariant.load(this,"omega-variant-p3-l1.json");
+                if(!profile.equals(variant.profile())){Log.w(TAG,"VARIANT_PROFILE_MISMATCH profile="+profile);finish();return;}
+                Log.i(TAG,"VARIANT "+variant.id()+" sha256="+variant.sha256()+" engine="+variant.engine()+" controls="+variant.denoise()+","+variant.sharpen()+","+variant.vibrance()+","+variant.contrast());
+            }catch(Exception ex){Log.w(TAG,"VARIANT_REJECTED "+ex.getClass().getSimpleName());finish();return;}
+        }
         session=UUID.randomUUID().toString();started=SystemClock.elapsedRealtime();openNative(0);
+        Log.i(TAG,"SESSION "+session+" profile="+profile+" generation="+generation+" variant="+(variant==null?"none":variant.id())+" fixture="+fixture);
         h.postDelayed(ticker,700);
         if(fixture)h.postDelayed(()->{Log.i(TAG,"COMPLETE fixture=true");finish();},22000);
     }
@@ -207,10 +219,11 @@ public final class OmegaActivity extends Activity {
             try{
                 JSONObject obs=observation();
                 if(fixture)Log.i(TAG,"OBS "+obs.toString());
+                if(variant!=null)Log.i(TAG,"VARIANT_OBS "+obs.toString());
                 if(transitioning){
                     // Do not send a premature negative receipt while the new graph has not presented its first frame.
                     if(active&&first&&hw&&!hdr&&!protectedMedia&&visible&&draws()>0&&player.isPlaying()){
-                        transitioning=false;Log.i(TAG,"GRAPH_READY draws="+draws());
+                        transitioning=false;Log.i(TAG,"GRAPH_READY draws="+draws()+" generation="+generation);
                     }else if(active&&SystemClock.elapsedRealtime()<deadline){
                         h.postDelayed(this,180);return;
                     }else if(active){recover("graph_start_timeout");obs=observation();}
@@ -264,11 +277,15 @@ public final class OmegaActivity extends Activity {
         }else if(!failed&&first&&hw&&!hdr&&!protectedMedia&&visible&&width>0&&height>0&&width<=1920&&height<=1080){
             JSONObject f=c.getJSONObject("controls");
             if(!"rea_spatial_gles".equals(f.getString("engine"))||!"native_texture_then_display".equals(f.getString("scale_mode"))||f.getInt("quality")!=0||!MASTER_REVISION.equals(f.getString("master_revision")))throw new IllegalArgumentException("engine or master");
+            if(variant!=null&&!variant.matches(f))throw new IllegalArgumentException("variant mismatch");
             float dn=(float)bounded(f,"denoise"),sh=(float)bounded(f,"sharpen"),vi=(float)bounded(f,"vibrance"),co=(float)bounded(f,"contrast");
             if(!active){
-                ReaState candidate=new ReaState();candidate.quality=0;candidate.qualityCeiling=0;candidate.scaleLevel=0;
-                candidate.maxProcessingHeight=1080;candidate.memoryBudgetBytes=64L*1024*1024;
-                candidate.denoise=dn;candidate.sharpen=sh;candidate.vibrance=vi;candidate.contrast=co;
+                ReaState candidate=new ReaState();
+                if(variant!=null){variant.apply(candidate);}else{
+                    candidate.quality=0;candidate.qualityCeiling=0;candidate.scaleLevel=0;
+                    candidate.maxProcessingHeight=1080;candidate.memoryBudgetBytes=64L*1024*1024;
+                    candidate.denoise=dn;candidate.sharpen=sh;candidate.vibrance=vi;candidate.contrast=co;
+                }
                 long pos=player.isCurrentMediaItemLive()?0:Math.max(0,player.getCurrentPosition());
                 deadline=sent+ttl;
                 try{openGraph(pos,candidate);}
@@ -276,7 +293,7 @@ public final class OmegaActivity extends Activity {
             }else{rea.denoise=dn;rea.sharpen=sh;rea.vibrance=vi;rea.contrast=co;deadline=sent+ttl;}
         }
         pendingCommand=id;pendingAction=action;drawBase=transitioning?0:draws();dropBase=dropped();
-        Log.i(TAG,"CMD seq="+n+" action="+action+" active="+active+" previous_ack_accepted="+c.optBoolean("previous_ack_accepted"));
+        Log.i(TAG,"CMD seq="+n+" action="+action+" active="+active+" variant="+(variant==null?"none":variant.id())+" id="+id+" epoch="+e+" ttl_ms="+ttl+" previous_ack_accepted="+c.optBoolean("previous_ack_accepted"));
     }
     @Override protected void onDestroy(){closed=true;h.removeCallbacksAndMessages(null);worker.shutdownNow();releasePlayer();super.onDestroy();}
 }
