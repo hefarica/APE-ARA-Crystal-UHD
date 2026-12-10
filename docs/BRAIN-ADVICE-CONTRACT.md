@@ -147,8 +147,21 @@ Cuerpo N/D:
 3. Aplicar **solo** las claves de `settings` y **solo** como configuración de la app
    (perfil, búfer, guardián, reintentos, zapeo, OSD, pista de player). Ninguna clave app-level
    puede traducirse a `settings put global|system|secure`.
-4. Si `settings` trae una clave desconocida para la app: ignorar esa clave y declararlo; nunca
-   mapearla a un ajuste del sistema.
+4. El `digest` device-bound cubre el objeto `settings` **completo** y la app lo recalcula con
+   su catálogo cerrado (`devices/unified-700/source/app/src/main/java/com/ape/crystalagent/quality/AdviceValidator.kt`).
+   Una clave que la app no conoce **nunca** se mapea a un ajuste del sistema, y hay dos casos:
+   - si el recibo valida el digest con las claves conocidas (el emisor no incluyó la clave en
+     el digest), la clave desconocida **se ignora y se declara** (`ignoredKeys`); el resto se
+     aplica;
+   - si la clave desconocida entró en el digest (caso real de un servidor con un catálogo más
+     nuevo, que es lo que hace `device_advice_digest`), el digest **no se puede reproducir** y
+     el recibo **se rechaza entero** (fail-closed): se conserva la última configuración app
+     válida y se declara `REFUSED_digest`. **No hay aplicación parcial.**
+   El caso de la clave ignorada lo fija el test del consumidor (`AdviceValidatorTest`); el
+   caso fail-closed queda especificado aquí y su premisa (el digest del emisor se calcula
+   sobre el objeto `settings` completo, no sobre un subconjunto) la fija
+   `tests/test-brain-advice.py`. El test Kotlin del segundo caso se añadirá al reconstruir
+   el 701, que genera un recibo de fuentes nuevo.
 5. `dedupe.key` igual al último aplicado y estado local sin cambios ⇒ no reaplicar (sí renovar
    la frescura con la nueva respuesta).
 6. `404` (texto o N/D) ⇒ conservar la última configuración app válida, **no** resetear a

@@ -14,7 +14,11 @@ sirviendo de verdad:
 Frontera (doctrina APE): este fichero no escribe, no reinicia y no edita módulos. No
 hay apertura en modo escritura, ni creación de directorios, ni borrado, ni cambios de
 permisos, ni ejecución de procesos externos, ni ADB. Solo `stat`, `readlink`, lectura
-de bytes y SQLite en `mode=ro`. Los tests lo verifican leyendo este fuente.
+de bytes y SQLite en solo lectura: primero `mode=ro`; si el sandbox lo impide (medido
+con `ProtectSystem=strict`, donde SQLite abre perezoso y el `O_RDWR` recibe `EROFS`),
+se usa `ro+immutable` con guardas `writer_active` (sin journal/WAL de escritor) y
+`changed_during_read` (tamaño + `mtime_ns` estables), como implementa `policy_reader`.
+Los tests lo verifican leyendo este fuente.
 
 Determinismo: **ningún valor de `facts` sale del reloj**. Todo viene de bytes, de
 metadatos del fichero o de la base de datos. La frescura (edad de una muestra de

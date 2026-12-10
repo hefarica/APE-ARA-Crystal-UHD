@@ -244,6 +244,23 @@ class AppLevelOnly(unittest.TestCase):
         # A refused publication leaves no file behind (fail closed).
         self.assertFalse((self.dir / (DEVICE + ".json")).exists())
 
+    def test_device_digest_commits_to_the_whole_settings_object(self):
+        # El digest se calcula sobre el objeto `settings` completo, no sobre un
+        # subconjunto: dos objetos que difieren en una clave dan digests distintos.
+        # Por eso un consumidor que solo conoce su catálogo no puede reproducir el
+        # digest del emisor si este añadió una clave nueva: el recibo se rechaza
+        # entero (fail-closed, contrato §4.4).
+        full = advice()
+        full["settings"] = {"guard_enabled": True, "zap_max_attempts": 2}
+        subset = advice()
+        subset["settings"] = {"guard_enabled": True}
+        full_digest = ba.device_advice_digest(DEVICE, full)
+        subset_digest = ba.device_advice_digest(DEVICE, subset)
+        self.assertNotEqual(full_digest, subset_digest)
+        # El digest completo es el que publica el emisor; el subconjunto es lo que
+        # recalcularía un consumidor que ignorase la clave nueva.
+        self.assertEqual(ba.device_advice_digest(DEVICE, full), full_digest)
+
     def test_tampered_file_is_refused(self):
         ba.publish(self.dir, DEVICE, advice(), now=T0)
         path = self.dir / (DEVICE + ".json")
