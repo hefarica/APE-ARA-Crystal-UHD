@@ -117,6 +117,10 @@ def facts_from(state, master, platform=None):
             "buffer_ms": publication.get("buffer_ms")
             if type(publication.get("buffer_ms")) is int else None,
             "measurement_fresh": publication.get("measurement_fresh") is True,
+            # t41/B4: the server ages the measurement with its own clock; a state
+            # that stops being republished becomes stale and the brain observes.
+            "updated_at_unix": state.get("updated_at_unix")
+            if type(state.get("updated_at_unix")) is int else None,
             "age_ms": publication.get("publication_age_ms")
             if type(publication.get("publication_age_ms")) is int else None,
         },
@@ -127,8 +131,10 @@ def facts_from(state, master, platform=None):
             # file has no such key and the fact stays None (nothing is invented).
             "error": media_error(publication.get("error")),
         },
+        # t41/B3: sin medicion no hay hecho, no un hecho falso. `probe` queda vacio
+        # (explicitamente sin medir) y `player` solo existe si el device lo reporta;
+        # el cerebro marca N/D las decisiones que dependen de ellos.
         "probe": {},
-        "player": {"path": "ott"},
         "profile": {"id": profile_id},
         "buffer_floor_ms": buffer_floor_ms(master, profile_id),
     }
@@ -151,7 +157,13 @@ def write_state(path, doc):
 
 
 def publish_advice(args, facts, advice, now: int) -> dict:
-    """Publish the device-scoped advice. Never raises: the loop must keep observing."""
+    """Publish the device-scoped advice. Never raises: the loop must keep observing.
+
+    t41/B9: scope is the LAST device that reported (`state.last_device`). With
+    several devices the others keep their previous file until its TTL expires:
+    the state declares `advice_scope: LAST_DEVICE_ONLY` so the limit is explicit
+    instead of implied by the contract.
+    """
     directory = getattr(args, "advice_dir", DEFAULT_ADVICE_DIR)
     ttl = getattr(args, "advice_ttl", DEFAULT_ADVICE_TTL_S)
     device = facts.get("device_id") if isinstance(facts, dict) else None
@@ -175,8 +187,12 @@ def tick(args, ticks: int) -> dict:
     master = read_json(args.master, {})
     lab = read_json(args.lab, {})
     platform = pf.from_args(args)
+    now = int(time.time())
     facts = facts_from(state, master, platform=platform)
-    advice = qb.advise(facts)
+    advice = qb.advise(facts, now=now)
+    # t41/B3: matriz de alcanzabilidad publicada en el estado (no en el advice:
+    # el contrato del consumidor no cambia).
+    reach = qb.reachability(facts, now=now)
     budget = qb.Budget(args.budget)
     prompt = qb.build_llm_prompt(facts, advice, lab)
     governed = qb.govern(advice, budget, tokens=qb.estimate_tokens(prompt))
@@ -196,7 +212,6 @@ def tick(args, ticks: int) -> dict:
         else:
             llm_info = {"enabled": True, "used": False,
                         "error": result.get("error")}
-    now = int(time.time())
     # The only output surface: one app-level, device-scoped advice file per tick.
     # policy_deltas and every system/PQ setting stay untouched (phase 1).
     publication = publish_advice(args, facts, governed, now)
@@ -214,6 +229,8 @@ def tick(args, ticks: int) -> dict:
         "at_unix": now,
         "facts": facts,
         "advice": governed,
+        "reachability": reach,
+        "advice_scope": "LAST_DEVICE_ONLY",
         "budget": budget.view(),
         "llm": llm_info,
         "publication": publication,
