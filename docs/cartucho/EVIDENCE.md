@@ -31,7 +31,7 @@ Cada fila del catálogo (§3) tiene seis columnas:
 
 ### 1.1 · Niveles y no transitividad
 
-Igual que `SSOT.md` **§0.2** (rama `docs/d1-ssot` = `0e3a79a`, líneas **28-34**):
+Igual que `SSOT.md` **§0.2** (rama `docs/d1-ssot` = `7899269`, líneas **21-38**):
 
 1. **Jerarquía:** `E3 > E2 > E1 > E0` para el mismo hecho y ámbito.
 2. **No transitividad:** `E0` (escrito) + `E1` (test) **no** ascienden a `E2`; un `HTTP 200`
@@ -107,7 +107,7 @@ El inventario completo (101 fuentes, niveles N0–N4, hash y «qué NO prueba»)
 | ID | Afirmación | Fuente | Nivel | Fecha / frescura | Qué NO prueba |
 |---|---|---|---|---|---|
 | `EV-14` | **La LIGHT servida no es verificable contra su origen.** Origen `ape_jit_latest_CABLEADA`: 9.509.841 B / 53.051 líneas / 26.525 `#EXTINF` / **0 `#EXTSHIMOTT`** / gov 0. LIGHT servida: 21.128.656 B / 79.609 líneas / 26.525 `#EXTINF` / **26.525 `#EXTSHIMOTT`** / gov 1 | `VPS-16` (`vps/projection/legacy/t32-dictum.json`, rama `t35/unified-projection@4ecfb3a`) + medición t33 (`work/verify-t4` y resumen en `work/a0/register.json`) | `E2` | 2026-12-09T23:5xZ (LIGHT se regenera cada ~5 min) | la línea exacta que difiere: `lineas_distintas = 26.525` es **dato del constructor** (t32), no re-ejecutado por t33 |
-| `EV-15` | **El 4/4 solo se sostiene sirviendo el PLACEHOLDER.** Sobre la LIGHT: 3/3 (`gov/eng/lab`) + `tpl N/D` declarado; sobre PLACEHOLDER: 4/4 + índice | `VPS-16` (`consequence`); `docs/cartucho/README.md:74` (rama `docs/d3-readme@44e2fd6`) | `E1`+`E2` | 2026-12-09 | que el PLACEHOLDER exista hoy: `N/D`, **no** está en el directorio de listas (deuda `G-10`) |
+| `EV-15` | **El 4/4 solo se sostiene sirviendo el PLACEHOLDER.** Sobre la LIGHT: 3/3 (`gov/eng/lab`) + `tpl N/D` declarado; sobre PLACEHOLDER: 4/4 + índice | `VPS-16` (`consequence`); `docs/cartucho/README.md:74` (rama `docs/d3-readme@500301b`) | `E1`+`E2` | 2026-12-09 | que el PLACEHOLDER exista hoy: `N/D`, **no** está en el directorio de listas (deuda `G-10`) |
 | `EV-16` | **`tpl` es `N/D` en LIGHT** (no es un fallo del gate): el gate [11] pide gov/eng/lab siempre y `tpl` solo para PLACEHOLDER | gate por tipo: `t35@4ecfb3a:vps/projection/activate-r2.sh:244-250`; `docs/cartucho/README.md:74` | `E1` | 2026-12-09 | que una LIGHT pueda llegar a 4/4 sin cambiar el contrato |
 | `EV-17` | **Gate [11] PASS y cabeceras 3/3** en la activación r2 **vigente**: `gate_before/after PASS`, `headers 3/3`, `latency_ms 100`, `F5 PASS` | recibo **vigente** `work/a0/vps-activation-2026-12-10T0246Z.json` (sha256 `81325bccffe1a107…`, `at=20261210T024617Z`) = `/var/lib/ape/projection-activation.json`; registro A0 `R7` | `E3` | 2026-12-10T02:46Z | la puerta **óptica** (`F6`) y la calidad de imagen |
 | `EV-18` | **`F6` (puerta óptica) sigue `N/D`**: el recibo vigente no trae captura; `activate-r2.sh` exige recibo externo zap+fotograma | recibo vigente `work/a0/vps-activation-2026-12-10T0246Z.json` (`optical.status = N/D`, `reason` sin captura; `rolled_back = null`); `t35@4ecfb3a:vps/projection/activate-r2.sh:311-327` | `E3` | 2026-12-10T02:46Z | presentación real; sin fotograma **no hay cierre óptico** (deuda `G-06`) |
@@ -122,7 +122,7 @@ El inventario completo (101 fuentes, niveles N0–N4, hash y «qué NO prueba»)
 | `EV-22` | **Matriz s2**: `matrix.json` `ee350354…` (`schema ape.rea-matrix/1`), `counts {profiles:12, stages:84, combinations:60, norms:13, codec:13}`; `matrix.csv` `edeefcd0…`; `lab-vs-excel.json` `48302c89…` | `work/visual-policy/matrix/` (t10) | `E1` | 2026-12-09T22:35Z | que cada celda esté **medida**: 60/60 `NOT_VERIFIED` (`docs/cartucho/README.md:120`, rama d3) |
 | `EV-23` | **Libro SSOT** `sha256 4892103a…` como procedencia del JSON maestro | `AGENTS.md` §2 (`DOC-01`); `server/LAB-Maestro-v9.4.2.json:2162-2173` | `E0` | estable (libro) | que el JSON derivado coincida hoy: eso lo prueba `EV-24` |
 | `EV-24` | **Derivados reproducibles** (con matiz de fin de línea): `make-quality-master.py --check` OK (`self_sha256` 700 `eb5a667c…`; candidata t41 `f6b06808…`) y `make-brain-vectors.py --check` OK (12 casos / 10 negativos / 11 slots). **Ojo CRLF/LF**: el hash del LAB `85100583d1ef485e…` es el del **árbol de trabajo CRLF** (114.209 B) usado para el asset 700; el **blob de Git** (`git show 3458e93:…`) es LF (`5adabf58…`, 112.033 B) y el 701 ya hashea bytes LF. El asset 700 del APK sigue siendo `41040d33…` (`EV-01`), que no cambia por este matiz | `devices/unified-700/make-*.py`; ejecutado en t41/t46 (`work/verify-t46/wt-t46`); `git show` del blob del LAB | `E1` | 2026-12-10 | que el APK instalado lleve **ese** asset: eso es `EV-01`/`EV-02` |
-| `EV-25` | **Límite `4K raster ≠ HDMI`**: «4K» es techo de pista/selección (`≤ min(track, 2160)`), no medida de raster activo; el canvas de los `.5` no es el raster de salida | `docs/cartucho/README.md:113,138,161` (rama `docs/d3-readme@44e2fd6`, donde está la distinción pista/canvas/HDMI); `SSOT.md` §4.3 (rama d1, celdas de raster 12×5) | `E0` | 2026-12-09 | **nada de imagen**: es una declaración de límite, no una medición |
+| `EV-25` | **Límite `4K raster ≠ HDMI`**: «4K» es techo de pista/selección (`≤ min(track, 2160)`), no medida de raster activo; el canvas de los `.5` no es el raster de salida | `docs/cartucho/README.md:113,138,161` (rama `docs/d3-readme@500301b`, donde está la distinción pista/canvas/HDMI); `SSOT.md` §4.3 (rama d1, celdas de raster 12×5) | `E0` | 2026-12-09 | **nada de imagen**: es una declaración de límite, no una medición |
 | `EV-26` | **CI 2/2 del commit `3458e93`**: «APE API - verification and deployment artifact» (#48414188945) y «APE universal reconciliation and connectivity» (#48414188980) en `success`; el job `reconcile` del segundo quedó `skipped` | `gh run list --commit 3458e93…`; `work/a0/register.json` bloque `a0_3` | `E2` | 2026-12-09T21:53Z | comportamiento en runtime; el `skipped` **no** es un fallo pero tampoco una ejecución |
 
 ### 3.5 · Gobernanza (el propio registro)
@@ -173,7 +173,7 @@ nginx no las emite. Exit del gate: `0` PASS · `1` FAIL · `2` N/D.
 
 | ID | Laguna | Estado | Sonda de cierre (exacta) |
 |---|---|---|---|
-| `G-01` | glosario: **resuelto** — `docs/cartucho/GLOSSARY.md` existe en la rama `docs/d4-glossary` = `8b1eccd` (338 líneas, sha256 `fd625706c0e69ede…`); falta solo la fusión | commiteado, no fusionado | fusionar d4 y comprobar que `./GLOSSARY.md` resuelve desde los cinco documentos |
+| `G-01` | glosario: **resuelto** — `docs/cartucho/GLOSSARY.md` existe en la rama `docs/d4-glossary` = `9841b65` (386 líneas, sha256 `94b59aa86b7dc1ca…`); falta solo la fusión | commiteado, no fusionado | fusionar d4 y comprobar que `./GLOSSARY.md` resuelve desde los cinco documentos |
 | `G-02` | `vps/projection/*` no está en `main` | rama `t35/unified-projection@4ecfb3a` | fusión autorizada + `verify-all` + activación con F6 |
 | `G-03` | contrato s5 / política / motor s8 fuera de `main` | rama `policy/s3-emission-guard@1807ada` | fusión autorizada + `tests/test-quality-*` y `verify-all` |
 | `G-04` | **APK 701 construida, no instalada** (T5-B1 abierto en 700) | `EV-04`, `EV-05` | autorización del operador → `adb install` in-place 700→701 → `verify-700.py` → recibo de device con logs de `AgentService` y un `200` de la directiva originado por el dispositivo |
@@ -194,17 +194,17 @@ Sin laguna abierta no hay trabajo: cada `G-xx` tiene sonda y dueño natural en e
 
 | Documento | Rama | Commit | Estado |
 |---|---|---|---|
-| `SSOT.md` | `docs/d1-ssot` | `0e3a79a` | escrito, sin fusionar |
-| `SOP.md` | `docs/d2-sop` | `a704402` | escrito, sin fusionar |
-| `README.md` | `docs/d3-readme` | `44e2fd6` | escrito, sin fusionar |
-| `GLOSSARY.md` | `docs/d4-glossary` | `8b1eccd` | escrito y commiteado (338 líneas, `fd625706…`), sin fusionar |
-| `EVIDENCE.md` (este) | `docs/d5-evidence` | ver `git log` de la rama | escrito, sin fusionar |
+| `SSOT.md` | `docs/d1-ssot` | `7899269` | escrito, sin fusionar |
+| `SOP.md` | `docs/d2-sop` | `7390cae` | escrito, sin fusionar |
+| `README.md` | `docs/d3-readme` | `500301b` | escrito, sin fusionar |
+| `GLOSSARY.md` | `docs/d4-glossary` | `9841b65` | escrito y commiteado (386 líneas, `94b59aa8…`), sin fusionar |
+| `EVIDENCE.md` (este) | `docs/d5-evidence` | `25a826e` | escrito, sin fusionar |
 
-**Los cinco están escritos y commiteados** en sus ramas (d1 `0e3a79a`, d2 `a704402`, d3
-`44e2fd6`, d4 `8b1eccd`, d5 = commit de esta rama); lo único que falta es la **fusión**.
-Mientras no se fusionen, los enlaces relativos `./SSOT.md`, `./SOP.md`, `./GLOSSARY.md`
-**no resuelven** en esta rama: es un límite declarado, no un enlace roto por descuido. Al
-fusionar d1–d5 en `docs/cartucho/` los cinco resuelven.
+**Los cinco están escritos y commiteados** en sus ramas (d1 `7899269`, d2 `7390cae`, d3
+`500301b`, d4 `9841b65`, d5 `25a826e`), consolidados en `docs/cartucho-v1` (`c38f849`);
+lo único que falta es la **fusión** a `main`. En la rama consolidada los enlaces relativos
+`./SSOT.md`, `./SOP.md`, `./GLOSSARY.md` y `./EVIDENCE.md` resuelven; en las ramas de origen
+no, y eso es un límite declarado, no un enlace roto por descuido.
 
 ---
 

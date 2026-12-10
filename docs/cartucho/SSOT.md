@@ -6,7 +6,7 @@
 
 **Alcance.** Fija el contrato normativo de la **maestra/cartucho**: objetos, resolución por canal, perfiles/variantes/celdas/normas, cascada de códecs, entrega nativa y estados fail-closed, API read-only y autoridad de la evidencia. **No** es un runbook (d2), ni un README de entrada (d3), ni un índice de recibos (EVIDENCE, d5), ni el glosario canónico (d4): el apéndice C es solo una semilla.
 
-**Ala documental (estado a 2026-12-10).** d1 `@0e3a79a` (este documento, más la corrección r2 de esta rama) · d2 `@a704402` (`docs/cartucho/SOP.md`) · d3 `@44e2fd6` (`docs/cartucho/README.md`) · d4 `@8b1eccd` (`docs/cartucho/GLOSSARY.md`) · d5 `@c3a152c` (`docs/cartucho/EVIDENCE.md`). Los cinco están **escritos y commiteados en sus ramas**; **ninguno está fusionado en `main`**. Ese merge es el único estado pendiente del ala, no la redacción.
+**Ala documental (estado a 2026-12-10).** Correcciones: d1 `@7899269` (SSOT 1.0.1, este documento) · d2 `@7390cae` (`docs/cartucho/SOP.md`) · d3 `@500301b` (`docs/cartucho/README.md`) · d4 `@9841b65` (`docs/cartucho/GLOSSARY.md`, 386 líneas) · d5 `@25a826e` (`docs/cartucho/EVIDENCE.md`). Consolidado publicado: `docs/cartucho-v1` = `@c38f849`. Los cinco están **escritos y commiteados en sus ramas**; **ninguno está fusionado en `main`**. Ese merge es el único estado pendiente del ala, no la redacción.
 
 **Fuentes primarias.** `AGENTS.md` [DOC-01], `SOP.md` [DOC-03], `docs/CHANNEL-MASTER.md` [DOC-07], `docs/RESOLVE-APE.md` [DOC-09], `docs/QUALITY-DIRECTIVE.md` v1.3 [DOC-05], `docs/BRAIN-ADVICE-CONTRACT.md` [DOC-08], `docs/QUALITY-BRAIN.md` [DOC-06], `server/channel_master.py` [API-01], `server/channel_bridge.py` [API-02], `server/server.py` [API-08], `server/brain_advice.py` [API-07], `server/quality_brain.py` [API-03], `server/LAB-Maestro-v9.4.2.json` [API-09], `devices/unified-700/quality-master.json` [APK-02]. Inventario y lagunas: `work/docs-wing/d0/INVENTORY.md` y `sources.json` (t35/d0).
 
@@ -44,7 +44,7 @@ Reglas de autoridad:
 Consecuencias normativas:
 
 - El canal se consume **como objeto** por la maestra (`server/channel_master.py`) y el servicio (`server/channel_bridge.py`) (`AGENTS.md:9`; `docs/CHANNEL-MASTER.md:5-13` [DOC-07]).
-- La URL interna por canal es **mono-canal**: `/ape/ch/<token>` con token HMAC-SHA256 y TTL 300 s, servida por el bridge; un token corresponde a un solo canal (`AGENTS.md:10`; `docs/CHANNEL-MASTER.md:55-62`; `server/channel_master.py:543-583` [API-01]).
+- La URL interna por canal es **mono-canal**: `/ape/ch/<token>.m3u8` con token HMAC-SHA256 y TTL 300 s, servida por el bridge; un token corresponde a un solo canal (`AGENTS.md:10`; `docs/CHANNEL-MASTER.md:55-62`; `server/channel_master.py:543-583` [API-01]).
 - La lista interna `APE_LISTA_*_XTREAM.m3u8` es un **subproducto** del catálogo/JIT para el sistema; no es una entrega, no se le pide al operador y no se versiona con credenciales (`AGENTS.md:11`).
 - El fragmento entregado tiene **un solo** `#EXTINF`; el catálogo interno es el único otro artefacto con `#EXTINF` y `tests/test-no-lists.py` falla si aparece otro emisor (`tests/test-no-lists.py:13-28,44-61` [N2]; `docs/CHANNEL-MASTER.md:72-76`).
 - La API `/ape/ott/master/*` devuelve objetos/JSON; **no** renderiza listas (`tests/test-no-lists.py:51-55`; `server/server.py:279-346` [API-08]).
@@ -340,7 +340,7 @@ Cualquier cambio de perfiles, etapas, normas, cascada de códecs o niveles premi
 | Asset APK 700 y `make-quality-master.py` | apk-engineer | derivado reproducible; sin cambiar la SSOT | `--check` + `verify-700.py`; instalación solo con autorización |
 | Contrato tipado/política/decision (s5/s8) | policy-engineer | política versionada, esquema, validador | `--check` + tests; **hoy en rama, no en `main`** (G-03) |
 | `docs/cartucho/SSOT.md` (este documento) | policy-engineer (d1) | correcciones con fuente/hash/nivel | revisión capitán; sin push directo a `main` |
-| README (d3), SOP (d2), GLOSARIO (d4) y EVIDENCE (d5) | d3/d2/d4/d5 | solo tras este SSOT y con referencias estables; escritos y commiteados (d3 `44e2fd6`, d2 `a704402`, d4 `8b1eccd`, d5 `c3a152c`) | revisión capitán/operador; pendiente solo el merge a `main` |
+| README (d3), SOP (d2), GLOSARIO (d4) y EVIDENCE (d5) | d3/d2/d4/d5 | solo tras este SSOT y con referencias estables; correcciones commiteadas (d3 `500301b`, d2 `7390cae`, d4 `9841b65`, d5 `25a826e`) | revisión capitán/operador; pendiente solo el merge a `main` |
 
 **Reglas de cambio:**
 
@@ -366,9 +366,9 @@ Se conservan porque afectan a lo que el cartucho puede afirmar. Fuente: d0 `INVE
 | D-07 / T-01 | low | El croma del Excel está coaccionado a fracción de día; el LAB conserva la intención textual. El contrato s5 lo marca `unsupported`, no se adivina. | d0 `INVENTORY.md:350`; MAT-03/MAT-10; `work/visual-policy/matrix/REPORT.md` T-01 | E0/E1 | Se cita como deuda; **NO** se normaliza a `04:04:04`. |
 | G-03 | high | El contrato tipado s5, la política 1.0.0, el motor s8 y sus docs viven en `policy/s3-emission-guard` (`1807ada`), no en `main`; `main` no puede citarlos por ruta estable. | d0 `INVENTORY.md:359`; MAT-09..15; API-10/11 | E1/E2 | Se citan como rama; no se presentan como main. |
 | G-04 | high | APK 701 construida en `fix/t5-b1-agent-service-701` (`@bd001ee`), no instalada/publicada; el device sigue en 700 con T5-B1 abierto. | d0 `INVENTORY.md:360`; APK-12/13 | E2/E1 | Se declara construida, no instalada; efecto N/D. |
-| G-06 | high | **Estado vigente:** baseline `@ab8a744` (r2/activation) **desplegada** el 2026-12-10T02:46:25Z bajo `docs/EXCEPCION-A0-2026-12-09.md` (r2/activation `@ab8a744`); recibo `at=20261210T024617Z` con `gate_before/after=PASS`, `headers=3/3`, `latency_ms=100`, `F5 PASS 3/3`, `F6/optical=N/D`, `rolled_back=null`, `status=N/D` por F6; aceptada, no se revierte. Candidata `@4ecfb3a` (t35) **no desplegada**. El `ROLLED_BACK` es el intento **histórico** R2/t26 (`work/a0/vps-projection-activation.json`, sha256 `137bae8f…`, F3), no el estado actual. | `work/a0/vps-activation-2026-12-10T0246Z.json` (sha256 `81325bcc…`); `work/a0/REGISTER.md:133-140` (R7); `EV-17`…`EV-19` (d5 `@c3a152c`); recibo histórico `work/a0/vps-projection-activation.json` | E3 (recibo); F6 N/D | Baseline desplegada, sin rollback; F6 N/D. Se distinguen los dos hechos y no se invierte la decisión A0. |
+| G-06 | high | **Estado vigente:** baseline `@ab8a744` (r2/activation) **desplegada** el 2026-12-10T02:46:25Z bajo `docs/EXCEPCION-A0-2026-12-09.md` (r2/activation `@ab8a744`); recibo `at=20261210T024617Z` con `gate_before/after=PASS`, `headers=3/3`, `latency_ms=100`, `F5 PASS 3/3`, `F6/optical=N/D`, `rolled_back=null`, `status=N/D` por F6; aceptada, no se revierte. Candidata `@4ecfb3a` (t35) **no desplegada**. El `ROLLED_BACK` es el intento **histórico** R2/t26 (`work/a0/vps-projection-activation.json`, sha256 `137bae8f…`, F3), no el estado actual. | `work/a0/vps-activation-2026-12-10T0246Z.json` (sha256 `81325bcc…`); `work/a0/REGISTER.md:133-140` (R7); `EV-17`…`EV-19` (d5 `@25a826e`); recibo histórico `work/a0/vps-projection-activation.json` | E3 (recibo); F6 N/D | Baseline desplegada, sin rollback; F6 N/D. Se distinguen los dos hechos y no se invierte la decisión A0. |
 
-**Lagunas documentales cerradas por el ala (escritas, no fusionadas).** G-01 queda cubierta por d1–d5 (`SSOT.md`, `SOP.md`, `README.md`, `GLOSSARY.md`, `EVIDENCE.md` escritos y commiteados); G-05 por d4 (`GLOSSARY.md`, `8b1eccd`, 338 líneas); G-08 por d5 (`EVIDENCE.md`, `c3a152c`). El único pendiente es el merge a `main`, no la redacción ni el commit.
+**Lagunas documentales cerradas por el ala (escritas, no fusionadas).** G-01 queda cubierta por d1–d5 (`SSOT.md`, `SOP.md`, `README.md`, `GLOSSARY.md`, `EVIDENCE.md` escritos y commiteados); G-05 por d4 (`GLOSSARY.md`, `9841b65`, 386 líneas; incluye `G5a/Transporte`, `FUSED`, `SIMULATED`, `REA`); G-08 por d5 (`EVIDENCE.md`, `25a826e`). El único pendiente es el merge a `main`, no la redacción ni el commit.
 
 **Regla:** estas filas no son «verdades del cartucho»; son el estado de las fuentes. Cualquier lector que necesite una decisión operativa **DEBE** escalar al operador/capitán y no convertir una discrepancia en una promesa.
 
@@ -394,17 +394,17 @@ IDs y hashes completos: `work/docs-wing/d0/sources.json` (t35/d0). Commit base d
 | API-03 | `server/quality_brain.py` | `02dcd78b694810dc…` | N2 | decisiones y allowlist |
 | API-07 | `server/brain_advice.py` | `f4b0678eb38bcc22…` | N2 | publicación, receipt, N/D, fase 2 |
 | API-08 | `server/server.py` | `53fa8b87cb253651…` | N2 | rutas, auth, proxy, advice |
-| API-09 | `server/LAB-Maestro-v9.4.2.json` | `85100583d1ef485e…` | N1 | conteos, perfiles, etapas, celdas, normas, libro |
+| API-09 | `server/LAB-Maestro-v9.4.2.json` | `85100583d1ef485e…` | N1 | conteos, perfiles, etapas, celdas, normas, libro (árbol CRLF; blob Git LF `5adabf58…`) |
 | APK-02 | `devices/unified-700/quality-master.json` | `41040d337ad88343…` | N1 | asset 700, delivery, counts |
 | APK-06 | `devices/unified-700/README.md` | `8c1f0cd02cbcba17…` | N0 | receta del build 700 (y D-08) |
 | APK-07 | `work/verify-t4/captain-install-700.json` | — | N4 | recibo de instalación 700 |
 | MAT-03 | `work/visual-policy/matrix/matrix.json` | `ee35035444237166…` | N3 | matriz REA 290 filas (fuera de main) |
 | MAT-09 | `config/Quality-Directive-Policy.v1.json` (rama) | `44e7bc60… (git)` | N1 | política 1.0.0 (G-03) |
 | MAT-06/16 | `work/visual-policy/evidence/s5|s8/README.md` | `80c7ee79…` / `ca07a5c4…` | N3 | evidencia de contrato/decisión |
-| d2 | `docs/cartucho/SOP.md` (rama `docs/d2-sop`) | `64a681e6…` | N0 | runbook hermano, escrito y commiteado `@a704402`, no fusionado |
-| d3 | `docs/cartucho/README.md` (rama `docs/d3-readme`) | `20b0453e…` | N0 | entrada hermana, escrita y commiteada `@44e2fd6`, no fusionada |
-| d4 | `docs/cartucho/GLOSSARY.md` (rama `docs/d4-glossary`) | `fd625706…` | N0 | glosario canónico (G-05), escrito y commiteado `@8b1eccd`, no fusionado |
-| d5 | `docs/cartucho/EVIDENCE.md` (rama `docs/d5-evidence`) | `db8bb259…` | N1 | índice de evidencia (G-08), escrito y commiteado `@c3a152c`, no fusionado |
+| d2 | `docs/cartucho/SOP.md` (rama `docs/d2-sop`) | `9b3634fb…` | N0 | runbook hermano, corregido y commiteado `@7390cae`, no fusionado |
+| d3 | `docs/cartucho/README.md` (rama `docs/d3-readme`) | `e54cdfcd…` | N0 | entrada hermana, corregida y commiteada `@500301b` (publicada normalizada `b24e03e8…` en `@c38f849`), no fusionada |
+| d4 | `docs/cartucho/GLOSSARY.md` (rama `docs/d4-glossary`) | `94b59aa8…` | N0 | glosario canónico (G-05, 386 líneas), corregido y commiteado `@9841b65`, no fusionado |
+| d5 | `docs/cartucho/EVIDENCE.md` (rama `docs/d5-evidence`) | `42bc245b…` | N1 | índice de evidencia (G-08), corregido y commiteado `@25a826e`, no fusionado |
 
 ## Apéndice B · Tabla rápida de códigos HTTP
 
@@ -418,7 +418,7 @@ IDs y hashes completos: `work/docs-wing/d0/sources.json` (t35/d0). Commit base d
 
 Fuente: `server/server.py:272-371`; `server/channel_bridge.py:657-696`; `docs/BRAIN-ADVICE-CONTRACT.md:101-107`; `docs/CHANNEL-MASTER.md:44-53`.
 
-## Apéndice C · Términos operativos (semilla; el GLOSARIO canónico es d4 `8b1eccd`)
+## Apéndice C · Términos operativos (semilla; el GLOSARIO canónico es d4 `9841b65`)
 
 | Término | Definición normativa | Fuente |
 |---|---|---|

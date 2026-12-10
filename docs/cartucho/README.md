@@ -11,7 +11,7 @@
 
 > **Regla de la casa.** Recibir no es aplicar; escrito no es ejecutado; HTTP 200 no es fotograma; **N/D no es verde**. Cada afirmación se cita con `[ID]` del inventario d0, hash y nivel N0–N4 ([DOC-01]; d0 §1). Lo no medido se declara **N/D**.
 
-> **Nota de rama.** Este README vive en `docs/d3-readme` (commit base `44e2fd6`). Los cinco hermanos están escritos y commiteados en sus ramas (d1 `0e3a79a`, d2 `a704402`, d3 `44e2fd6`, d4 `8b1eccd`, d5 `c3a152c`); ninguno fusionado en `main`. Los enlaces `./SSOT.md`, `./SOP.md`, `./GLOSSARY.md` y `./EVIDENCE.md` resuelven al consolidar; hasta entonces usa los respaldos de §6.2.
+> **Nota de rama.** Este README vive en `docs/d3-readme` (base `44e2fd6`; corrección `500301b`). Los cinco hermanos están escritos y commiteados en sus ramas (d1 `7899269`, d2 `7390cae`, d3 `500301b`, d4 `9841b65` — 386 líneas —, d5 `25a826e`); consolidado en `docs/cartucho-v1` = `c38f849`; ninguno fusionado en `main`. Los enlaces `./SSOT.md`, `./SOP.md`, `./GLOSSARY.md` y `./EVIDENCE.md` resuelven en esta rama; hasta el merge usa los respaldos de §6.2.
 
 ---
 
@@ -32,7 +32,7 @@ Si buscas una regla, un contrato o un procedimiento, ve al documento hermano que
 
 ## 1 · Qué es la maestra/cartucho y por qué no se entregan listas
 
-**La maestra** es el **ensamblador puro + contrato de objetos** (`server/channel_master.py`) que resuelve cada canal a un perfil, variante y receta; no es una playlist ([DOC-01] §2; [DOC-07] §3; [API-01]). El **cartucho** es el **conjunto versionado que viaja y se publica** (libro → `LAB-Maestro-v9.4.2.json` → asset `quality-master.json` → proyecciones API); la **unidad que se sirve al reproductor** es el **objeto mono-canal** (`/ape/ch/<token>`, HMAC-SHA256, TTL 300 s, **1** `#EXTINF`), con su variante, pista, cabeceras, búfer y gates ([DOC-01] §1; [DOC-07] §2 y §5; [API-01], [API-02]). El GLOSARIO corregido (d4/t53) fija la acepción única: **cartucho = conjunto versionado**; la unidad es **objeto mono-canal** y no se llama «cartucho». En ambos casos: **el canal se consume como objeto**, no como lista.
+**La maestra** es el **ensamblador puro + contrato de objetos** (`server/channel_master.py`) que resuelve cada canal a un perfil, variante y receta; no es una playlist ([DOC-01] §2; [DOC-07] §3; [API-01]). El **cartucho** es el **conjunto versionado que viaja y se publica** (libro → `LAB-Maestro-v9.4.2.json` → asset `quality-master.json` → proyecciones API); la **unidad que se sirve al reproductor** es el **objeto mono-canal** (`/ape/ch/<token>.m3u8`, HMAC-SHA256, TTL 300 s, **1** `#EXTINF`), con su variante, pista, cabeceras, búfer y gates ([DOC-01] §1; [DOC-07] §2 y §5; [API-01], [API-02]). El GLOSARIO corregido (d4/t53) fija la acepción única: **cartucho = conjunto versionado**; la unidad es **objeto mono-canal** y no se llama «cartucho». En ambos casos: **el canal se consume como objeto**, no como lista.
 
 ### Por qué no se entregan listas
 
@@ -55,7 +55,7 @@ Xtream activo (registro de cuentas)                      [DOC-07] §3
   └─ catálogo (xtream_catalog) → JIT (ape-jit/current)   subproducto interno, no entrega
        └─ maestra/slots (channel_master)                  12 perfiles · 84 etapas · 60 celdas · 13 normas
             └─ cartucho versionado (libro→JSON→asset)     contrato; entrega nativa
-                 └─ objeto mono-canal /ape/ch/<token>     HMAC · TTL 300 s · 1 EXTINF · sin proxy
+                 └─ objeto mono-canal /ape/ch/<token>.m3u8     HMAC · TTL 300 s · 1 EXTINF · sin proxy
                       └─ resolver (resolve.php)                pista/perfil; fragmento < 700 B
                            └─ proyección (LIGHT | PLACEHOLDER) gate estático [11] + inyector; baseline r2 ab8a744 desplegada; candidata t35 en rama
                                 └─ OTT Navigator 1.7.6.1       reproductor real; APE no lo toca
@@ -192,7 +192,7 @@ Estas son garantías **de contrato**: describen lo que el sistema se obliga a ha
 
 | Área | Estado medido | Nivel | Fuente |
 |---|---|---|---|
-| Documentación del cartucho | Al inicio del ala **no existía** `docs/cartucho/` (G-01). Las cinco piezas están escritas y commiteadas en sus ramas: d1 `0e3a79a`, d2 `a704402`, d3 `44e2fd6`, d4 `8b1eccd`, d5 `c3a152c`; ninguna fusionada en `main` | N0/N3 | [DOC-21]; d0 **G-01** |
+| Documentación del cartucho | Al inicio del ala **no existía** `docs/cartucho/` (G-01). Las cinco piezas están escritas y commiteadas en sus ramas: d1 `7899269`, d2 `7390cae`, d3 `500301b`, d4 `9841b65` (386 líneas), d5 `25a826e`; consolidadas en `c38f849` y ninguna fusionada en `main` | N0/N3 | [DOC-21]; d0 **G-01** |
 | Maestra / slots | 26.525 canales con slot; 12 perfiles; LAB **12/84/60/13**; digest `65e66e23a6da…`; 10/10 `provider_ts` | N0 + N4 (snapshot 2026-12-09) | [DOC-07] §8; [RUN-01], [RUN-02] |
 | Resolver | `resolve.php` 8.728 B, sha256 `3369874f…`; 70/70 pruebas; desplegado; no probado contra el proveedor real ni con OTT | N0/N2 + N4 (despliegue medido) | [DOC-09]; [VPS-08] |
 | Proyección r2 | **Baseline `ab8a744` desplegada** el 2026-12-10T02:46:25Z: `gate_before/after PASS`, cabeceras 3/3, F5 PASS, F6 N/D, **sin rollback**; candidata `4ecfb3a` (t35) no desplegada; LIGHT servida 3/3 + `tpl N/D`; PLACEHOLDER no servido; `vps/projection/*` **no está en main**. El `ROLLED_BACK` (F3) es el intento **histórico** R2/t26 | N2/N3/N4 | `work/a0/vps-activation-2026-12-10T0246Z.json (81325bcc…)`; [EVD-01] R7; `EVIDENCE.md` EV-17…EV-19; [PRJ-04]; [PRJ-05]; [VPS-16]; d0 **G-02/G-06**; histórico [PRJ-03] |
@@ -215,7 +215,7 @@ Estas son garantías **de contrato**: describen lo que el sistema se obliga a ha
 
 | Rol | Secuencia mínima |
 |---|---|
-| **Agente nuevo** | 1) `AGENTS.md` [DOC-01] → 2) este README → 3) SSOT del cartucho (d1, `0e3a79a`; sin fusionar); mientras, §5 + [DOC-04] como historia → 4) el contrato del dominio que vas a tocar (maestra, cerebro, resolver, proyección) → 5) verifica con git/auditoría; **no pidas ni crees listas**; **no instales** sin autorización |
+| **Agente nuevo** | 1) `AGENTS.md` [DOC-01] → 2) este README → 3) SSOT del cartucho (d1, `7899269`; sin fusionar); mientras, §5 + [DOC-04] como historia → 4) el contrato del dominio que vas a tocar (maestra, cerebro, resolver, proyección) → 5) verifica con git/auditoría; **no pidas ni crees listas**; **no instales** sin autorización |
 | **Operador** | §5 (estado) → §2 (flujo) → endpoints de lectura con `<token-lectura>` → cualquier activación/instalación la decide A0 con autorización explícita; el canal se consume como objeto, no como lista |
 | **On-call / ops** | SOP del cartucho (d2/t38) → fail-closed y rollback → triage 4xx/5xx → no editar el VPS a mano, no `systemctl restart` ni `nginx -s reload`; escalar a A0 |
 | **Medición / calidad** | `docs/QUALITY-DIRECTIVE.md` [DOC-05] §16 (A7, cinco condiciones, tres ROIs) → gates §4.4 → sin fotograma = N/D |
@@ -224,13 +224,13 @@ Estas son garantías **de contrato**: describen lo que el sistema se obliga a ha
 
 | Documento | Estado al corte | Para qué | Enlace |
 |---|---|---|---|
-| **SSOT del cartucho** (d1/t36) | **escrito; sin fusionar** (rama `docs/d1-ssot`, `0e3a79a`) | Autoridad, versiones, invariantes, estados con fecha | [`./SSOT.md`](SSOT.md) |
-| **SOP del cartucho** (d2/t38) | **escrito; sin fusionar** (rama `docs/d2-sop`, `a704402`) | Runbooks: instalar/verificar/rollback, gates, incidentes | [`./SOP.md`](SOP.md) |
-| **GLOSARIO** (d4/t39) | **escrito; sin fusionar** (rama `docs/d4-glossary`, `8b1eccd`; corrección t53 con 33 términos) | Términos canónicos y sinónimos prohibidos | [`./GLOSSARY.md`](GLOSSARY.md) |
-| **EVIDENCIA** (d5/t40) | **escrito; sin fusionar** (rama `docs/d5-evidence`, `c3a152c`) | Índice de recibos con hash, nivel, fecha y caducidad | [`./EVIDENCE.md`](EVIDENCE.md) |
+| **SSOT del cartucho** (d1/t36) | **escrito; sin fusionar** (rama `docs/d1-ssot`, `7899269`) | Autoridad, versiones, invariantes, estados con fecha | [`./SSOT.md`](SSOT.md) |
+| **SOP del cartucho** (d2/t38) | **escrito; sin fusionar** (rama `docs/d2-sop`, `7390cae`) | Runbooks: instalar/verificar/rollback, gates, incidentes | [`./SOP.md`](SOP.md) |
+| **GLOSARIO** (d4/t39) | **escrito; sin fusionar** (rama `docs/d4-glossary`, `9841b65`, 386 líneas; corrección t53 con 33 términos) | Términos canónicos y sinónimos prohibidos | [`./GLOSSARY.md`](GLOSSARY.md) |
+| **EVIDENCIA** (d5/t40) | **escrito; sin fusionar** (rama `docs/d5-evidence`, `25a826e`) | Índice de recibos con hash, nivel, fecha y caducidad | [`./EVIDENCE.md`](EVIDENCE.md) |
 | Reglas de agente | vigente (N0) | Prohibición de listas, contrato de la maestra, verificación | [`../../AGENTS.md`](../../AGENTS.md) |
 | Directiva de calidad | vigente v1.3 (N0) | Fuentes, filtros, A1–A8, §16 y puerta óptica | [`../QUALITY-DIRECTIVE.md`](../QUALITY-DIRECTIVE.md) |
-| Maestra / token | vigente (N0) | Objetos, slots, `/ape/ch/<token>`, aceptación | [`../CHANNEL-MASTER.md`](../CHANNEL-MASTER.md) |
+| Maestra / token | vigente (N0) | Objetos, slots, `/ape/ch/<token>.m3u8`, aceptación | [`../CHANNEL-MASTER.md`](../CHANNEL-MASTER.md) |
 | Cerebro (contrato) | vigente (N0) | `brain/advice`, auth, TTL, consumidor 700 | [`../BRAIN-ADVICE-CONTRACT.md`](../BRAIN-ADVICE-CONTRACT.md) |
 | Cerebro (frontera/SLO) | vigente (N0); **§6 no cumplido** | Frontera, facts, API, SLO declarados | [`../QUALITY-BRAIN.md`](../QUALITY-BRAIN.md) |
 | Resolver | vigente (N0) | Perfiles, `bl-video-track`, respuesta, límites | [`../RESOLVE-APE.md`](../RESOLVE-APE.md) |
@@ -266,7 +266,7 @@ Si mides el APK 700 con `verify-700.py`, recuerda que **escribe** `devices/unifi
 
 ## 7 · Mapa de evidencia
 
-Los IDs y hashes completos viven en el inventario d0 (`sources.json`, 101 fuentes, N3, fuera del repo). Aquí se resume **qué prueba y qué no** cada fuente; el índice EVIDENCIA (d5, `c3a152c`) lo normaliza por entrega.
+Los IDs y hashes completos viven en el inventario d0 (`sources.json`, 101 fuentes, N3, fuera del repo). Aquí se resume **qué prueba y qué no** cada fuente; el índice EVIDENCIA (d5, `25a826e`) lo normaliza por entrega.
 
 **Niveles** (d0 §1): **N0** doctrina (obligación) · **N1** contrato (forma) · **N2** estático (código) · **N3** laboratorio (medido fuera de producción) · **N4** producción (recibo con hora). Un N2 no se cita como N4.
 
@@ -275,7 +275,7 @@ Los IDs y hashes completos viven en el inventario d0 (`sources.json`, 101 fuente
 | Subsistema | Autoridad | Medición / recibo | Qué prueba | Qué **no** prueba | Estado |
 |---|---|---|---|---|---|
 | Maestra / slots | [DOC-07] `a55fd44672a980e1` (N0) · [API-01] `58fe4e03…` (N2) | [RUN-01]/[RUN-02] (N3); §8 de [DOC-07] (N0) | 26.525 slots, digest idempotente, 10/10 `provider_ts` | producción viva al leer; calidad | contrato vivo |
-| Cartucho (conjunto) / objeto mono-canal | [DOC-01] `3b5b1ea6…` (N0) · [API-02] `4a183e28…` (N2) | SOP d2, `a704402` (sin fusionar) | mono-canal HMAC TTL 300, 1 `#EXTINF`, sin proxy | que OTT consuma la URL | contrato vivo |
+| Cartucho (conjunto) / objeto mono-canal | [DOC-01] `3b5b1ea6…` (N0) · [API-02] `4a183e28…` (N2) | SOP d2, `7390cae` (sin fusionar) | mono-canal HMAC TTL 300, 1 `#EXTINF`, sin proxy | que OTT consuma la URL | contrato vivo |
 | Resolver | [DOC-09] `c6f21882…` (N0) · [VPS-08] `3369874f…` (N2) | 70/70 en [DOC-09] | pista/perfil, `bl-video-track`, fragmento < 700 B | proveedor real, OTT, efecto | desplegado; no atribuido |
 | Proyección r2 | [VPS-17] `a34cf968…` (N2, rama) | `work/a0/vps-activation-2026-12-10T0246Z.json` `81325bcc…` (N4) · [EVD-01] R7 (N1) · `EVIDENCE.md` EV-17…EV-19 · [PRJ-04] `66ac11df…` (N3) · [PRJ-05] `65d7c5e6…` (N3) · [VPS-16] `0ade61c0…` (N3); histórico [PRJ-03] | baseline desplegada: gate PASS, 3/3, F5 PASS, F6 N/D, sin rollback; LIGHT 3/3 + `tpl N/D`; 4/4 exige PLACEHOLDER | presentación; candidata no desplegada | baseline desplegada; F6 N/D |
 | APK 700 | [APK-02] `41040d33…` (N1) | [APK-01] `c1702e8c…` (N4) · [APK-07] `7f62b817…` (N4) · [APK-10] `d8d4e170…` (N3) | identidad/instalación byte-idéntica; T5-B1 | que la médula se ejecute | **retener** (T5-B1) |
@@ -294,7 +294,7 @@ Los IDs y hashes completos viven en el inventario d0 (`sources.json`, 101 fuente
 
 - **No es el SSOT.** Si una regla de este README choca con el SSOT del cartucho (d1) o con `AGENTS.md`, mandan ellos.
 - **No es el SOP.** Los comandos de activación/rollback y sus verificaciones están en d2/t38; aquí solo se resumen.
-- **No es el índice de evidencia.** Los recibos completos y su caducidad están en d5/t40 (`c3a152c`); aquí se citan IDs de d0.
+- **No es el índice de evidencia.** Los recibos completos y su caducidad están en d5/t40 (`25a826e`); aquí se citan IDs de d0.
 - **No hay estado vivo sin recibo.** Las fechas importan: el corte es **2026-12-10**. Un recibo N4 caduca; se vuelve a medir.
 - **El README del build 700 está desactualizado** (`devices/unified-700/README.md:3` dice «no instalado y no publicado»); manda el recibo de instalación [APK-07], no el texto (d0 **D-08**). Lo mismo con README/SSOT raíz congelados en 692 (d0 **D-01/G-07**).
 - **No hay promesas.** Ni 13/13, ni 4/4, ni «0 errores» 365/24/7, ni calidad homologada sin A/B y fotograma.

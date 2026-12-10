@@ -2,7 +2,7 @@
 
 **Versión:** 1.1.0 · **Fecha:** 2026-12-10 · **Rama:** `docs/d4-glossary` (worktree `work/docs-wing/wt-d4`) · **Base:** `3458e937dc9fe713b8d428dbcd278a4b99902fa9` (`main`) · **Carril:** d4/t39 (ronda 2, t53) · **Autor:** excel-analyst · **Autoridad:** operador/capitán; este documento **no** sustituye al SSOT (d1), al SOP (d2) ni al README (d3).
 
-**Estado de los documentos hermanos (2026-12-10).** Los cinco están **escritos y commiteados en sus ramas**, ninguno fusionado en `main`: `docs/cartucho/SSOT.md` en `docs/d1-ssot` (`7899269`, SSOT 1.0.1), `docs/cartucho/SOP.md` en `docs/d2-sop` (`7390cae`), `docs/cartucho/README.md` en `docs/d3-readme` (`500301b`), este glosario en `docs/d4-glossary` (`8b1eccd`, más esta corrección), y `docs/cartucho/EVIDENCE.md` en `docs/d5-evidence` (`25a826e`). Los enlaces `./SSOT.md`, `./SOP.md`, `./README.md` y `./EVIDENCE.md` resolverán **después** del merge; el único estado pendiente del ala es ese merge, no la redacción. El nombre canónico del índice de evidencia es `EVIDENCE.md` (d5), no un nombre alternativo.
+**Estado de los documentos hermanos (2026-12-10).** Los cinco están **escritos y commiteados en sus ramas**, ninguno fusionado en `main`: `docs/cartucho/SSOT.md` en `docs/d1-ssot` (`7899269`, SSOT 1.0.1), `docs/cartucho/SOP.md` en `docs/d2-sop` (`7390cae`), `docs/cartucho/README.md` en `docs/d3-readme` (`500301b`), este glosario en `docs/d4-glossary` (`9841b65`, 386 líneas), y `docs/cartucho/EVIDENCE.md` en `docs/d5-evidence` (`25a826e`). Los enlaces `./SSOT.md`, `./SOP.md`, `./README.md` y `./EVIDENCE.md` resuelven en esta rama consolidada y resolverán en `main` tras el merge; el único estado pendiente del ala es ese merge, no la redacción. El nombre canónico del índice de evidencia es `EVIDENCE.md` (d5), no un nombre alternativo.
 
 **Alcance.** Cierra el alcance de la laguna **G-05** de d0 con **33 términos** y sus falsos amigos, incluidos `G5a / Transporte`, `FUSED`, `SIMULATED`, `REA` y `proyección`. **No** crea contratos nuevos, no reescribe definiciones del SSOT y no certifica ningún hecho: cada definición cita el inventario d0 (`work/docs-wing/d0/sources.json`) y declara su nivel de autoridad. Si una definición no se puede anclar en una fuente, **no entra** en este glosario. La acepción única de «cartucho» es **conjunto versionado** (SSOT §2.1); la unidad que se sirve al reproductor es el **objeto mono-canal**, que no se llama «cartucho».
 
@@ -54,7 +54,7 @@ Cuando un término depende de un artefacto que no está en `main`, se indica la 
 
 **Definición.** Conjunto **versionado** de la maestra (libro → `LAB-Maestro-v9.4.2.json` → asset/API) cuya identidad es versión + sha256 del libro + conteos. No es una lista ni un playlist. La **unidad que se sirve al reproductor** es el **objeto mono-canal** (receta + probe + `selection`, con caducidad y cabeceras); ese objeto **no** se llama «cartucho».
 **Sinónimos / alias.** «Cartucho versionado»; «cartucho/maestra» solo como nombre del **conjunto** (no de la unidad). Prohibido: «cartucho» como sinónimo del objeto mono-canal o de una lista.
-**Antipatrón.** Empaquetar el cartucho como ZIP de listas o publicarlo como catálogo multi-canal; llamar «cartucho» al fragmento `/ape/ch/<token>` o al backup nativo de OTT; usar «cartucho» y «objeto mono-canal» como intercambiables.
+**Antipatrón.** Empaquetar el cartucho como ZIP de listas o publicarlo como catálogo multi-canal; llamar «cartucho» al fragmento `/ape/ch/<token>.m3u8` o al backup nativo de OTT; usar «cartucho» y «objeto mono-canal» como intercambiables.
 **Autoridad.** E0/E1 · `[API-09]`, `[APK-02]`, `[DOC-01]` §1–§2, `[DOC-07]` §1 · ver [SSOT](./SSOT.md) §2.1, [README](./README.md) §1.
 
 ### slot
@@ -104,7 +104,7 @@ Cuando un término depende de un artefacto que no está en `main`, se indica la 
 
 **Definición.** Marca en el **nombre o grupo** del canal (`DAZN`, `ESPN`, `SKY`, `HBO`, `UFC`, `NBA`, `F1`, `DISNEY`, `NETFLIX`) que, si casa con límite de palabra, sube **un escalón** el slot y lo declara (`premium`, `base`, `escalated`). No es una credencial.
 **Sinónimos / alias.** «Token de nombre premium», «marca premium». Prohibido: «token» a secas (ver falsos amigos).
-**Antipatrón.** Confundirlo con el token HMAC de `/ape/ch/<token>` o con un token de acceso; aplicarlo como igualdad de cadena en vez de `\b`; presentar los 2.642 premium del snapshot como conteo vivo.
+**Antipatrón.** Confundirlo con el token HMAC de `/ape/ch/<token>.m3u8` o con un token de acceso; aplicarlo como igualdad de cadena en vez de `\b`; presentar los 2.642 premium del snapshot como conteo vivo.
 **Autoridad.** E0/E1; 2.642 premium en snapshot E2 (2026-12-09) · `[API-01]`, `[DOC-07]` §3/§8 · ver [SSOT](./SSOT.md) §3.1.
 
 ---
@@ -298,7 +298,7 @@ Cuando un término depende de un artefacto que no está en `main`, se indica la 
 | Término mal usado | Por qué es falso | Qué decir en su lugar |
 |---|---|---|
 | **«lista»** | Prohibida como entrega al operador; la `APE_LISTA_*` interna es subproducto del catálogo/JIT, no una entrega (`AGENTS.md:5-11` [DOC-01]). | «objeto mono-canal», «fragmento mono-canal», «cartucho versionado» |
-| **«cartucho» vs «objeto mono-canal»** | El cartucho es el **conjunto versionado**; la unidad servida en `/ape/ch/<token>` es el **objeto mono-canal**. No son intercambiables. | «cartucho versionado» / «objeto mono-canal» |
+| **«cartucho» vs «objeto mono-canal»** | El cartucho es el **conjunto versionado**; la unidad servida en `/ape/ch/<token>.m3u8` es el **objeto mono-canal**. No son intercambiables. | «cartucho versionado» / «objeto mono-canal» |
 | **«G5a / Transporte» vs «filtro aplicado»** | G5a verifica que la petición/cabecera **llega**; el transporte no procesa píxeles ni acredita efecto visual. | «transporte (G5a)», «recibido», «sin recibo óptico» |
 | **«FUSED / SIMULATED» vs «medido»** | `FUSED_SIMULATED_EXECUTED` describe una cadena fusionada y simulada con `calidad NO medida`; no es ejecución medida ni PASS. | «referencia de composición», «simulado», «calidad N/D» |
 | **«REA» vs «REA 654»** | REA es la biblioteca documental (1.1/1.2 + AXN); REA 654 es una APK histórica distinta. | «Biblioteca REA» / «APK REA 654» |
@@ -307,7 +307,7 @@ Cuando un término depende de un artefacto que no está en `main`, se indica la 
 | **«aplicado» vs «recibido»** | Recibir una cabecera, un asset o un HTTP 200 no es aplicar un filtro ni presentar un fotograma ([SSOT](./SSOT.md) §6.1; [README](./README.md) §4.2). | «recibido (E2)», «no aplicado», «sin recibo óptico (N/D)» |
 | **«variante»** | «Variante de etapa» (84) y «variante HLS» (fila del manifiesto) son objetos distintos. | «variante de etapa» / «variante HLS» |
 | **«perfil»** | No es la cuenta del proveedor ni el perfil de usuario; es un setting P0–P5.5. | «perfil P3», «cuenta Xtream», «perfil de usuario» |
-| **«token premium» vs «token»** | El premium es una marca de nombre; el token de `/ape/ch/<token>` es una credencial HMAC mono-canal. | «token premium» / «token de canal» |
+| **«token premium» vs «token»** | El premium es una marca de nombre; el token de `/ape/ch/<token>.m3u8` es una credencial HMAC mono-canal. | «token premium» / «token de canal» |
 | **«gate»** | El `gate [11]` es técnico; una «puerta» comercial o de negocio no es un gate de entrega. | «gate [11]», «puerta de homologación» |
 | **«recibo» vs «log»** | Un log no tiene hash/exit/ámbito ni se liga a artefacto; no acredita. | «recibo», «log/traza» |
 | **«N/D» vs «0/false»** | `N/D` es ausencia de medición; `0`/`false` son valores medidos y significan otra cosa. | «N/D (sin medición)» / «0 medido» |
@@ -375,7 +375,7 @@ Cuando un término depende de un artefacto que no está en `main`, se indica la 
 - **No sustituye** al SSOT (contrato), al SOP (runbook) ni al README (entrada); los enlaza por sección y evita duplicar su contenido.
 - **No cierra** `N/D` ni `NOT_VERIFIED`: los nombres de estado se conservan tal cual.
 - **Sin credenciales** y **sin URLs de proveedor**: solo rutas internas, IDs y nombres de contrato.
-- **Estado de los enlaces:** los cinco hermanos existen y están commiteados en sus ramas —`./SSOT.md` (`7899269`, 1.0.1), `./SOP.md` (`7390cae`), `./README.md` (`500301b`), `./EVIDENCE.md` (`25a826e`) y este `GLOSSARY.md` (`8b1eccd` + esta corrección)— y resolverán tras el merge; el único pendiente es ese merge, no la redacción.
+- **Estado de los enlaces:** los cinco hermanos existen y están commiteados en sus ramas —`./SSOT.md` (`7899269`, 1.0.1), `./SOP.md` (`7390cae`), `./README.md` (`500301b`), `./EVIDENCE.md` (`25a826e`) y este `GLOSSARY.md` (`9841b65`, 386 líneas)— y resuelven en la rama consolidada; el único pendiente es el merge a `main`, no la redacción.
 - **Cambios:** cualquier término nuevo o cambio de definición exige (a) fuente d0 o documento hermano, (b) nivel de autoridad, (c) actualización del mapa §6 y del índice §7, (d) registro en el changelog. Sin recibo, el cambio queda **N/D**.
 
 ## Changelog

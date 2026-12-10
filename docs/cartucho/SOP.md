@@ -4,7 +4,7 @@
 |---|---|
 | Documento | `docs/cartucho/SOP.md` (d2) |
 | Versión | 1.0.0 · 2026-12-10 |
-| Alcance | operación end-to-end del cartucho/maestra en el VPS: Xtream → catálogo → JIT → maestra → cartucho mono-canal → proyección → gate/inyector → envoltorio A0 → device |
+| Alcance | operación end-to-end del cartucho/maestra en el VPS: Xtream → catálogo → JIT → maestra → objeto mono-canal → proyección → gate/inyector → envoltorio A0 → device |
 | Base | `main` = `3458e93`; envoltorio y post en rama `t35/unified-projection` = `4ecfb3a` (G-02) |
 | Fuentes | inventario d0 (`work/docs-wing/d0/INVENTORY.md`, `sources.json`, 101 fuentes, ids `DOC-nn`/`CODE-nn`) |
 | Estado | **operativo con lagunas declaradas** (§0.3). Nada de este SOP se ejecuta en producción sin A0. |
@@ -37,24 +37,24 @@ Una fila N2 nunca se cita como si fuera N4. Un recibo N4 caduca: se vuelve a med
 - `[DOC-nn]` = fuente del inventario d0; `[CODE]` = ruta de código citada.
 - **N/D** = no medido / no aplica / pendiente declarado. **Nunca** se sustituye por
   un valor plausible.
-- **cartucho** = el **objeto mono-canal** resuelto (receta + probe + `selection`)
-  que el bridge sirve en `/ape/ch/<token>.m3u8`. **«Cartucho/maestra»** nombra el
-  **conjunto documental** (SSOT + GLOSARIO + README + SOP + EVIDENCIA), no un
-  segundo objeto. **Maestra** = el catálogo/slots (`master/*`). **Proyección** =
-  la lista `.m3u8` servida. No se usan como sinónimos.
+- **cartucho** = el **conjunto versionado** (libro→JSON→asset/API; SSOT §2.1) que
+  documenta el ala. **Objeto mono-canal** = la unidad resuelta (receta + probe +
+  `selection`) que el bridge sirve en `/ape/ch/<token>.m3u8`; **no** se llama
+  «cartucho». **Maestra** = el catálogo/slots (`master/*`). **Proyección** = la
+  lista `.m3u8` servida. No se usan como sinónimos.
 
 ### 0.3 Lagunas declaradas (no las tapes con una afirmación)
 
 | Id | Laguna | Consecuencia operativa |
 |---|---|---|
-| G-01 | `docs/cartucho/` no existía; el ala ya está **commiteada en ramas**: SSOT `docs/d1-ssot` = `0e3a79a`, SOP `docs/d2-sop` = `a704402`, README `docs/d3-readme` = `44e2fd6`, GLOSARIO `docs/d4-glossary` = `8b1eccd`, EVIDENCIA `docs/d5-evidence` = `c3a152c`. **Ninguna en `main`** | se citan con `rama:` + commit; no se presentan como pendientes |
+| G-01 | `docs/cartucho/` no existía; el ala ya está **commiteada en ramas**: SSOT `docs/d1-ssot` = `7899269`, SOP `docs/d2-sop` = `7390cae`, README `docs/d3-readme` = `500301b`, GLOSARIO `docs/d4-glossary` = `9841b65`, EVIDENCIA `docs/d5-evidence` = `25a826e`. **Ninguna en `main`** | se citan con `rama:` + commit; no se presentan como pendientes |
 | G-02 | `vps/projection/*` **no está en `main`**: vive en `t35/unified-projection` (y en `work/`) | el envoltorio A0 solo se usa tras desplegar esa rama; en `main` **no existe** |
 | G-03 | contrato s5, política 1.0.0 y motor s8 están en `policy/s3-emission-guard` (`1807ada`), no en `main` | no se citan como si estuvieran en `main`; se marcan `rama:` |
 | G-04 | APK 701 construida en `fix/t5-b1-agent-service-701` (`bd001ee`), **no instalada/publicada**; el device está en 700 con **T5-B1 abierto** | no se declara 701 operativa; no se instala sin autorización (§13) |
 | G-06 | la activación r2 **vigente es la baseline `ab8a744`**, desplegada el 2026-12-10T02:46:25Z: F5 **PASS 3/3**, gate PASS, latencia 100 ms, **F6 N/D** (sin captura) y **sin rollback**; recibo `work/a0/vps-activation-2026-12-10T0246Z.json` (sha256 `81325bcc…`), REGISTER **R7**. El **ROLLED_BACK (F3)** es el **intento histórico R2/t26**, no el estado vigente | §9 lee el recibo vigente; no se declara PASS óptico (F6 N/D) y cada corrida nueva vuelve a medir |
 | G-07 | `README.md`/`SSOT.md` congelados en 692; no reflejan 700/701 | no se citan como estado actual |
-| G-05 | el GLOSARIO canónico existe: `docs/cartucho/GLOSSARY.md` (`rama: docs/d4-glossary`, `8b1eccd`), no en `main` | se cita por rama; término sin entrada = **N/D** |
-| G-08 | el índice EVIDENCIA existe: `docs/cartucho/EVIDENCE.md` (`rama: docs/d5-evidence`, `c3a152c`), no en `main` | la evidencia se cita por **EV-id** + ruta/hora; sin EV-id no es afirmación |
+| G-05 | el GLOSARIO canónico existe: `docs/cartucho/GLOSSARY.md` (`rama: docs/d4-glossary`, `9841b65`, 386 líneas), no en `main` | se cita por rama; término sin entrada = **N/D** |
+| G-08 | el índice EVIDENCIA existe: `docs/cartucho/EVIDENCE.md` (`rama: docs/d5-evidence`, `25a826e`), no en `main` | la evidencia se cita por **EV-id** + ruta/hora; sin EV-id no es afirmación |
 
 Lagunas de contrato que **este SOP no puede cerrar** y declara como **N/D**:
 
@@ -101,7 +101,7 @@ Xtream activo (registry)          §3
         └─ ape-pulse-sync.timer  → /var/www/lists/pulse/             (envoltorio)
              └─ ape-jit-reconcile.timer → /opt/ape-jit/current        (JIT)   §4
                   └─ API /ape/ott/master/*  (maestra y slots)         §4-5
-                       └─ cartucho mono-canal /ape/ch/<token>.m3u8    §5
+                       └─ objeto mono-canal /ape/ch/<token>.m3u8    §5
                             └─ build LIGHT / PLACEHOLDER              §6
                                  └─ gate [11] + inyector + post       §7-8
                                       └─ envoltorio A0 F1–F7          §9
@@ -260,7 +260,7 @@ API, no del proveedor.
 
 ---
 
-## 5. Resolución del cartucho (objeto mono-canal)
+## 5. Resolución del objeto mono-canal
 
 ### 5.1 De canal a objeto
 
@@ -601,7 +601,7 @@ Rutas de recibo del carril de proyección:
 | dictamen proyector | `vps/projection/legacy/t32-dictum.json` (`rama: t35`) | `ape.projection.projector.dictum/1` |
 
 **Índice único de evidencia:** `docs/cartucho/EVIDENCE.md` (`rama: docs/d5-evidence`,
-`c3a152c`) — EV-01…; mientras no esté en `main`, cada afirmación se cita igualmente
+`25a826e`) — EV-01…; mientras no esté en `main`, cada afirmación se cita igualmente
 por su **EV-id**, `ruta:línea` y sha/hora, y no se consolida “de memoria”.
 
 ---
