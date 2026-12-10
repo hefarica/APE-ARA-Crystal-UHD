@@ -211,17 +211,18 @@ if [ -n "$URL" ]; then
   # nginx no emite X-APE-{PROFILE-TEMPLATE,LAB-METADATA,GOVERNANCE,ENGINE} (medido).
   # Se exige lo que el artefacto tiene por contrato: gov/eng/lab siempre; tpl solo
   # en PLACEHOLDER (en LIGHT es N/D declarado: el proyector no verifica).
-  SERVED_BODY=$(cat "$FILE" 2>/dev/null || true)
-  [ -n "$SERVED_BODY" ] || { FAILED="F5"; die 4 "fichero servido vacio: $FILE"; }
+  GATE_JSON=$(python3 "$GATE_TOOL" --file "$FILE" --json 2>/dev/null || true)
+  GOV=$(printf '%s' "$GATE_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["headers"]["governance"])' 2>/dev/null || echo 0)
+  ENG=$(printf '%s' "$GATE_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["headers"]["engine"])' 2>/dev/null || echo 0)
+  LAB=$(printf '%s' "$GATE_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["headers"]["lab_metadata"])' 2>/dev/null || echo 0)
   REQ=3; OKN=0
-  for tag in GOVERNANCE ENGINE LAB-METADATA; do
-    printf '%s\n' "$SERVED_BODY" | grep -q "^#EXT-X-APE-$tag:" && OKN=$((OKN+1)) \
-      || { FAILED="F5"; die 4 "linea #EXT-X-APE-$tag ausente en $FILE"; }
-  done
+  if [ "${GOV:-0}" -ge 1 ] 2>/dev/null; then OKN=$((OKN+1)); else FAILED="F5"; die 4 "governance ausente (gate headers)"; fi
+  if [ "${ENG:-0}" -ge 1 ] 2>/dev/null; then OKN=$((OKN+1)); else FAILED="F5"; die 4 "engine ausente (gate headers)"; fi
+  if [ "${LAB:-0}" -ge 1 ] 2>/dev/null; then OKN=$((OKN+1)); else FAILED="F5"; die 4 "lab-metadata ausente (gate headers)"; fi
   if [ "$KIND" = "PLACEHOLDER" ]; then
     REQ=4
-    printf '%s\n' "$BODY" | grep -q "^#EXT-X-APE-PROFILE-TEMPLATE:" && OKN=$((OKN+1)) \
-      || { FAILED="F5"; die 4 "linea #EXT-X-APE-PROFILE-TEMPLATE ausente en $URL (placeholder)"; }
+    TPL=$(printf '%s' "$GATE_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["headers"]["profile_template"])' 2>/dev/null || echo 0)
+    if [ "${TPL:-0}" -ge 1 ] 2>/dev/null; then OKN=$((OKN+1)); else FAILED="F5"; die 4 "profile-template ausente (placeholder)"; fi
   elif [ "$KIND" = "LIGHT" ]; then
     log "F5 tpl=N/D declarado para LIGHT (ape-profile-project.js no verifica; t31)"
   fi
