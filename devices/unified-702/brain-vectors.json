@@ -1,0 +1,1941 @@
+{
+ "allowlist": {
+  "buffer_target_ms": "int",
+  "guard_enabled": "bool",
+  "osd_state": "str",
+  "player_hint": "str",
+  "profile_id": "str",
+  "retry_attempts": "int",
+  "retry_backoff_ms": "int",
+  "zap_max_attempts": "int",
+  "zap_window_s": "int"
+ },
+ "buffer": {
+  "P0": 25333,
+  "P0.5": 20000,
+  "P1": 16000,
+  "P1.5": 16000,
+  "P2": 13333,
+  "P2.5": 13333,
+  "P3": 10667,
+  "P3.5": 13333,
+  "P4": 13333,
+  "P4.5": 13333,
+  "P5": 6667,
+  "P5.5": 16000
+ },
+ "canonical": [
+  {
+   "canonical": "{\"a\":\"x\",\"b\":1}",
+   "name": "plain",
+   "sha256": "cdab067e9f3beb32d1252cfd63e492592fecbf591b0d08cadb24bb17f3864246",
+   "value": {
+    "a": "x",
+    "b": 1
+   }
+  },
+  {
+   "canonical": "{\"decision\":\"RAISE_BUFFER\",\"device_id\":\"16dcd7d0d9b046149c7c0391f467f40a\",\"reason_code\":\"BUFFER_BELOW_FLOOR\",\"settings\":{\"buffer_target_ms\":10667}}",
+   "name": "nested",
+   "sha256": "87acbaf8eccad045b3a1fa0d55489b8312b131bd786074809f9b0cdeafb9bca7",
+   "value": {
+    "decision": "RAISE_BUFFER",
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "settings": {
+     "buffer_target_ms": 10667
+    }
+   }
+  },
+  {
+   "canonical": "{\"array\":[1,2,3],\"bool_false\":false,\"bool_true\":true,\"empty\":{},\"int\":0,\"string\":\"P3\"}",
+   "name": "types",
+   "sha256": "51bebcf14d31e4d4a4f781aa1f0d886eaefec7174561da778d10fd69ca6341fa",
+   "value": {
+    "array": [
+     1,
+     2,
+     3
+    ],
+    "bool_false": false,
+    "bool_true": true,
+    "empty": {},
+    "int": 0,
+    "string": "P3"
+   }
+  },
+  {
+   "canonical": "{\"backslash\":\"a\\\\b\",\"newline\":\"a\\nb\",\"quote\":\"a\\\"b\",\"tab\":\"a\\tb\",\"unicode\":\"P0 · 8K — Ñ\"}",
+   "name": "escapes",
+   "sha256": "97e54e6153a6adb8a5095638a954c26840717b99654c34f585d5998513d5c486",
+   "value": {
+    "backslash": "a\\b",
+    "newline": "a\nb",
+    "quote": "a\"b",
+    "tab": "a\tb",
+    "unicode": "P0 · 8K — Ñ"
+   }
+  },
+  {
+   "canonical": "{\"A\":4,\"Z\":5,\"a\":2,\"m\":3,\"z\":1}",
+   "name": "sorted",
+   "sha256": "8fa16cf968e7a3aeaae0ef9b1c36b6928ddd346963e60a35333528b218bbaf91",
+   "value": {
+    "A": 4,
+    "Z": 5,
+    "a": 2,
+    "m": 3,
+    "z": 1
+   }
+  }
+ ],
+ "cases": [
+  {
+   "advice": {
+    "decision": "HOLD",
+    "digest": "d615792bc61bdba606593e0c92924bce1c89eff4d11a8439c8b7f7e318f74c1f",
+    "facts_digest": "3be239bc8671e5cfe691df1977542fd37448de50b71fdfebee7f80d2e8418bb3",
+    "reason_code": "STEADY",
+    "settings": {}
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "PLAYING",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "steady",
+   "receipt": {
+    "advice_digest": "d615792bc61bdba606593e0c92924bce1c89eff4d11a8439c8b7f7e318f74c1f",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "HOLD",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "4583fe8c4574a5b261a1a94c97211c67",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "2e25905e454c5b07146b5b4c9d44b1eb81c4cddba6464d834ccaf7d3d01de879",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "3be239bc8671e5cfe691df1977542fd37448de50b71fdfebee7f80d2e8418bb3",
+    "issued_at_unix": 1796849600,
+    "reason_code": "STEADY",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {},
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "RAISE_BUFFER",
+    "digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "settings": {
+     "buffer_target_ms": 10667
+    }
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "PLAYING",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 200,
+     "buffer_ms": 4000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "raise_buffer",
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "OBSERVE",
+    "digest": "de74ff192b028282afd9ca43385d63ad97109cdb911af6e5c7859b3f382ab116",
+    "facts_digest": "9d1930059a9e3e0b8a053de42fa387fb3059d2f1ac6a9e3c4fb95c27b84e4b4d",
+    "reason_code": "NO_FRESH_MEASUREMENT",
+    "settings": {}
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "PLAYING",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 30000,
+     "buffer_ms": 4000,
+     "measurement_fresh": false,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "no_fresh_measurement",
+   "receipt": {
+    "advice_digest": "de74ff192b028282afd9ca43385d63ad97109cdb911af6e5c7859b3f382ab116",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "OBSERVE",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "70260325e375f27306e150fb208a626d",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "40a7056c27b6b771b642b8114cacaecac772a16df35e6052d7606fc4bb152c76",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "9d1930059a9e3e0b8a053de42fa387fb3059d2f1ac6a9e3c4fb95c27b84e4b4d",
+    "issued_at_unix": 1796849600,
+    "reason_code": "NO_FRESH_MEASUREMENT",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {},
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "OBSERVE",
+    "digest": "e6c38f12fd3736df9caf833516309e62dc080175981b2a4818cb6c80fb0e2acb",
+    "facts_digest": "0e7ca8e52dede7c840121b7ba93c3fb8df479502b937ca46bab2e26157355e8a",
+    "reason_code": "STALE_MEASUREMENT",
+    "settings": {}
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "PLAYING",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING",
+     "updated_at_unix": 1796849480
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "stale_measurement",
+   "receipt": {
+    "advice_digest": "e6c38f12fd3736df9caf833516309e62dc080175981b2a4818cb6c80fb0e2acb",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "OBSERVE",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "140bf48cde58c0349e3bd6bbb0cdc7e9",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "06b9c20caff62830dc4b0974f1d4012b8a555e60ab274f9563dc87b91912831d",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "0e7ca8e52dede7c840121b7ba93c3fb8df479502b937ca46bab2e26157355e8a",
+    "issued_at_unix": 1796849600,
+    "reason_code": "STALE_MEASUREMENT",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {},
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "TRIAGE",
+    "digest": "a3804b645f6eb1ddf08a48a609adba2984232ba3dc1832e4c0c09c378c7980d9",
+    "facts_digest": "9eb003a16197c094dc691cb0c21848853aea8af0c2dd892623671d4a794b5458",
+    "reason_code": "UPSTREAM_5XX",
+    "settings": {}
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "INACTIVE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {
+     "manifest_status": 503
+    },
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "upstream_5xx",
+   "receipt": {
+    "advice_digest": "a3804b645f6eb1ddf08a48a609adba2984232ba3dc1832e4c0c09c378c7980d9",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "TRIAGE",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "2db274d537ebae34e01951b9701f547a",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "1fbeca5fdb0548fc16cdb8157567942445af8208fd5756dc96529dd792ef1c08",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "9eb003a16197c094dc691cb0c21848853aea8af0c2dd892623671d4a794b5458",
+    "issued_at_unix": 1796849600,
+    "reason_code": "UPSTREAM_5XX",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {},
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "RECOVER_ZAP",
+    "digest": "b27bfa82b253ea5a87f423fcb25ab5a6b0746cdafbcbd7fff14308dcb6bf1734",
+    "facts_digest": "82b552a9ed7889a530f246b9949cbd5df2c47701896402fe6d8938e86a95985e",
+    "reason_code": "FREEZE_DETECTED",
+    "settings": {
+     "guard_enabled": true,
+     "zap_max_attempts": 2,
+     "zap_window_s": 30
+    }
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "PLAYING",
+    "player": {
+     "freeze": true,
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "freeze",
+   "receipt": {
+    "advice_digest": "b27bfa82b253ea5a87f423fcb25ab5a6b0746cdafbcbd7fff14308dcb6bf1734",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RECOVER_ZAP",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "eefb0e11c7fd6b85fff778ca79adb99e",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "90feb9a80673592781c23588c742e014446f821eb770572c62661e838c333c62",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "82b552a9ed7889a530f246b9949cbd5df2c47701896402fe6d8938e86a95985e",
+    "issued_at_unix": 1796849600,
+    "reason_code": "FREEZE_DETECTED",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "guard_enabled": true,
+     "zap_max_attempts": 2,
+     "zap_window_s": 30
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "HOLD_AUDIO_ROUTE",
+    "digest": "51e3afc40831958e2d3fc68e2515dca60d2cdf2f82def7460837e3165d6879dc",
+    "facts_digest": "041b4816a0c1da9dce8237fd246076b46d01d9efaed8c4f40889ea92b3281e58",
+    "reason_code": "AUDIO_ROUTE_ERROR",
+    "settings": {
+     "osd_state": "AUDIO_ROUTE"
+    }
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "ERROR",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 100,
+     "buffer_ms": 0,
+     "measurement_fresh": true,
+     "state": "ERROR"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": "audio route lost: bluetooth disconnected",
+     "package": "studio.scillarium.ottnavigator",
+     "state": "ERROR"
+    }
+   },
+   "name": "audio_route",
+   "receipt": {
+    "advice_digest": "51e3afc40831958e2d3fc68e2515dca60d2cdf2f82def7460837e3165d6879dc",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "HOLD_AUDIO_ROUTE",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "46f7d6facf34062a5bcaa5893af9122d",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "8701c82621f9f165399320f1dfaa8bccab2d43c3e8300c0e65b75b2d104fe323",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "041b4816a0c1da9dce8237fd246076b46d01d9efaed8c4f40889ea92b3281e58",
+    "issued_at_unix": 1796849600,
+    "reason_code": "AUDIO_ROUTE_ERROR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "osd_state": "AUDIO_ROUTE"
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "FAILOVER_TS",
+    "digest": "73d0e9458eb599e295310aad9c6ea34d3973f4596134f70ff84b2450227b763f",
+    "facts_digest": "b77cac72be05af27916ccdde0d2d5509799ff681866a471f4165743e3dbf0e75",
+    "reason_code": "HLS_CHAIN_UNPLAYABLE",
+    "settings": {
+     "retry_attempts": 1,
+     "retry_backoff_ms": 500
+    }
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "INACTIVE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {
+     "segment_status": 404,
+     "ts_status": 200
+    },
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "failover_ts",
+   "receipt": {
+    "advice_digest": "73d0e9458eb599e295310aad9c6ea34d3973f4596134f70ff84b2450227b763f",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "FAILOVER_TS",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "1750ca713a4db9d57f178813accf067f",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "8ec735a5f423932297d97b3d3619fcdc8e872ec8de786b957307d8db2c2eb701",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "b77cac72be05af27916ccdde0d2d5509799ff681866a471f4165743e3dbf0e75",
+    "issued_at_unix": 1796849600,
+    "reason_code": "HLS_CHAIN_UNPLAYABLE",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "retry_attempts": 1,
+     "retry_backoff_ms": 500
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "RETRY_BACKOFF",
+    "digest": "906d390c85f750dbb0c0addc49f3ce5b28c8be28841dfa181019070d72f3cc7d",
+    "facts_digest": "db9b814c4fcaa594b455aa44aab9acc4d11423f181c6300acaabb3dc31f41114",
+    "reason_code": "SOURCE_4XX",
+    "settings": {
+     "retry_attempts": 2,
+     "retry_backoff_ms": 1000
+    }
+   },
+   "facts": {
+    "attempt": 0,
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "INACTIVE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {
+     "segment_status": 403
+    },
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "retry_backoff_attempt0",
+   "receipt": {
+    "advice_digest": "906d390c85f750dbb0c0addc49f3ce5b28c8be28841dfa181019070d72f3cc7d",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RETRY_BACKOFF",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "48e0ce27841405617e6eaf8ce26c35f5",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "6af192d968d5cf2501b522eb74b8d7ccfadca6a51e2c9433ca929ecd61ef5f02",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "db9b814c4fcaa594b455aa44aab9acc4d11423f181c6300acaabb3dc31f41114",
+    "issued_at_unix": 1796849600,
+    "reason_code": "SOURCE_4XX",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "retry_attempts": 2,
+     "retry_backoff_ms": 1000
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "RETRY_BACKOFF",
+    "digest": "ba75ccbbe5cfd240517846037571e4cb1a80867925fd4840f8a1dfd9c399f72e",
+    "facts_digest": "17abfe9882997b75757f7100ee1fd4c885bb0b3e9d64a5c56625b6e71acaf55d",
+    "reason_code": "SOURCE_4XX",
+    "settings": {
+     "retry_attempts": 2,
+     "retry_backoff_ms": 2000
+    }
+   },
+   "facts": {
+    "attempt": 1,
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "INACTIVE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {
+     "segment_status": 403
+    },
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "retry_backoff_attempt1",
+   "receipt": {
+    "advice_digest": "ba75ccbbe5cfd240517846037571e4cb1a80867925fd4840f8a1dfd9c399f72e",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RETRY_BACKOFF",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "902b72b6c63f9e810ee782863dd3adb1",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "9d4b19e72401e11134da686e6fc4353e28488283a68679c4edf1972b4aec262a",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "17abfe9882997b75757f7100ee1fd4c885bb0b3e9d64a5c56625b6e71acaf55d",
+    "issued_at_unix": 1796849600,
+    "reason_code": "SOURCE_4XX",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "retry_attempts": 2,
+     "retry_backoff_ms": 2000
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "FAILOVER_SOURCE",
+    "digest": "7036eea4bcfcc539eef0286b28f7331d72570a388adf21df0b1c76dc5ee21854",
+    "facts_digest": "1d7bf44c6a1140bb490df8f791bf35d20a51badbf208b1966a700a5fdf09eae1",
+    "reason_code": "SOURCE_4XX_PERSISTENT",
+    "settings": {
+     "retry_attempts": 1,
+     "retry_backoff_ms": 2000
+    }
+   },
+   "facts": {
+    "attempt": 2,
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "INACTIVE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {
+     "manifest_status": 410
+    },
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "failover_source",
+   "receipt": {
+    "advice_digest": "7036eea4bcfcc539eef0286b28f7331d72570a388adf21df0b1c76dc5ee21854",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "FAILOVER_SOURCE",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "160340f92010a2b1b9a3dd49642a72b2",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "33b40622d652f101205c3830a75cdbefc2cd939d892e5c32fa0eec7f94841f62",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "1d7bf44c6a1140bb490df8f791bf35d20a51badbf208b1966a700a5fdf09eae1",
+    "issued_at_unix": 1796849600,
+    "reason_code": "SOURCE_4XX_PERSISTENT",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "retry_attempts": 1,
+     "retry_backoff_ms": 2000
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "TRIAGE",
+    "digest": "7d9e57599efaabca71ce993a975da530003a36446781bb5ab289dd37dbe2e70e",
+    "facts_digest": "034abf92c96f12a455212e4a3b7e2dd10b309b59915d8fea604b878b7aca542c",
+    "reason_code": "UNCLASSIFIED_ERROR",
+    "settings": {}
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "INACTIVE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": "decoder init failed",
+     "package": "studio.scillarium.ottnavigator",
+     "state": "ERROR"
+    }
+   },
+   "name": "triage",
+   "receipt": {
+    "advice_digest": "7d9e57599efaabca71ce993a975da530003a36446781bb5ab289dd37dbe2e70e",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "TRIAGE",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "d50d33928581104ca4dddaf1676eb8ef",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "feb490576d9cced27871f56fb6290626650cb14e8d24a7d2585adae0b36f8edb",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "034abf92c96f12a455212e4a3b7e2dd10b309b59915d8fea604b878b7aca542c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "UNCLASSIFIED_ERROR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {},
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "OBSERVE",
+    "digest": "98b7110dba89d85e1d945dde57d1c6c2e4633bd1ddb1933156fe0e5a35a42f1a",
+    "facts_digest": "85fc0adca22f0dcb7f122adc9e7f9b7292ca9ea2a9177b8808fc20d2ab1fd7cb",
+    "reason_code": "UNKNOWN_PLAYBACK_STATE",
+    "settings": {}
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "WEIRD_STATE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 400,
+     "buffer_ms": 12000,
+     "measurement_fresh": true,
+     "state": "PLAYING"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "unknown_playback",
+   "receipt": {
+    "advice_digest": "98b7110dba89d85e1d945dde57d1c6c2e4633bd1ddb1933156fe0e5a35a42f1a",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "OBSERVE",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "3621dc566c607a2955a3413e4adb2397",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "9618d20813b6f45333b5ef80103f3f3c017064f3e902b699ed549d55a8afdb90",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "85fc0adca22f0dcb7f122adc9e7f9b7292ca9ea2a9177b8808fc20d2ab1fd7cb",
+    "issued_at_unix": 1796849600,
+    "reason_code": "UNKNOWN_PLAYBACK_STATE",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {},
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  },
+  {
+   "advice": {
+    "decision": "HOLD",
+    "digest": "7b193fab69f50e0f14ebff52516a1a7f82fb76a40700d21ae41152c5a94d4bf4",
+    "facts_digest": "76a0dc860508f5e900f0e54e89e375aaa7404a562786bbeba357daf8a8c3a57d",
+    "reason_code": "INACTIVE_STEADY",
+    "settings": {}
+   },
+   "facts": {
+    "buffer_floor_ms": 10667,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "playback": "INACTIVE",
+    "player": {
+     "path": "ott"
+    },
+    "probe": {},
+    "profile": {
+     "id": "P3"
+    },
+    "publication": {
+     "age_ms": 50,
+     "buffer_ms": 0,
+     "measurement_fresh": true,
+     "state": "STOPPED"
+    },
+    "schema": "ape.brain.facts/1",
+    "session": {
+     "error": null,
+     "package": "studio.scillarium.ottnavigator",
+     "state": "PLAYING"
+    }
+   },
+   "name": "inactive_steady",
+   "receipt": {
+    "advice_digest": "7b193fab69f50e0f14ebff52516a1a7f82fb76a40700d21ae41152c5a94d4bf4",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "HOLD",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "ffe5bda0758c045a4d14b0ab6e0351f3",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "54a026f4a7276465064aa84a1d8ad26ce345778473b75648e44abac084a7c975",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "76a0dc860508f5e900f0e54e89e375aaa7404a562786bbeba357daf8a8c3a57d",
+    "issued_at_unix": 1796849600,
+    "reason_code": "INACTIVE_STEADY",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {},
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   }
+  }
+ ],
+ "decisions": [
+  "HOLD",
+  "OBSERVE",
+  "RAISE_BUFFER",
+  "RETRY_BACKOFF",
+  "FAILOVER_TS",
+  "FAILOVER_SOURCE",
+  "DOWNGRADE_PROFILE",
+  "RECOVER_ZAP",
+  "HOLD_AUDIO_ROUTE",
+  "HOLD_NATIVE",
+  "SURFACE_ERROR",
+  "TRIAGE"
+ ],
+ "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+ "generated_by": "devices/unified-700/make-brain-vectors.py",
+ "hash_policy": "sha256 sobre bytes LF-normalizados (blob de Git); ver blob_sha256",
+ "negatives": {
+  "digest_tampered": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "digest recalculado distinto"
+  },
+  "effect_claims_system_write": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": true,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "effect.system_settings debe ser false"
+  },
+  "expired": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849599,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "expires_at_unix en el pasado"
+  },
+  "foreign_device": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "0123456789abcdef0123456789abcdef",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "device_id != propio"
+  },
+  "not_fresh": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "STALE",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "state != FRESH"
+  },
+  "scope_not_app_level": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "system",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "settings_scope != app_level"
+  },
+  "settings_tampered": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 999999
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "el digest device-bound ya no cubre settings"
+  },
+  "system_setting": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 12000,
+     "hdr_conversion_mode": "auto"
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "clave de sistema Android/PQ"
+  },
+  "unknown_setting": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "61eab1b3d86ac730fe7396a722b818a5",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "579239c63a036ae03f246ff03be582bfa9ad4520b21c0d52e87b1e6fb71b0a31",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/1",
+    "settings": {
+     "buffer_target_ms": 12000,
+     "system_brightness": 5
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "clave desconocida: se ignora y se declara"
+  },
+  "wrong_schema": {
+   "receipt": {
+    "advice_digest": "4c10d96c3ab91223a6d0a31057f4c91158c02d1a4e90187afdba582de9e384dd",
+    "allowed_settings": [
+     "buffer_target_ms",
+     "guard_enabled",
+     "osd_state",
+     "player_hint",
+     "profile_id",
+     "retry_attempts",
+     "retry_backoff_ms",
+     "zap_max_attempts",
+     "zap_window_s"
+    ],
+    "at_unix": 1796849600,
+    "decision": "RAISE_BUFFER",
+    "dedupe": {
+     "first_seen_unix": 1796849600,
+     "key": "87acbaf8eccad045b3a1fa0d55489b83",
+     "repeat": false,
+     "seen": 1
+    },
+    "deterministic": true,
+    "device_id": "16dcd7d0d9b046149c7c0391f467f40a",
+    "digest": "4da0e6ea712f51b690248724c6a5771c7ecf3ba2fe3e9c4d45afe2395c558dea",
+    "effect": {
+     "device_scope": true,
+     "flag": "APE_BRAIN_VPP_WRITE",
+     "flag_default": 0,
+     "policy_deltas": "NOT_WRITTEN",
+     "surface": "ott_navigator_app",
+     "system_settings": false,
+     "vpp_phase": 1
+    },
+    "expires_at_unix": 1796849630,
+    "facts_digest": "e1b3290c30fb935aae518f23fe1261d1961d83047eeb8a587241ae6bfd02701c",
+    "issued_at_unix": 1796849600,
+    "reason_code": "BUFFER_BELOW_FLOOR",
+    "schema": "ape.brain.advice.receipt/2",
+    "settings": {
+     "buffer_target_ms": 10667
+    },
+    "settings_namespace": "ape.brain.app",
+    "settings_scope": "app_level",
+    "state": "FRESH",
+    "token_cost": 0,
+    "ttl_s": 30,
+    "ttl_total_s": 30
+   },
+   "why": "schema no soportado"
+  }
+ },
+ "now_unix": 1796849600,
+ "other_device_id": "0123456789abcdef0123456789abcdef",
+ "schema": "ape.quality.vectors/1",
+ "slot": [
+  {
+   "base": "P1",
+   "class": "4K",
+   "default": false,
+   "escalated": false,
+   "group": "Sports",
+   "measured_height": null,
+   "name": "UK| TNT SPORTS ULTIMATE 4K",
+   "premium": null,
+   "profile": "P1"
+  },
+  {
+   "base": "P1",
+   "class": "4K",
+   "default": false,
+   "escalated": true,
+   "group": "",
+   "measured_height": null,
+   "name": "ESPN 4K",
+   "premium": "ESPN",
+   "profile": "P0"
+  },
+  {
+   "base": "P4",
+   "class": "HD",
+   "default": false,
+   "escalated": true,
+   "group": "",
+   "measured_height": null,
+   "name": "DAZN 2 HD",
+   "premium": "DAZN",
+   "profile": "P3"
+  },
+  {
+   "base": "P3",
+   "class": "FHD",
+   "default": false,
+   "escalated": false,
+   "group": "Peliculas",
+   "measured_height": null,
+   "name": "Canal FHD",
+   "premium": null,
+   "profile": "P3"
+  },
+  {
+   "base": "P4",
+   "class": "HD",
+   "default": false,
+   "escalated": false,
+   "group": "",
+   "measured_height": null,
+   "name": "Canal HD",
+   "premium": null,
+   "profile": "P4"
+  },
+  {
+   "base": "P5",
+   "class": "SD",
+   "default": false,
+   "escalated": false,
+   "group": "",
+   "measured_height": null,
+   "name": "Canal SD",
+   "premium": null,
+   "profile": "P5"
+  },
+  {
+   "base": "P3",
+   "class": "sin_coincidencia",
+   "default": true,
+   "escalated": false,
+   "group": "",
+   "measured_height": null,
+   "name": "Sin coincidencia",
+   "premium": null,
+   "profile": "P3"
+  },
+  {
+   "base": "P1",
+   "class": "4K",
+   "default": false,
+   "escalated": false,
+   "group": "",
+   "measured_height": 2160,
+   "name": "Sin coincidencia",
+   "premium": null,
+   "profile": "P1"
+  },
+  {
+   "base": "P3",
+   "class": "FHD",
+   "default": false,
+   "escalated": false,
+   "group": "",
+   "measured_height": 1080,
+   "name": "Canal SD",
+   "premium": null,
+   "profile": "P3"
+  },
+  {
+   "base": "P5",
+   "class": "SD",
+   "default": false,
+   "escalated": false,
+   "group": "",
+   "measured_height": 480,
+   "name": "Canal HD",
+   "premium": null,
+   "profile": "P5"
+  },
+  {
+   "base": "P0",
+   "class": "8K",
+   "default": false,
+   "escalated": false,
+   "group": "",
+   "measured_height": null,
+   "name": "SKY 8K",
+   "premium": "SKY",
+   "profile": "P0"
+  }
+ ],
+ "sources": [
+  {
+   "path": "server/quality_brain.py",
+   "sha256": "4a7e60863706511c02dde40f96adc4ed542ec642b7656e2e68a29a2cf1c8fd9a"
+  },
+  {
+   "path": "server/brain_advice.py",
+   "sha256": "f4b0678eb38bcc221d272130532d4d56dacd224e94be87ab29d7415f4f93a4a2"
+  },
+  {
+   "path": "server/channel_master.py",
+   "sha256": "58fe4e0318bd2596015fc148e91fd71e6bc2edc8c4c0ba7020665788841a286e"
+  }
+ ]
+}
