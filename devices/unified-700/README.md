@@ -14,7 +14,7 @@ Este directorio contiene **solo** el delta de la 700 y su receta reproducible:
 | `brain-vectors.json` | Los vectores que compila la suite JUnit. |
 | `source/` | El código nuevo (9 ficheros Kotlin + 4 suites JUnit). Nada de fuente privada. |
 | `prepare-quality-spine.py` | Copia un árbol 699 exacto, verifica que lo es, aplica el delta y emite `quality-spine-source-receipt.json` (sha256 por fichero). |
-| `verify-700.py` | Mide el APK construido (sha256, versión, firma, asset, ausencia de fuentes) y escribe `build-evidence.json`. |
+| `verify-700.py` | Mide el APK construido (sha256, versión, firma, asset, ausencia de fuentes) y, **solo si se pide** (`--write-evidence` o `--out`), escribe `build-evidence.json`. Por defecto no escribe nada (D-05). |
 | `COMPONENT-AUDIT.md` | Auditoría de los componentes del 699: qué se reutiliza, qué se extiende y qué no se toca, con la razón. |
 
 ## Estado medido (2026-12-09 22:10 UTC / 17:10 America/Bogota)
@@ -103,12 +103,21 @@ cd "<destino>"
 ./gradlew --offline :app:testReleaseUnitTest
 ./gradlew --offline :app:assembleRelease
 
-# 4) Medición del artefacto + recibo (compara la superficie con el 699)
+# 4) Medición del artefacto (compara la superficie con el 699).
+#    Por defecto SOLO mide e imprime: no toca build-evidence.json (D-05).
+python devices/unified-700/verify-700.py \
+  --apk "<destino>/app/build/outputs/apk/release/app-release.apk" \
+  --tests-report "<destino>/app/build/test-results/testReleaseUnitTest" \
+  --reference-apk "<699.apk>"
+
+# 4-bis) Persistir el recibo: decisión explícita.
+#   --write-evidence  → devices/unified-700/build-evidence.json (recibo versionado)
+#   --out <ruta>      → otra ruta (p. ej. el recibo de otra versión)
 python devices/unified-700/verify-700.py \
   --apk "<destino>/app/build/outputs/apk/release/app-release.apk" \
   --tests-report "<destino>/app/build/test-results/testReleaseUnitTest" \
   --reference-apk "<699.apk>" \
-  --out devices/unified-700/build-evidence.json
+  --write-evidence
 ```
 
 `prepare-quality-spine.py` exige que la fuente sea la 699 exacta
@@ -122,6 +131,16 @@ fuentes privadas al repositorio.
 debuggable, si la firma no es `1935b440…`, si el asset del APK no coincide con el
 del repositorio o si la superficie crece: **mismos 14 permisos** y mismos
 componentes (7 activities, 5 services, 3 providers) que el 699.
+
+**Escribir evidencia es opt-in (D-05).** El recibo `build-evidence.json` describe
+un artefacto concreto (el del APK instalado); un runbook que ejecute el verificador
+no puede reescribirlo por accidente. Sin flags, el verificador mide, imprime y
+declara `sin escritura (por defecto, D-05)`. Para persistir: `--write-evidence`
+(ruta versionada) o `--out <ruta>` (ruta explícita, gana sobre el flag). `--no-write`
+se mantiene aceptado como histórico y equivale al comportamiento por defecto.
+Regresión: `python tests/test-verify-700-evidence.py` (9 pruebas: decisión de
+escritura, CLI por defecto sin mutación con hash y `git status` antes/después,
+`--out` y `--write-evidence` sí escriben).
 
 ## Contrato de la directiva (resumen; la fuente es `docs/BRAIN-ADVICE-CONTRACT.md`)
 
